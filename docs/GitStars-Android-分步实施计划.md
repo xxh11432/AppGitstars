@@ -6,7 +6,7 @@
 
 当前进度见下表。每行随当次交付提交，提交号可从该文件的 Git 历史追溯。Android 位于 [AppGitstars](https://github.com/xxh11432/AppGitstars)，服务端和网页改动位于 [GitStarts 独立分支](https://github.com/xxh11432/GitStarts/tree/feature/android-app)。
 
-**下一步** 05 · 网页绑定入口、移动应用授权配对、原账号跨端回归。
+**下一步** 06 · 接入 Android 登录、配对、会话管理及安全存储。
 
 | 阶段 | 验收及剩余依赖 |
 | --- | --- |
@@ -15,6 +15,7 @@
 | 02 | [5d4a540](https://github.com/xxh11432/GitStarts/commit/5d4a540bf6671bbe1784c5d1709f11c5a8d88740) 实现身份表、旧 GitHub 回填、统一业务主体和运维限制。JDK 17 `mvn package` 39 项通过，MySQL 8.0.46 临时实例 `python deploy/verify_identity_migration.py` 两次回填、原有数据归属、冲突和级联通过。未改生产库，真实 OAuth 留待预发布。 |
 | 03 | [acc0d87](https://github.com/xxh11432/GitStarts/commit/acc0d8793d002127793343349857801fba9c20b7) 完成手机号五个 API、短信适配器、分级限流、近期验证和会话轮换。`mvn package` 44 项、`python deploy/test_mobile_auth.py` 7 项通过，含并发消费、失败不重发和冲突。临时 MySQL 8 + Redis 5，供应商模拟，未发真实短信。 |
 | 04 | [5e1bce8](https://github.com/xxh11432/GitStarts/commit/5e1bce8cfa4f9694df32d7d0bc731df3553003f0) 完成微信五个 API 和移动应用兑换适配器。`mvn package` 47 项、隔离集成 10 项通过，覆盖错误会话、过期、重放、冲突、跨用途和失败关闭。未连接真实微信。 |
+| 05 | [63d0682](https://github.com/xxh11432/GitStarts/commit/63d0682a6b9f764e5a74fbfd670f67ae96083b42) 网页入口及隔离联调完成。`mvn package` 47 项、`python deploy/test_mobile_auth.py` 11 项、网页构建、SSR 与 React 组件测试通过。模拟 GitHub OAuth 后绑定手机和微信，两个移动会话均回到原 ID，原收藏、历史和额度一致。新增[双向配对协议](https://github.com/xxh11432/GitStarts/blob/feature/android-app/deploy/mobile-auth.md)。浏览器工具无法验证网址，真实浏览器、微信、短信与预发布联调待做。Next.js 有安全更新提醒。 |
 
 ## 使用方式
 
