@@ -6,7 +6,9 @@
 
 当前进度见下表。每行随当次交付提交，提交号可从该文件的 Git 历史追溯。Android 位于 [AppGitstars](https://github.com/xxh11432/AppGitstars)，服务端和网页改动位于 [GitStarts 独立分支](https://github.com/xxh11432/GitStarts/tree/feature/android-app)。
 
-**下一步** 06 · 接入 Android 登录、配对、会话管理及安全存储。
+**本次交付截至阶段 05**（2026-12-25）。阶段 00 至 05 已分步提交。Android 端交付至阶段 01 的工程骨架，阶段 02 至 05 的服务端和网页改动保留在 `GitStarts/feature/android-app` 分支，未合并到主分支。阶段 06 已暂停，其代码未纳入本次交付。阶段 07 至 16 未实施。
+
+**阶段 05 验收范围** 本机使用临时 MySQL、Redis、模拟 GitHub OAuth、短信和微信服务，以独立 HTTP 会话验证网页绑定和移动端登录协议。已核对原账号的用户 ID、收藏、历史和额度，并验证其他账号不能覆盖绑定。Android 实机登录、真实浏览器操作、短信投递、微信回调与预发布联调仍待验证。发布前还需处理 Next.js 安全更新提醒。
 
 | 阶段 | 验收及剩余依赖 |
 | --- | --- |
