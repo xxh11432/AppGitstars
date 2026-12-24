@@ -1,0 +1,24 @@
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_graph" app:startDestination="@id/discover">
+    <navigation android:id="@+id/discover" app:startDestination="@id/discover_home">
+        <fragment android:id="@+id/discover_home" android:label="@string/discover"
+            android:name="cn.gitstars.app.ui.EntryFragment" />
+    </navigation>
+    <navigation android:id="@+id/explore" app:startDestination="@id/explore_home">
+        <fragment android:id="@+id/explore_home" android:label="@string/explore"
+            android:name="cn.gitstars.app.ui.EntryFragment" />
+    </navigation>
+    <navigation android:id="@+id/assistant" app:startDestination="@id/assistant_home">
+        <fragment android:id="@+id/assistant_home" android:label="@string/assistant"
+            android:name="cn.gitstars.app.ui.EntryFragment" />
+    </navigation>
+    <navigation android:id="@+id/compare" app:startDestination="@id/compare_home">
+        <fragment android:id="@+id/compare_home" android:label="@string/compare"
+            android:name="cn.gitstars.app.ui.EntryFragment" />
+    </navigation>
+    <navigation android:id="@+id/profile" app:startDestination="@id/profile_home">
+        <fragment android:id="@+id/profile_home" android:label="@string/profile"
+            android:name="cn.gitstars.app.ui.EntryFragment" />
+    </navigation>
+</navigation>

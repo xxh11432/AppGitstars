@@ -1,3 +1,11 @@
 <resources>
-    <string name="app_name">AppGitstars</string>
+    <string name="app_name" translatable="false">GitStars</string>
+    <string name="discover">发现</string>
+    <string name="explore">探索</string>
+    <string name="assistant">AI 助手</string>
+    <string name="compare">对比</string>
+    <string name="profile">我的</string>
+    <string name="module_pending">此功能正在开发中</string>
+    <string name="retry">重新加载</string>
+    <string name="error_general">暂时无法加载，请稍后再试</string>
 </resources>

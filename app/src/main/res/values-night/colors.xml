@@ -1,0 +1,13 @@
+<resources>
+    <color name="brand">#FF94C2</color>
+    <color name="on_brand">#52002C</color>
+    <color name="tint">#5D213F</color>
+    <color name="on_tint">#FFD5E8</color>
+    <color name="page">#121117</color>
+    <color name="paper">#1E1D25</color>
+    <color name="ink">#F4F1F8</color>
+    <color name="secondary">#BBB7C6</color>
+    <color name="line">#3B3845</color>
+    <color name="muted">#292732</color>
+    <color name="danger">#FFA4A8</color>
+</resources>
