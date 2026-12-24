@@ -6,13 +6,14 @@
 
 当前进度见下表。每行随当次交付提交，提交号可从该文件的 Git 历史追溯。Android 位于 [AppGitstars](https://github.com/xxh11432/AppGitstars)，服务端和网页改动位于 [GitStarts 独立分支](https://github.com/xxh11432/GitStarts/tree/feature/android-app)。
 
-**下一步** 03 · 接入手机号验证、腾讯云 SMS 服务与防重放测试。
+**下一步** 04 · 实现按微信移动应用标识隔离的授权、注册和绑定，先跑隔离测试。
 
 | 阶段 | 验收及剩余依赖 |
 | --- | --- |
 | 00 | 已完成。[基线与差异](00-基线.md) 记录 Android、网页、服务端、AI 测试及三项匿名只读接口。 |
 | 01 | 已完成。Java 17、minSdk 26、五个导航图、浅深色、三环境基址与应用 ID 隔离，见 [构建说明](../README.md)。`assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` 成功，3 个单测通过，lint 0 错误、4 条资源提示。独立 API 37 模拟器以 `adb shell am instrument -w` 跑通 1 个五入口、重建和主题切换用例，另核实冷启动。此时各入口仅为导航骨架。 |
 | 02 | [5d4a540](https://github.com/xxh11432/GitStarts/commit/5d4a540bf6671bbe1784c5d1709f11c5a8d88740) 实现身份表、旧 GitHub 回填、统一业务主体和运维限制。JDK 17 `mvn package` 39 项通过，MySQL 8.0.46 临时实例 `python deploy/verify_identity_migration.py` 两次回填、原有数据归属、冲突和级联通过。未改生产库，真实 OAuth 留待预发布。 |
+| 03 | [acc0d87](https://github.com/xxh11432/GitStarts/commit/acc0d8793d002127793343349857801fba9c20b7) 完成手机号五个 API、短信适配器、分级限流、近期验证和会话轮换。`mvn package` 44 项、`python deploy/test_mobile_auth.py` 7 项通过，含并发消费、失败不重发和冲突。临时 MySQL 8 + Redis 5，供应商模拟，未发真实短信。 |
 
 ## 使用方式
 
