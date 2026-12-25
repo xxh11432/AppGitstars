@@ -1,0 +1,10 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="12dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/explanation" style="@style/Body" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="12dp" />
+        <Button android:id="@+id/saved" style="@style/Action" android:text="@string/chat_saved" />
+        <Button android:id="@+id/resubmit" style="@style/Outline" />
+    </LinearLayout>
+</ScrollView>
