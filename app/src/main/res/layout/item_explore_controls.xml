@@ -1,0 +1,18 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingBottom="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <Button android:id="@+id/exploreFilter" style="@style/ExploreControl"
+            android:text="@string/explore_filter" />
+        <Button android:id="@+id/exploreSort" style="@style/ExploreControl"
+            android:layout_weight="1.5" />
+        <Button android:id="@+id/exploreOrder" style="@style/ExploreControl" />
+    </LinearLayout>
+    <com.google.android.material.chip.ChipGroup android:id="@+id/exploreChips"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:visibility="gone" />
+    <Button android:id="@+id/exploreReset" style="@style/TextAction"
+        android:layout_gravity="end" android:visibility="gone" android:text="@string/explore_reset" />
+    <include android:id="@+id/exploreMeta" layout="@layout/item_explore_meta" />
+</LinearLayout>
