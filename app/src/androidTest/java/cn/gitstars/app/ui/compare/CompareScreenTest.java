@@ -33,6 +33,7 @@ import okhttp3.mockwebserver.MockResponse;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static org.junit.Assert.*;
 
@@ -87,7 +88,7 @@ public class CompareScreenTest {
                 assertFalse(a.findViewById(R.id.compareSend).isEnabled());
                 a.findViewById(R.id.basketClear).performClick();
             });
-            onView(withId(android.R.id.button2)).perform(click());
+            onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click());
             scenario.onActivity(a -> assertTrue(app.isolated.basket().ready()));
             assertEquals(0, fixture.server.getRequestCount());
         }

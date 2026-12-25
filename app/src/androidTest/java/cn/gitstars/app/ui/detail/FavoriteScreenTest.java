@@ -39,6 +39,7 @@ import okhttp3.HttpUrl;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static org.junit.Assert.*;
 
@@ -104,7 +105,7 @@ public class FavoriteScreenTest {
                 assertTrue("fixture".contentEquals(note.getText()));
                 activity.findViewById(R.id.editFavorite).performClick();
             });
-            onView(withId(R.id.noteInput)).check((view, error) -> {
+            onView(withId(R.id.noteInput)).inRoot(isDialog()).check((view, error) -> {
                 if (error != null) throw error;
                 EditText input = (EditText) view;
                 assertFalse(input.isSaveEnabled());

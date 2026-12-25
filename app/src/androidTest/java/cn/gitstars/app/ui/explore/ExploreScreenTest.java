@@ -11,6 +11,7 @@ import android.widget.TextView;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.google.android.material.chip.ChipGroup;
 
@@ -29,6 +30,8 @@ import static androidx.test.espresso.Espresso.pressBack;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.*;
@@ -44,11 +47,12 @@ public class ExploreScreenTest {
         return screen(activity).getChildFragmentManager().findFragmentByTag("filters").requireView();
     }
 
-    @Test public void cancelledAndDismissedDraftNeverApplyButLicenseWorksWithoutMetadata() {
+    @Test public void cancelledAndDismissedDraftNeverApplyButLicenseWorksWithoutMetadata() throws Exception {
         try (var scenario = ActivityScenario.launch(MainActivity.class)) {
             onView(withId(R.id.explore)).perform(click());
             for (int action : new int[]{R.id.exploreCancel, View.NO_ID, R.id.exploreApply}) {
                 onView(withId(R.id.exploreFilter)).perform(click());
+                onView(withId(R.id.exploreLicense)).inRoot(isDialog()).check(matches(isDisplayed()));
                 scenario.onActivity(activity -> {
                     View sheet = sheet(activity);
                     EditText license = sheet.findViewById(R.id.exploreLicense);
@@ -58,6 +62,8 @@ public class ExploreScreenTest {
                     if (action != View.NO_ID) sheet.findViewById(action).performClick();
                 });
                 if (action == View.NO_ID) pressBack();
+                // Wait for the departing sheet window before injecting another touch.
+                InstrumentationRegistry.getInstrumentation().getUiAutomation().waitForIdle(500, 5000);
             }
             onView(withId(R.id.exploreInput)).perform(replaceText("sample"));
             onView(withId(R.id.exploreSubmit)).perform(click());
