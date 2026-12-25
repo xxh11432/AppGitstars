@@ -12,7 +12,7 @@
     <string name="chat_copy">复制回答</string>
     <string name="chat_copied">回答已复制</string>
     <string name="chat_latest">回到最新</string>
-    <string name="chat_repo_pending">详情页将在后续版本开放</string>
+    <string name="chat_repo_external">该仓库尚未收录，暂无站内详情</string>
     <string name="chat_external">%1$s · 未收录，仅外链</string>
     <string name="chat_complete">已完成</string>
     <string name="chat_duration">已完成 · %1$d 毫秒</string>

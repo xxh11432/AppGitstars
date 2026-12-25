@@ -1,21 +1,56 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<cn.gitstars.app.ui.login.ProfileScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="22dp">
         <TextView style="@style/Heading" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:text="@string/profile" />
-        <TextView android:id="@+id/accountTitle" style="@style/Section"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="36dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/avatar" style="@style/Section"
+                android:layout_width="48dp" android:layout_height="48dp" android:gravity="center"
+                android:background="@drawable/rank_badge" android:textColor="@color/on_tint"
+                android:importantForAccessibility="no" android:visibility="gone" android:layout_marginEnd="12dp" />
+            <TextView android:id="@+id/accountTitle" style="@style/Section"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
+            <Button style="@style/TextAction" android:id="@+id/logout" android:text="@string/logout"
+                android:visibility="gone" />
+        </LinearLayout>
         <TextView android:id="@+id/intro" style="@style/Body" android:textColor="@color/secondary" android:saveEnabled="false"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
         <Button style="@style/Action" android:id="@+id/login" android:text="@string/login"
             android:layout_marginTop="16dp" />
         <Button style="@style/Outline" android:id="@+id/retry" android:text="@string/retry"
             android:visibility="gone" />
-        <Button style="@style/Action" android:id="@+id/switchAccount" android:text="@string/switch_account"
-            android:visibility="gone" android:layout_marginTop="16dp" />
-        <Button style="@style/Outline" android:id="@+id/logout" android:text="@string/logout"
-            android:visibility="gone" />
+        <LinearLayout android:id="@+id/member" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <Button style="@style/TextAction" android:id="@+id/switchAccount" android:text="@string/switch_account" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/field" android:padding="14dp" android:orientation="vertical">
+                <TextView style="@style/Section" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/quota_title" />
+                <TextView android:id="@+id/quotaUsage" style="@style/Body" android:saveEnabled="false"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+                <TextView android:id="@+id/quotaError" style="@style/RepoMeta" android:textColor="@color/danger" />
+                <Button style="@style/TextAction" android:id="@+id/refreshQuota"
+                    android:layout_gravity="end" android:text="@string/quota_refresh" />
+            </LinearLayout>
+            <!-- Stage 11 profile sections can follow the quota panel. -->
+            <TextView style="@style/Section" android:id="@+id/favoritesHeading" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/favorites" />
+            <Button style="@style/Outline" android:id="@+id/refreshFavorites"
+                android:text="@string/favorites_open" android:layout_marginTop="8dp" />
+            <TextView android:id="@+id/favoritesStatus" style="@style/RepoMeta" android:accessibilityLiveRegion="polite" />
+            <LinearLayout android:id="@+id/favoriteRows" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
+            <LinearLayout android:id="@+id/pages" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <Button style="@style/TextAction" android:id="@+id/previous" android:text="@string/favorites_prev" />
+                <TextView style="@style/Body" android:id="@+id/pageNumber" android:gravity="center"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
+                <Button style="@style/TextAction" android:id="@+id/next" android:text="@string/favorites_next" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</cn.gitstars.app.ui.login.ProfileScrollView>

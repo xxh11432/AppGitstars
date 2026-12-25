@@ -40,6 +40,7 @@
                     <LinearLayout android:id="@+id/detailFacts" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:visibility="gone"
                         android:orientation="vertical">
+                        <include android:id="@+id/actions" layout="@layout/favorite_actions" />
                         <TextView android:id="@+id/detailDescription" style="@style/DetailText" />
                         <TextView android:id="@+id/detailStats" style="@style/DetailText"
                             android:textStyle="bold" android:textColor="@color/brand" />

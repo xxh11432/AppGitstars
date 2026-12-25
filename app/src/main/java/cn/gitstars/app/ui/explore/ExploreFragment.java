@@ -7,7 +7,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -32,6 +31,7 @@ import cn.gitstars.app.databinding.FragmentExploreBinding;
 import cn.gitstars.app.databinding.ItemExploreControlsBinding;
 import cn.gitstars.app.databinding.ItemExploreStatusBinding;
 import cn.gitstars.app.ui.Views;
+import cn.gitstars.app.ui.detail.RepoDetailActivity;
 import cn.gitstars.app.ui.discover.RepoCardAdapter;
 
 import static cn.gitstars.app.ui.Views.show;
@@ -59,8 +59,10 @@ public final class ExploreFragment extends Fragment {
         LayoutInflater inflater = getLayoutInflater();
         var header = ItemExploreControlsBinding.inflate(inflater, list, false);
         var footer = ItemExploreStatusBinding.inflate(inflater, list, false);
-        RepoCardAdapter cards = new RepoCardAdapter(false, repo ->
-                Toast.makeText(requireContext(), R.string.repo_pending, Toast.LENGTH_SHORT).show());
+        RepoCardAdapter cards = new RepoCardAdapter(false, repo -> {
+            if (repo != null) RepoDetailActivity.open(requireContext(), repo.fullName());
+        });
+        cards.bindFavorites(requireContext(), getViewLifecycleOwner());
         list.setAdapter(new ConcatAdapter(new Row(header.getRoot()), cards, new Row(footer.getRoot())));
         list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override public void onScrolled(@NonNull RecyclerView view, int dx, int dy) {

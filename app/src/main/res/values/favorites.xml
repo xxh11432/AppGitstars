@@ -1,0 +1,28 @@
+<resources>
+    <string name="quota_used">对话与匹配共用　%1$d / %2$d\n深度对比　%3$d / %4$d\n下次重置　%5$s</string>
+    <string name="quota_title">今日已用额度</string>
+    <string name="quota_empty">额度暂无数据，请刷新</string>
+    <string name="quota_refresh">刷新额度</string>
+    <string name="favorites">我的收藏</string>
+    <string name="favorites_open">查看收藏</string>
+    <string name="favorites_refresh">刷新收藏</string>
+    <string name="favorites_empty">还没有收藏。可在仓库卡片或详情页添加。</string>
+    <string name="favorites_loading">正在加载收藏…</string>
+    <string name="favorites_page">第 %1$d / %2$d 页</string>
+    <string name="favorites_prev">上一页</string>
+    <string name="favorites_next">下一页</string>
+    <string name="favorite_add">收藏</string>
+    <string name="favorite_saved">已收藏</string>
+    <string name="favorite_remove">取消收藏</string>
+    <string name="favorite_button">%1$s　%2$s</string>
+    <string name="favorite_confirm">取消收藏后，该仓库的备注也会移除。</string>
+    <string name="favorite_retry">重新查询收藏</string>
+    <string name="favorite_saving">保存中…</string>
+    <string name="favorite_checking">查询中…</string>
+    <string name="favorite_edit">编辑备注</string>
+    <string name="favorite_note_hint">可留空，最多 500 个字符</string>
+    <string name="favorite_counter">%1$d / 500</string>
+    <string name="favorite_limit">超过 500 个字符，请缩短备注（%1$d / 500）</string>
+    <string name="favorite_save">保存</string>
+    <string name="favorite_cancel">取消</string>
+</resources>

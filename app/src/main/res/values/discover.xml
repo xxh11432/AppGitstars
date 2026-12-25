@@ -26,7 +26,6 @@
     <string name="repo_missing">暂无数据</string>
     <string name="repo_no_language">语言未知</string>
     <string name="repo_no_summary">暂无简介</string>
-    <string name="repo_pending">详情页将在后续版本开放</string>
 
     <style name="RankTab" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:layout_width">wrap_content</item>

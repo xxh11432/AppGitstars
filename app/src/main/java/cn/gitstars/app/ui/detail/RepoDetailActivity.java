@@ -17,13 +17,16 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import java.text.NumberFormat;
 import java.util.List;
 
+import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
+import cn.gitstars.app.data.favorites.Favorites;
 import cn.gitstars.app.data.detail.DetailRepository.State;
 import cn.gitstars.app.data.detail.ReadmeSummary;
 import cn.gitstars.app.data.detail.RepoDetail;
 import cn.gitstars.app.data.detail.SafeLinks;
 import cn.gitstars.app.data.repo.Repo;
 import cn.gitstars.app.databinding.ActivityRepoDetailBinding;
+import cn.gitstars.app.ui.FavoriteActions;
 import cn.gitstars.app.ui.Views;
 import cn.gitstars.app.ui.discover.RepoCardAdapter;
 
@@ -33,6 +36,9 @@ import static cn.gitstars.app.ui.Views.show;
 public final class RepoDetailActivity extends AppCompatActivity {
     private ActivityRepoDetailBinding binding;
     private RepoCardAdapter cards;
+    private FavoriteActions actions;
+    private Favorites favorites;
+    private String favoriteName;
 
     public static void open(Context context, String fullName) {
         if (!SafeLinks.validName(fullName)) {
@@ -65,9 +71,15 @@ public final class RepoDetailActivity extends AppCompatActivity {
         show(binding.detailGithub, !url.isEmpty());
         binding.detailGithub.setOnClickListener(v -> browse(url));
         cards = new RepoCardAdapter(false, repo -> open(this, repo.fullName()));
+        cards.bindFavorites(this, this);
         binding.similarList.setLayoutManager(new LinearLayoutManager(this));
         binding.similarList.setAdapter(cards);
 
+        var accounts = GitStarsApp.from(this).accounts();
+        favorites = accounts.favorites();
+        actions = new FavoriteActions(accounts, this);
+        accounts.changes().observe(this, account -> refreshFavorite());
+        accounts.favoriteChanges().observe(this, value -> renderFavorite());
         RepoDetailViewModel model = new ViewModelProvider(this).get(RepoDetailViewModel.class);
         binding.detailRetry.setOnClickListener(v -> model.loadDetail());
         binding.readmeRetry.setOnClickListener(v -> model.loadReadme());
@@ -77,7 +89,19 @@ public final class RepoDetailActivity extends AppCompatActivity {
         model.similar().observe(this, this::renderSimilar);
     }
 
+    private void refreshFavorite() {
+        if (favoriteName != null) favorites.check(favoriteName);
+        renderFavorite();
+    }
+
+    private void renderFavorite() {
+        actions.render(binding.actions, favoriteName, FavoriteActions.Place.DETAIL);
+    }
+
     void renderDetail(State<RepoDetail> state) {
+        favoriteName = Favorites.detailName(state);
+        if (favoriteName == null) actions.dismiss();
+        refreshFavorite();
         RepoDetail detail = state.data();
         show(binding.detailStatus, detail == null);
         show(binding.detailFacts, detail != null);

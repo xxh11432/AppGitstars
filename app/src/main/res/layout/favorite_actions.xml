@@ -1,0 +1,16 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:saveEnabled="false">
+    <TextView android:id="@+id/favoriteNote" style="@style/RepoMeta"
+        android:saveEnabled="false" android:visibility="gone" />
+    <TextView android:id="@+id/favoriteError" style="@style/RepoMeta"
+        android:textColor="@color/danger" android:accessibilityLiveRegion="polite"
+        android:saveEnabled="false" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="end|center_vertical">
+        <Button android:id="@+id/editFavorite" style="@style/TextAction" android:paddingHorizontal="8dp"
+            android:text="@string/favorite_edit" android:visibility="gone" />
+        <Button android:id="@+id/toggleFavorite" style="@style/TextAction" android:paddingHorizontal="8dp"
+            android:text="@string/favorite_add" />
+    </LinearLayout>
+</LinearLayout>
