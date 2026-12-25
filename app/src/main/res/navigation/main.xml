@@ -3,7 +3,7 @@
     android:id="@+id/main_graph" app:startDestination="@id/discover">
     <navigation android:id="@+id/discover" app:startDestination="@id/discover_home">
         <fragment android:id="@+id/discover_home" android:label="@string/discover"
-            android:name="cn.gitstars.app.ui.EntryFragment" />
+            android:name="cn.gitstars.app.ui.discover.DiscoverFragment" />
     </navigation>
     <navigation android:id="@+id/explore" app:startDestination="@id/explore_home">
         <fragment android:id="@+id/explore_home" android:label="@string/explore"

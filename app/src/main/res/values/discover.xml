@@ -1,0 +1,49 @@
+<resources>
+    <item name="rankList" type="id" />
+    <string name="rank_total">总榜</string>
+    <string name="rank_weekly">周榜</string>
+    <string name="rank_monthly">月榜</string>
+    <string name="rank_active">活跃榜</string>
+    <string name="rank_new">新项目榜</string>
+    <string name="rank_total_rule">按累计 Star 数从高到低排列，展示前 20 项。</string>
+    <string name="rank_weekly_rule">筛选近 7 天有推送的仓库，按累计 Star 数从高到低排列。</string>
+    <string name="rank_monthly_rule">筛选近 30 天有推送的仓库，按累计 Star 数从高到低排列。</string>
+    <string name="rank_active_rule">按综合活跃度从高到低排列，同分时累计 Star 更多的排在前面。</string>
+    <string name="rank_new_rule">按仓库创建时间排列，最新创建的排在前面。</string>
+    <string name="rank_refresh">刷新</string>
+    <string name="rank_release">松开刷新</string>
+    <string name="rank_loading">正在加载榜单</string>
+    <string name="rank_refreshing">正在刷新</string>
+    <string name="rank_empty">当前榜单暂无项目</string>
+    <string name="rank_time">更新于 %1$s</string>
+    <string name="rank_cached">本地缓存 · 更新于 %1$s</string>
+    <string name="rank_offline">离线缓存 · 更新于 %1$s</string>
+    <string name="rank_failed">刷新失败，%1$s</string>
+    <string name="repo_rank">第 %1$d 名</string>
+    <string name="repo_stars_language">Star %1$s　·　%2$s</string>
+    <string name="repo_platform">平台　%1$s</string>
+    <string name="repo_pushed">推送　%1$s</string>
+    <string name="repo_missing">暂无数据</string>
+    <string name="repo_no_language">语言未知</string>
+    <string name="repo_no_summary">暂无简介</string>
+    <string name="repo_pending">详情页将在后续版本开放</string>
+
+    <style name="RankTab" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingHorizontal">9dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:saveEnabled">false</item>
+    </style>
+    <style name="RepoMeta" parent="Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">@color/secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>
