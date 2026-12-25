@@ -1,0 +1,88 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/paper" android:gravity="center_vertical"
+        android:paddingHorizontal="8dp" android:orientation="horizontal">
+        <Button android:id="@+id/detailBack" style="@style/TextAction"
+            android:text="@string/detail_back" />
+        <TextView style="@style/Section" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:gravity="center" android:text="@string/detail_title" />
+        <Button android:id="@+id/detailShare" style="@style/TextAction"
+            android:text="@string/detail_share" android:visibility="invisible"
+            android:contentDescription="@string/detail_share_repo" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/detailScroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingBottom="24dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp" android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/paper" app:cardCornerRadius="18dp"
+                app:cardElevation="0dp" app:strokeColor="@color/line" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp">
+                    <TextView android:id="@+id/detailName" style="@style/Heading"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textSize="22sp" android:textDirection="ltr" />
+                    <TextView android:id="@+id/detailStatus" style="@style/DetailStatus"
+                        android:text="@string/detail_loading" />
+                    <TextView android:id="@+id/detailNoCompare" style="@style/RepoMeta"
+                        android:visibility="gone" android:text="@string/detail_no_compare" />
+                    <Button android:id="@+id/detailRetry" style="@style/DetailRetry"
+                        android:text="@string/detail_retry" />
+                    <LinearLayout android:id="@+id/detailFacts" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:visibility="gone"
+                        android:orientation="vertical">
+                        <TextView android:id="@+id/detailDescription" style="@style/DetailText" />
+                        <TextView android:id="@+id/detailStats" style="@style/DetailText"
+                            android:textStyle="bold" android:textColor="@color/brand" />
+                        <TextView android:id="@+id/detailIssues" style="@style/DetailText" />
+                        <TextView android:id="@+id/detailLanguage" style="@style/DetailText" />
+                        <TextView android:id="@+id/detailPlatforms" style="@style/DetailText" />
+                        <TextView android:id="@+id/detailTopics" style="@style/DetailText" />
+                        <TextView android:id="@+id/detailLicense" style="@style/DetailText" />
+                        <TextView android:id="@+id/detailPushed" style="@style/DetailText" />
+                        <TextView android:id="@+id/detailRelease" style="@style/DetailText" />
+                        <TextView android:id="@+id/detailReleased" style="@style/DetailText" />
+                        <TextView android:id="@+id/summaryHeading" style="@style/DetailHeading"
+                            android:text="@string/detail_summary" />
+                        <TextView android:id="@+id/detailSummary" style="@style/DetailText" />
+                    </LinearLayout>
+                    <Button android:id="@+id/detailGithub" style="@style/Action"
+                        android:layout_marginTop="16dp" android:text="@string/detail_github" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout android:id="@+id/detailExtras" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:paddingHorizontal="20dp"
+                    android:paddingBottom="12dp">
+                    <TextView android:id="@+id/readmeHeading" style="@style/DetailHeading"
+                        android:text="@string/detail_readme" />
+                    <TextView android:id="@+id/readmeText" style="@style/DetailStatus"
+                        android:autoLink="none" android:linksClickable="false"
+                        android:text="@string/detail_readme_loading" />
+                    <Button android:id="@+id/readmeRetry" style="@style/DetailRetry"
+                        android:text="@string/detail_readme_retry" />
+                    <TextView android:id="@+id/similarHeading" style="@style/DetailHeading"
+                        android:text="@string/detail_similar" />
+                    <TextView android:id="@+id/similarStatus" style="@style/DetailStatus"
+                        android:text="@string/detail_similar_loading" />
+                    <Button android:id="@+id/similarRetry" style="@style/DetailRetry"
+                        android:text="@string/detail_similar_retry" />
+                </LinearLayout>
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/similarList"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

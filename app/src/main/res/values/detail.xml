@@ -1,0 +1,54 @@
+<resources>
+    <string name="detail_title">仓库详情</string>
+    <string name="detail_back">返回</string>
+    <string name="detail_share">分享</string>
+    <string name="detail_share_repo">分享公开仓库</string>
+    <string name="detail_invalid">仓库名称无效</string>
+    <string name="detail_github">前往 GitHub 查看</string>
+    <string name="detail_browser_missing">没有可用的浏览器</string>
+    <string name="detail_share_missing">无法打开分享面板</string>
+    <string name="detail_loading">正在加载仓库信息…</string>
+    <string name="detail_missing">仓库暂未收录或已下线</string>
+    <string name="detail_no_compare">暂不可加入站内对比</string>
+    <string name="detail_retry">重试仓库信息</string>
+    <string name="detail_summary">项目摘要</string>
+    <string name="detail_language">语言　%1$s</string>
+    <string name="detail_topics">标签　%1$s</string>
+    <string name="detail_license">许可证　%1$s</string>
+    <string name="detail_stats">Star　%1$s　 ·　 Fork　%2$s</string>
+    <string name="detail_issues">未关闭问题　%1$s</string>
+    <string name="detail_pushed">最近推送　%1$s</string>
+    <string name="detail_release">最新版本　%1$s</string>
+    <string name="detail_released">发布时间　%1$s</string>
+    <string name="detail_readme">README 摘要</string>
+    <string name="detail_readme_loading">正在加载摘要…</string>
+    <string name="detail_readme_empty">暂无摘要，前往 GitHub 查看</string>
+    <string name="detail_readme_retry">重试 README 摘要</string>
+    <string name="detail_similar">相似项目</string>
+    <string name="detail_similar_loading">正在加载相似项目…</string>
+    <string name="detail_similar_empty">暂无相似项目</string>
+    <string name="detail_similar_retry">重试相似项目</string>
+
+    <style name="DetailText" parent="Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="DetailHeading" parent="Section">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+    </style>
+    <style name="DetailStatus" parent="DetailText">
+        <item name="android:textColor">@color/secondary</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:textIsSelectable">true</item>
+    </style>
+    <style name="DetailRetry" parent="Outline">
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+</resources>
