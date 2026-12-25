@@ -1,0 +1,62 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:importantForAutofill="noExcludeDescendants">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingHorizontal="8dp" android:orientation="horizontal">
+        <Button style="@style/TextAction" android:id="@+id/back" android:text="@string/detail_back" />
+        <TextView style="@style/Section" android:id="@+id/heading" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/history_title" />
+        <Button style="@style/TextAction" android:id="@+id/manage" android:text="@string/history_manage" />
+    </LinearLayout>
+    <ScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:saveEnabled="false" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingBottom="24dp">
+            <TextView style="@style/HistoryBody" android:id="@+id/status" android:paddingVertical="12dp"
+                android:accessibilityLiveRegion="polite" />
+            <Button style="@style/Action" android:id="@+id/login" android:text="@string/history_login" />
+            <LinearLayout android:id="@+id/list" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <Button style="@style/HistoryTab" android:id="@+id/ideas" android:text="@string/history_ideas" />
+                    <Button style="@style/HistoryTab" android:id="@+id/conversations" android:text="@string/history_conversations" />
+                    <Button style="@style/HistoryTab" android:id="@+id/comparisons" android:text="@string/history_comparisons" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:orientation="horizontal">
+                    <TextView style="@style/HistoryBody" android:id="@+id/count" android:layout_width="0dp"
+                        android:layout_weight="1" android:textColor="@color/secondary" />
+                    <Button style="@style/TextAction" android:id="@+id/refresh" android:text="@string/history_refresh" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/rows" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" />
+                <LinearLayout android:id="@+id/pages" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button style="@style/TextAction" android:id="@+id/previous" android:layout_width="0dp"
+                        android:layout_weight="1" android:text="@string/favorites_prev" />
+                    <Button style="@style/TextAction" android:id="@+id/next" android:layout_width="0dp"
+                        android:layout_weight="1" android:text="@string/favorites_next" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/detail" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView style="@style/Section" android:id="@+id/title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:saveEnabled="false" android:paddingVertical="12dp" />
+                <TextView style="@style/HistoryBody" android:id="@+id/body" />
+                <Button style="@style/Outline" android:id="@+id/remove" android:layout_marginTop="16dp"
+                    android:textColor="@color/danger" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/account" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="12dp">
+                <Button style="@style/Outline" android:id="@+id/logout" android:text="@string/history_logout" />
+                <TextView style="@style/Section" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/history_danger" android:layout_marginTop="24dp" android:textColor="@color/danger" />
+                <TextView style="@style/HistoryBody" android:text="@string/history_warning" android:paddingVertical="12dp" />
+                <Button style="@style/Outline" android:id="@+id/deleteAccount" android:textColor="@color/danger"
+                    android:text="@string/history_delete_account" />
+                <Button style="@style/Action" android:id="@+id/verify" android:text="@string/history_verify" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

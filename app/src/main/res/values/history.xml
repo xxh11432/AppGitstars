@@ -1,0 +1,40 @@
+<resources>
+    <string name="history_title">私人历史</string>
+    <string name="history_manage">账号管理</string>
+    <string name="history_guest">登录后可查看私人历史和管理账号。</string>
+    <string name="history_restoring">正在核实登录状态…</string>
+    <string name="history_login">去登录</string>
+    <string name="history_ideas">想法</string>
+    <string name="history_conversations">会话</string>
+    <string name="history_comparisons">对比</string>
+    <string name="history_page">第 %1$d 页 · 共 %2$d 条</string>
+    <string name="history_refresh">刷新</string>
+    <string name="history_empty">暂无记录</string>
+    <string name="history_loading">正在处理…</string>
+    <string name="history_open">查看详情，%1$s，%2$s，%3$s</string>
+    <string name="history_upgrade">此对比使用了无法识别的版本，请升级 GitStars 后再查看。</string>
+    <string name="history_remove_conversation">删除会话</string>
+    <string name="history_remove_comparison">删除对比</string>
+    <string name="history_confirm_conversation">这条会话及全部消息将永久删除，手机和网页均无法恢复。</string>
+    <string name="history_confirm_comparison">这条对比将永久删除，已分享的链接也会失效。此操作无法撤销。</string>
+    <string name="history_confirm">确认删除</string>
+    <string name="history_danger">危险操作</string>
+    <string name="history_logout">退出登录</string>
+    <string name="history_delete_account">删除账号</string>
+    <string name="history_warning">将永久删除 GitStars 账号及手机号、微信和 GitHub 绑定，并清除收藏、想法、会话、对比、画像和用量。\n\n删除对手机和网页同时生效，无法撤销。不会删除外部手机号、微信账号或 GitHub 账号。</string>
+    <string name="history_input">手动输入“删除”以确认</string>
+    <string name="history_verify">手动核实旧会话</string>
+    <style name="HistoryBody" parent="Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:saveEnabled">false</item>
+    </style>
+    <style name="HistoryTab" parent="TextAction">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingHorizontal">6dp</item>
+        <item name="android:backgroundTint">@color/muted</item>
+        <item name="android:textColor">@color/secondary</item>
+        <item name="android:layout_marginHorizontal">2dp</item>
+    </style>
+</resources>
