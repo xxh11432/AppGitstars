@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import cn.gitstars.app.R;
 import cn.gitstars.app.data.chat.ChatRepository;
@@ -29,9 +30,13 @@ import static cn.gitstars.app.ui.Views.show;
 /** Reverse layout keeps the end of a multi-screen answer reachable at offset zero. */
 final class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.Holder> {
     private final Runnable retry;
+    private final Consumer<Repo> open;
     private List<ChatRepository.Turn> turns = Collections.emptyList();
 
-    ChatAdapter(Runnable retry) { this.retry = retry; }
+    ChatAdapter(Runnable retry, Consumer<Repo> open) {
+        this.retry = retry;
+        this.open = open;
+    }
 
     void submit(List<ChatRepository.Turn> next) {
         if (turns == next) return;
@@ -59,7 +64,7 @@ final class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.Holder> {
         b.userText.setText(turn.question());
         b.answer.setText(a.text().isEmpty() && a.phase() == Phase.DONE
                 ? context.getString(R.string.chat_empty) : a.text());
-        holder.evidence(a.repos());
+        holder.evidence(a.repos(), open);
         String status = switch (a.phase()) {
             case CONNECTING, RECEIVING -> a.progress();
             case DONE -> a.tookMs() < 0 ? context.getString(R.string.chat_complete)
@@ -99,7 +104,7 @@ final class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.Holder> {
             this.binding = binding;
         }
 
-        void evidence(List<Repo> items) {
+        void evidence(List<Repo> items, Consumer<Repo> open) {
             if (cards.equals(items)) return;
             cards = items;
             binding.evidence.removeAllViews();
@@ -109,7 +114,7 @@ final class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.Holder> {
                 String label = repo.external() ? context.getString(R.string.chat_external, repo.fullName()) : repo.fullName();
                 if (!repo.description().isEmpty()) label += "\n" + repo.description();
                 card.setText(label);
-                card.setOnClickListener(v -> Toast.makeText(context, R.string.chat_repo_pending, Toast.LENGTH_SHORT).show());
+                card.setOnClickListener(v -> open.accept(repo));
                 binding.evidence.addView(card);
             }
         }

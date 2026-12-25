@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="12dp">
+    <EditText android:id="@+id/noteInput" style="@style/Field"
+        android:importantForAutofill="no" android:saveEnabled="false"
+        android:gravity="top|start" android:hint="@string/favorite_note_hint"
+        android:imeOptions="flagNoPersonalizedLearning" android:inputType="textMultiLine"
+        android:minLines="3" android:maxLines="6" />
+    <TextView android:id="@+id/noteCount" style="@style/RepoMeta"
+        android:gravity="end" android:accessibilityLiveRegion="polite" />
+</LinearLayout>

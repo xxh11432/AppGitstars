@@ -5,18 +5,23 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.Consumer;
 
+import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
+import cn.gitstars.app.data.favorites.Favorites;
 import cn.gitstars.app.data.repo.Repo;
 import cn.gitstars.app.databinding.ItemRepoCardBinding;
+import cn.gitstars.app.ui.FavoriteActions;
 import cn.gitstars.app.ui.Views;
 
 import static cn.gitstars.app.network.Json.or;
@@ -27,6 +32,8 @@ public final class RepoCardAdapter extends ListAdapter<RepoCardAdapter.Card, Rep
 
     private final boolean numbered;
     private final Consumer<Repo> onClick;
+    private FavoriteActions actions;
+    private Favorites favorites;
 
     public RepoCardAdapter(boolean numbered, Consumer<Repo> onClick) {
         super(new DiffUtil.ItemCallback<>() {
@@ -40,6 +47,32 @@ public final class RepoCardAdapter extends ListAdapter<RepoCardAdapter.Card, Rep
         });
         this.numbered = numbered;
         this.onClick = onClick;
+    }
+
+    public void bindFavorites(Context context, LifecycleOwner owner) {
+        var accounts = GitStarsApp.from(context).accounts();
+        favorites = accounts.favorites();
+        actions = new FavoriteActions(accounts, owner);
+        accounts.changes().observe(owner, state -> {
+            if (state.signedIn()) checkCards(getCurrentList());
+            else notifyItemRangeChanged(0, getItemCount(), state.generation());
+        });
+        accounts.favoriteChanges().observe(owner, value -> notifyItemRangeChanged(0, getItemCount(), value.generation()));
+    }
+
+    @Override public void onCurrentListChanged(@NonNull List<Card> previous, @NonNull List<Card> current) {
+        super.onCurrentListChanged(previous, current);
+        if (favorites != null) {
+            List<Card> added = new ArrayList<>(current);
+            added.removeAll(new HashSet<>(previous));
+            checkCards(added);
+        }
+    }
+
+    private void checkCards(List<Card> cards) {
+        List<String> names = new ArrayList<>();
+        for (Card card : cards) names.add(card.repo.fullName());
+        favorites.checkCards(names);
     }
 
     public void submitRepos(List<Repo> repos) {
@@ -73,6 +106,7 @@ public final class RepoCardAdapter extends ListAdapter<RepoCardAdapter.Card, Rep
         row.getRoot().setContentDescription(prefix + repo.fullName() + "，" + row.summary.getText()
                 + "，" + row.stats.getText() + "，" + row.platforms.getText() + "，" + row.pushed.getText());
         row.getRoot().setOnClickListener(view -> onClick.accept(repo));
+        if (actions != null) actions.render(row.actions, repo.fullName(), FavoriteActions.Place.CARD);
     }
 
     static final class Holder extends RecyclerView.ViewHolder {

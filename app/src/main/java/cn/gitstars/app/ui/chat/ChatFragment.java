@@ -2,6 +2,7 @@ package cn.gitstars.app.ui.chat;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -20,6 +21,7 @@ import cn.gitstars.app.databinding.FragmentChatBinding;
 import cn.gitstars.app.databinding.ItemChatRetryBinding;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.ui.Views;
+import cn.gitstars.app.ui.detail.RepoDetailActivity;
 import cn.gitstars.app.ui.login.LoginActivity;
 
 import static cn.gitstars.app.ui.Views.show;
@@ -82,7 +84,15 @@ public final class ChatFragment extends Fragment {
             if (confirmation != null) confirmation.dismiss();
             generation = state.generation();
             follow = true;
-            adapter = new ChatAdapter(this::retry);
+            long expected = generation;
+            adapter = new ChatAdapter(this::retry, repo -> {
+                if (expected != vm.accounts.state().generation()) return;
+                if (repo == null || repo.external()) {
+                    Toast.makeText(requireContext(), R.string.chat_repo_external, Toast.LENGTH_SHORT).show();
+                } else {
+                    RepoDetailActivity.open(requireContext(), repo.fullName());
+                }
+            });
             b.messages.setAdapter(adapter);
         }
         show(b.welcome, state.turns().isEmpty());

@@ -62,15 +62,33 @@ public final class Api {
         return execute(new Request.Builder().url(url("api/" + path)).get(), 200);
     }
 
+    public JsonElement get(String path, String... query) throws Problem {
+        HttpUrl.Builder target = url("api/" + path).newBuilder();
+        for (int i = 0; i < query.length; i += 2) target.addQueryParameter(query[i], query[i + 1]);
+        return execute(new Request.Builder().url(target.build()).get(), 200);
+    }
+
     public JsonElement post(String path, JsonObject body) throws Problem {
         return post(path, body, 200);
     }
 
     public JsonElement post(String path, JsonObject body, int expected) throws Problem {
+        return write("POST", path, body, expected);
+    }
+
+    public JsonElement patch(String path, JsonObject body) throws Problem {
+        return write("PATCH", path, body, 200);
+    }
+
+    public JsonElement delete(String path) throws Problem {
+        return write("DELETE", path, null, 200);
+    }
+
+    private JsonElement write(String method, String path, JsonObject body, int expected) throws Problem {
         HttpUrl target = url("api/" + path);
         String csrf = csrf();
         // Even a 503 with Retry-After: 0 must never replay a one-time operation.
-        byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+        byte[] bytes = body == null ? new byte[0] : body.toString().getBytes(StandardCharsets.UTF_8);
         RequestBody input = new RequestBody() {
             @Override public MediaType contentType() { return JSON; }
             @Override public long contentLength() { return bytes.length; }
@@ -78,7 +96,7 @@ public final class Api {
             @Override public void writeTo(BufferedSink sink) throws IOException { sink.write(bytes); }
         };
         try {
-            return execute(new Request.Builder().url(target).post(input)
+            return execute(new Request.Builder().url(target).method(method, input)
                     .header("X-XSRF-TOKEN", csrf), expected);
         } catch (Problem error) {
             // Spring maps both permission and CSRF failures to forbidden. Only refresh on

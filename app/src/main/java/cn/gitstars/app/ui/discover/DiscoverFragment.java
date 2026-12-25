@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -24,6 +23,7 @@ import cn.gitstars.app.data.repo.Rank;
 import cn.gitstars.app.data.repo.RankRepository.State;
 import cn.gitstars.app.databinding.FragmentDiscoverBinding;
 import cn.gitstars.app.ui.Views;
+import cn.gitstars.app.ui.detail.RepoDetailActivity;
 
 public final class DiscoverFragment extends Fragment {
     @Override public void onStart() {
@@ -39,8 +39,10 @@ public final class DiscoverFragment extends Fragment {
         // Scroll the controls with the list so they cannot crowd out cards on short or zoomed displays.
         FragmentDiscoverBinding header = FragmentDiscoverBinding.inflate(inflater, list, false);
         DiscoverViewModel model = new ViewModelProvider(this).get(DiscoverViewModel.class);
-        RepoCardAdapter cards = new RepoCardAdapter(true, repo ->
-                Toast.makeText(requireContext(), R.string.repo_pending, Toast.LENGTH_SHORT).show());
+        RepoCardAdapter cards = new RepoCardAdapter(true, repo -> {
+            if (repo != null) RepoDetailActivity.open(requireContext(), repo.fullName());
+        });
+        cards.bindFavorites(requireContext(), getViewLifecycleOwner());
         list.setAdapter(new ConcatAdapter(new Header(header.getRoot()), cards));
         header.refresh.setOnClickListener(view -> model.refresh());
         header.rankRetry.setOnClickListener(view -> model.refresh());

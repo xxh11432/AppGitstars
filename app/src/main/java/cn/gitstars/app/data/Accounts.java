@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import java.net.URI;
 import java.util.Collections;
 
+import cn.gitstars.app.data.favorites.Favorites;
 import cn.gitstars.app.network.Api;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.network.Problem;
@@ -29,6 +30,8 @@ public final class Accounts {
     private final URI base;
     private final SessionVault vault;
     private final MutableLiveData<State> changes = new MutableLiveData<>(new State(0, 0, null, false, ""));
+    private final MutableLiveData<Favorites> favoriteChanges = new MutableLiveData<>();
+    private final Favorites favorites = new Favorites(this::expired, this::notifyFavorites);
     private Api api;
     private Work restore;
     private Api restoringApi;
@@ -39,6 +42,14 @@ public final class Accounts {
     }
 
     public LiveData<State> changes() { return changes; }
+    public Favorites favorites() { return favorites; }
+    public LiveData<Favorites> favoriteChanges() { return favoriteChanges; }
+    private void notifyFavorites() { favoriteChanges.setValue(favorites); }
+
+    private void changeAccount(State next) {
+        favorites.bind(next.generation(), api, next.me());
+        changes.setValue(next);
+    }
     public State state() { return changes.getValue(); }
     public boolean configured() { return base != null; }
     public Api api() { return api; }
@@ -87,7 +98,7 @@ public final class Accounts {
         api = candidate;
         Work.run(() -> { candidate.cookies().persistAfterConfirmation(vault); return true; },
                 done -> {}, ignored -> {});
-        changes.setValue(new State(state().generation() + 1, id, me, false, ""));
+        changeAccount(new State(state().generation() + 1, id, me, false, ""));
         return true;
     }
 
@@ -125,6 +136,6 @@ public final class Accounts {
         if (api != null) api.close(false);
         api = null;
         vault.clear();
-        changes.setValue(new State(state().generation() + 1, 0, null, false, notice));
+        changeAccount(new State(state().generation() + 1, 0, null, false, notice));
     }
 }
