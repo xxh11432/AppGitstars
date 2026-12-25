@@ -1,0 +1,59 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:importantForAutofill="noExcludeDescendants">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="4dp" android:gravity="center_vertical">
+        <Button android:id="@+id/matchBack" style="@style/TextAction" android:text="@string/match_back" />
+        <TextView style="@style/Section" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/match_title" />
+        <Button android:id="@+id/matchStop" style="@style/TextAction" android:visibility="gone"
+            android:text="@string/match_stop" />
+    </LinearLayout>
+
+    <ScrollView android:id="@+id/matchScroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:saveEnabled="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingBottom="32dp">
+            <TextView android:id="@+id/matchNotice" style="@style/MatchText"
+                android:accessibilityLiveRegion="polite" android:visibility="gone" />
+            <Button android:id="@+id/matchLogin" style="@style/Action" android:text="@string/match_login"
+                android:layout_marginTop="16dp" android:visibility="gone" />
+            <LinearLayout android:id="@+id/matchForm" android:orientation="vertical"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone">
+                <TextView style="@style/MatchLabel" android:text="@string/match_prompt" />
+                <EditText android:id="@+id/matchInput" style="@style/Field"
+                    android:layout_marginTop="8dp" android:gravity="top|start" android:minLines="3"
+                    android:maxLines="6" android:hint="@string/match_hint" android:allowUndo="false"
+                    android:inputType="textMultiLine|textCapSentences|textNoSuggestions"
+                    android:imeOptions="flagNoPersonalizedLearning|flagNoExtractUi" android:saveEnabled="false" />
+                <TextView android:id="@+id/matchLimit" style="@style/MatchText" android:textColor="@color/danger"
+                    android:text="@string/match_limit" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+                <TextView android:id="@+id/matchReuse" style="@style/MatchText" android:visibility="gone"
+                    android:text="@string/match_reuse" android:textColor="@color/brand" />
+                <TextView style="@style/MatchText" android:textColor="@color/secondary" android:text="@string/match_cost" />
+                <TextView android:id="@+id/matchQuota" style="@style/MatchText" android:textColor="@color/secondary" />
+                <Button android:id="@+id/matchSend" style="@style/Action" android:text="@string/match_send"
+                    android:layout_marginTop="10dp" />
+            </LinearLayout>
+            <TextView android:id="@+id/matchProgress" style="@style/MatchLabel"
+                android:accessibilityLiveRegion="polite" android:visibility="gone" />
+            <TextView android:id="@+id/matchReference" style="@style/MatchText"
+                android:textIsSelectable="true" android:visibility="gone" android:saveEnabled="false" />
+            <LinearLayout android:id="@+id/matchParsed" android:orientation="vertical"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone">
+                <TextView style="@style/MatchLabel" android:text="@string/match_goal" />
+                <TextView android:id="@+id/matchGoal" style="@style/MatchText" />
+                <TextView android:id="@+id/matchDegraded" style="@style/MatchText"
+                    android:textColor="@color/danger" android:text="@string/match_degraded" />
+                <TextView style="@style/MatchLabel" android:text="@string/match_must" />
+                <TextView android:id="@+id/matchMust" style="@style/MatchText" />
+                <TextView style="@style/MatchLabel" android:text="@string/match_should" />
+                <TextView android:id="@+id/matchShould" style="@style/MatchText" />
+                <TextView style="@style/MatchLabel" android:text="@string/match_exclude" />
+                <TextView android:id="@+id/matchExclude" style="@style/MatchText" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/matchCandidates" android:orientation="vertical"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
