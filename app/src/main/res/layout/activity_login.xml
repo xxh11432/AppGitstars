@@ -1,0 +1,61 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:clipToPadding="false"
+    android:importantForAutofill="noExcludeDescendants">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingVertical="12dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView style="@style/Brand" android:text="@string/app_name"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+            <Button style="@style/TextAction" android:id="@+id/guest" android:text="@string/guest" />
+        </LinearLayout>
+        <TextView android:id="@+id/heading" style="@style/Heading" android:accessibilityLiveRegion="polite"
+            android:layout_marginTop="28dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/lead" style="@style/Body" android:textColor="@color/secondary"
+            android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <LinearLayout android:id="@+id/phoneForm" android:orientation="vertical"
+            android:layout_marginTop="24dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <EditText android:id="@+id/phone" style="@style/Field" android:hint="@string/phone_hint"
+                android:inputType="phone" android:maxLength="21" android:imeOptions="actionNext|flagNoPersonalizedLearning" />
+            <EditText android:id="@+id/code" style="@style/Field" android:hint="@string/sms_hint"
+                android:inputType="number" android:maxLength="6" android:layout_marginTop="12dp"
+                android:imeOptions="actionDone|flagNoPersonalizedLearning" />
+            <Button style="@style/TextAction" android:id="@+id/send" android:text="@string/send"
+                android:layout_gravity="end" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/linkForm" android:orientation="vertical"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button style="@style/TextAction" android:id="@+id/openWeb" android:text="@string/pair_open" />
+            <EditText android:id="@+id/pairing" style="@style/Field" android:hint="@string/pair_hint"
+                android:inputType="textCapCharacters|textNoSuggestions" android:maxLength="16"
+                android:imeOptions="actionDone|flagNoPersonalizedLearning" />
+        </LinearLayout>
+        <TextView android:id="@+id/proof" android:textSize="22sp" android:textStyle="bold"
+            android:fontFamily="monospace" android:layout_marginTop="24dp" android:saveEnabled="false"
+            android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <LinearLayout android:id="@+id/agreement" android:orientation="vertical"
+            android:layout_marginTop="4dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <CheckBox android:id="@+id/consent" android:saveEnabled="false" android:minHeight="48dp"
+                android:text="@string/consent" android:textColor="@color/secondary"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <LinearLayout android:orientation="horizontal"
+                android:layout_width="match_parent" android:layout_height="wrap_content">
+                <Button style="@style/TextAction" android:id="@+id/terms" android:text="@string/terms"
+                    android:layout_width="0dp" android:layout_weight="1" />
+                <Button style="@style/TextAction" android:id="@+id/privacy" android:text="@string/privacy"
+                    android:layout_width="0dp" android:layout_weight="1" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/message" style="@style/Body" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="@color/secondary" android:saveEnabled="false"
+            android:accessibilityLiveRegion="polite" android:paddingVertical="8dp" />
+        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress"
+            android:indeterminate="true" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Button style="@style/Action" android:id="@+id/primary" android:layout_marginTop="12dp" />
+        <Button style="@style/Outline" android:id="@+id/wechat" android:text="@string/wx_login" />
+        <Button style="@style/TextAction" android:id="@+id/link" android:layout_gravity="center_horizontal" />
+        <Button style="@style/TextAction" android:id="@+id/back" android:layout_gravity="center_horizontal"
+            android:text="@string/back_login" />
+    </LinearLayout>
+</ScrollView>

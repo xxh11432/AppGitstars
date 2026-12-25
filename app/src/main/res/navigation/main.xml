@@ -19,6 +19,6 @@
     </navigation>
     <navigation android:id="@+id/profile" app:startDestination="@id/profile_home">
         <fragment android:id="@+id/profile_home" android:label="@string/profile"
-            android:name="cn.gitstars.app.ui.EntryFragment" />
+            android:name="cn.gitstars.app.ui.login.GuestFragment" />
     </navigation>
 </navigation>

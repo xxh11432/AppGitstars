@@ -19,6 +19,12 @@ fun endpoint(key: String, local: Boolean = false): String {
     return "\"${value.trimEnd('/')}/\""
 }
 
+fun mobileId(key: String): String {
+    val id = providers.gradleProperty(key).orElse(providers.environmentVariable(key)).getOrElse("").trim()
+    require(id.isEmpty() || id.matches(Regex("wx[A-Za-z0-9_-]{6,64}"))) { "Invalid WeChat AppID" }
+    return "\"${id}\""
+}
+
 android {
     namespace = "cn.gitstars.app"
     compileSdk { version = release(37) }
@@ -29,28 +35,35 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "cn.gitstars.app.IsolatedRunner"
     }
     buildFeatures {
         viewBinding = true
         buildConfig = true
     }
+    sourceSets {
+        getByName("test").java.srcDir("src/sharedTest/java")
+        getByName("androidTest").java.srcDir("src/sharedTest/java")
+    }
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            buildConfigField("String", "WECHAT_APP_ID", mobileId("GITSTARS_TEST_WECHAT_APP_ID"))
             buildConfigField("String", "GATEWAY", endpoint("GITSTARS_TEST_URL", local = true))
         }
         create("staging") {
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
             matchingFallbacks += listOf("release")
+            buildConfigField("String", "WECHAT_APP_ID", mobileId("GITSTARS_STAGING_WECHAT_APP_ID"))
             buildConfigField("String", "GATEWAY", endpoint("GITSTARS_STAGING_URL"))
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            buildConfigField("String", "WECHAT_APP_ID", mobileId("GITSTARS_RELEASE_WECHAT_APP_ID"))
             buildConfigField("String", "GATEWAY", endpoint("GITSTARS_RELEASE_URL"))
         }
     }
@@ -61,6 +74,13 @@ android {
 }
 
 dependencies {
+    implementation(libs.okhttp)
+    implementation(libs.gson)
+    implementation(libs.wechat)
+    implementation(libs.livedata)
+    implementation(libs.viewmodel)
+    testImplementation(libs.mockwebserver)
+    androidTestImplementation(libs.mockwebserver)
     implementation(libs.activity)
     implementation(libs.appcompat)
     implementation(libs.material)

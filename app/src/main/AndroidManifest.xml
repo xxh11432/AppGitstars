@@ -1,5 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <queries>
+        <package android:name="com.tencent.mm" />
+    </queries>
     <application
+        android:name=".GitStarsApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -18,5 +23,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".ui.login.LoginActivity"
+            android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".wxapi.CallbackActivity" android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity-alias
+            android:name="${applicationId}.wxapi.WXEntryActivity"
+            android:targetActivity=".wxapi.CallbackActivity"
+            android:exported="true" />
     </application>
 </manifest>

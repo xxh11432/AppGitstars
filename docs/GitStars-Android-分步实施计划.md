@@ -6,7 +6,7 @@
 
 当前进度见下表。每行随当次交付提交，提交号可从该文件的 Git 历史追溯。Android 位于 [AppGitstars](https://github.com/xxh11432/AppGitstars)，服务端和网页改动位于 [GitStarts 独立分支](https://github.com/xxh11432/GitStarts/tree/feature/android-app)。
 
-**本次交付截至阶段 05**（2026-12-25）。阶段 00 至 05 已分步提交。Android 端交付至阶段 01 的工程骨架，阶段 02 至 05 的服务端和网页改动保留在 `GitStarts/feature/android-app` 分支，未合并到主分支。阶段 06 已暂停，其代码未纳入本次交付。阶段 07 至 16 未实施。
+**当前进度为阶段 06**（2026-12-25）。阶段 00 至 05 已分步提交。阶段 02 至 05 的服务端和网页改动保留在 `GitStarts/feature/android-app` 分支，未合并到主分支。阶段 06 Android 代码与本机隔离测试已完成，真实渠道和预发布验收待做。阶段 07 至 16 未实施。
 
 **阶段 05 验收范围** 本机使用临时 MySQL、Redis、模拟 GitHub OAuth、短信和微信服务，以独立 HTTP 会话验证网页绑定和移动端登录协议。已核对原账号的用户 ID、收藏、历史和额度，并验证其他账号不能覆盖绑定。Android 实机登录、真实浏览器操作、短信投递、微信回调与预发布联调仍待验证。发布前还需处理 Next.js 安全更新提醒。
 
@@ -18,6 +18,7 @@
 | 03 | [acc0d87](https://github.com/xxh11432/GitStarts/commit/acc0d8793d002127793343349857801fba9c20b7) 完成手机号五个 API、短信适配器、分级限流、近期验证和会话轮换。`mvn package` 44 项、`python deploy/test_mobile_auth.py` 7 项通过，含并发消费、失败不重发和冲突。临时 MySQL 8 + Redis 5，供应商模拟，未发真实短信。 |
 | 04 | [5e1bce8](https://github.com/xxh11432/GitStarts/commit/5e1bce8cfa4f9694df32d7d0bc731df3553003f0) 完成微信五个 API 和移动应用兑换适配器。`mvn package` 47 项、隔离集成 10 项通过，覆盖错误会话、过期、重放、冲突、跨用途和失败关闭。未连接真实微信。 |
 | 05 | [63d0682](https://github.com/xxh11432/GitStarts/commit/63d0682a6b9f764e5a74fbfd670f67ae96083b42) 网页入口及隔离联调完成。`mvn package` 47 项、`python deploy/test_mobile_auth.py` 11 项、网页构建、SSR 与 React 组件测试通过。模拟 GitHub OAuth 后绑定手机和微信，两个移动会话均回到原 ID，原收藏、历史和额度一致。新增[双向配对协议](https://github.com/xxh11432/GitStarts/blob/feature/android-app/deploy/mobile-auth.md)。浏览器工具无法验证网址，真实浏览器、微信、短信与预发布联调待做。Next.js 有安全更新提醒。 |
+| 06 | Android 短信与微信登录、显式注册、网页配对移动端、游客返回、会话恢复和换号隔离完成。27 个 JVM 测试和 20 个 API 37 模拟器测试通过，lint 0 错误、6 警告。详见[阶段 06 验收记录](#阶段-06-验收记录)和[环境说明](../README.md)。 |
 
 ## 使用方式
 
@@ -190,6 +191,20 @@
 **交付物** 手机登录和微信登录流程、会话存储、CSRF 处理、客户端测试与必要的测试配置文档。
 
 **验收条件** 通过 PRD A03、A11、A13、A14、A15 中适用于登录的部分。覆盖错误码、过期、重发、重复提交、用户取消、state 错配、身份冲突、重新登录和换号隔离。
+
+### 阶段 06 验收记录
+
+2026-12-25 使用 JDK 25、SDK 37，执行 `gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` 成功。27 个 JVM 测试通过，lint 0 错误、6 警告（Lifecycle 与 OkHttp 系列升级提示各 2 条，已有未用资源 2 条）。`gradlew.bat connectedDebugAndroidTest` 在独立只读 API 37 模拟器上通过 20 项，无跳过。宽度 360dp、字号 150%，含深浅色重建、48dp 操作热区和回调别名检查。`gradlew.bat assembleStaging assembleRelease` 成功，两个 APK 均未签名。release 经 R8 与资源压缩，核对了合并清单和保留的回调类、ViewModel 构造方法。
+
+| PRD | 本阶段在本机验证的部分 |
+| --- | --- |
+| A03 | “我的”发起登录，暂不登录不发请求，成功与取消均回到原页。验证码按字符串保留前导零，覆盖改号、迟到发码、错码、过期、冷却、重发后只用新挑战、防重复、429 和 503。收藏入口和实际写入留至对应功能阶段。 |
+| A11 | 验证匿名 Cookie、会话轮换、CSRF 刷新、`/api/auth/me` 确认、同源 `/api/` 与 `/ai/` 会话范围、Keystore 加密和损坏清理。恢复期间隐藏账号，401 清除，临时故障可手动重试。退出与换号隔离旧 Cookie、延迟响应和旧账号 401。未请求 AI 服务。 |
+| A13 | 未绑定身份仅进入确认页，取消或改用已有账号丢弃票据。确认后只发一次注册，结果不确定时只核对会话。服务端事务依赖阶段 03 至 05 的验证。 |
+| A14 | 已绑定身份以 `me.id` 为准。409 提示使用原账号，不覆盖或合并。网页绑定引导和游客端微信配对仅交换短码，最终确认由原网页完成。原收藏、历史及额度延续见阶段 05 的隔离结果，本次未做真实跨端验收。 |
+| A15 | 通过 SDK 替身验证取消、缺少或不匹配的 AppID、未安装提示、state 错配和过期、重复回调、冲突、注册确认与取消。相同回调仅兑换一次，跨 state 的授权码重放由服务端拒绝，客户端测试模拟该失败响应。 |
+
+MockWebServer 与运行时生成的测试数据只用于本机。冻结契约将 CSRF 与权限拒绝统一返回 403，客户端废弃旧令牌，等用户下一次操作时重新获取，不自动重放写请求。OkHttp 4 不保留 SameSite 属性，CookieJar 只允许同协议、主机和端口的指定路径，禁止重定向。需在预发布核实代理转发、Secure 和 SameSite=Lax。微信 SDK 6.8.44 产生 D8/R8 栈映射表警告，已使用 SDK 自带保留规则，仍需匹配移动 AppID、包名和签名的真机验证。真实短信投递、微信授权、网页配对、正式条款和其他系统版本验证待做。
 
 ## 阶段 07：公开发现和榜单
 
