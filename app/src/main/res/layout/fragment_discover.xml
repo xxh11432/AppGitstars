@@ -1,0 +1,45 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingHorizontal="16dp"
+    android:paddingTop="12dp" android:paddingBottom="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView style="@style/Heading" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="@string/discover" />
+        <ProgressBar android:id="@+id/loading" android:layout_width="22dp"
+            android:layout_height="22dp" android:importantForAccessibility="no" />
+        <Button android:id="@+id/refresh" style="@style/TextAction"
+            android:text="@string/rank_refresh" />
+    </LinearLayout>
+    <HorizontalScrollView android:id="@+id/rankScroll"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:scrollbars="none" android:fillViewport="true">
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/rankGroup" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" app:selectionRequired="true" app:singleSelection="true">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/rankTotal" style="@style/RankTab" android:text="@string/rank_total" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/rankWeekly" style="@style/RankTab" android:text="@string/rank_weekly" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/rankMonthly" style="@style/RankTab" android:text="@string/rank_monthly" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/rankActive" style="@style/RankTab" android:text="@string/rank_active" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/rankNew" style="@style/RankTab" android:text="@string/rank_new" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+    </HorizontalScrollView>
+    <TextView android:id="@+id/rule" style="@style/Body"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" />
+    <TextView android:id="@+id/updated" style="@style/RepoMeta"
+        android:accessibilityLiveRegion="polite" />
+    <TextView android:id="@+id/message" style="@style/Body"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+    <Button android:id="@+id/rankRetry" style="@style/Outline"
+        android:layout_marginTop="12dp" android:text="@string/retry" android:visibility="gone" />
+</LinearLayout>
