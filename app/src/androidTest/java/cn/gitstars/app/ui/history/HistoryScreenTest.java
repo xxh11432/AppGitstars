@@ -41,6 +41,7 @@ import okhttp3.mockwebserver.SocketPolicy;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static org.junit.Assert.*;
 
@@ -95,7 +96,7 @@ public class HistoryScreenTest {
             activity.findViewById(R.id.manage).performClick();
             activity.findViewById(R.id.deleteAccount).performClick();
         });
-        onView(withId(R.id.confirmation)).check((view, error) -> {
+        onView(withId(R.id.confirmation)).inRoot(isDialog()).check((view, error) -> {
             if (error != null) throw error;
             EditText input = (EditText) view;
             View submit = view.getRootView().findViewById(android.R.id.button1);
@@ -228,7 +229,7 @@ public class HistoryScreenTest {
                     assertTrue(button.getHeight() >= 48 * activity.getResources().getDisplayMetrics().density);
                     button.performClick();
                 });
-                onView(withId(android.R.id.button2)).perform(click());
+                onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click());
                 assertEquals(4, f.server.getRequestCount());
             }
             screen.onActivity(activity -> {
@@ -254,7 +255,7 @@ public class HistoryScreenTest {
             screen.onActivity(activity -> ((ViewGroup) activity.findViewById(R.id.rows)).getChildAt(0).performClick());
             await(screen, store -> store.detail() != null);
             screen.onActivity(activity -> activity.findViewById(R.id.remove).performClick());
-            onView(withId(android.R.id.button2)).perform(click());
+            onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click());
             assertEquals(4, f.server.getRequestCount());
             screen.onActivity(activity -> assertTrue(activity.findViewById(R.id.detail).isShown()));
         }
