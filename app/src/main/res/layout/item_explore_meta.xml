@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+    <TextView style="@style/Body" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="wrap_content" android:text="@string/explore_meta_failed"
+        android:accessibilityLiveRegion="polite" />
+    <Button android:id="@+id/exploreMetaRetry" style="@style/TextAction"
+        android:text="@string/explore_meta_retry" />
+</LinearLayout>

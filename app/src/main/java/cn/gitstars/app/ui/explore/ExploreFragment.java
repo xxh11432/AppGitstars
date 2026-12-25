@@ -1,0 +1,206 @@
+package cn.gitstars.app.ui.explore;
+
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.KeyEvent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ConcatAdapter;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.chip.Chip;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.Collections;
+
+import cn.gitstars.app.R;
+import cn.gitstars.app.data.explore.ExploreQuery;
+import cn.gitstars.app.data.explore.ExploreRepository;
+import cn.gitstars.app.data.explore.Meta;
+import cn.gitstars.app.databinding.FragmentExploreBinding;
+import cn.gitstars.app.databinding.ItemExploreControlsBinding;
+import cn.gitstars.app.databinding.ItemExploreStatusBinding;
+import cn.gitstars.app.ui.Views;
+import cn.gitstars.app.ui.discover.RepoCardAdapter;
+
+import static cn.gitstars.app.ui.Views.show;
+
+public final class ExploreFragment extends Fragment {
+    private AlertDialog sortPicker;
+    private ExploreRepository.Results rendered;
+    private Meta meta;
+
+    public ExploreFragment() { super(R.layout.fragment_explore); }
+
+    @Override public void onStart() {
+        super.onStart();
+        ExploreViewModel.from(this).repository.loadMeta(false);
+    }
+
+    @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        FragmentExploreBinding binding = FragmentExploreBinding.bind(view);
+        ExploreViewModel model = ExploreViewModel.from(this);
+        ExploreRepository repository = model.repository;
+        RecyclerView list = binding.exploreList;
+        LinearLayoutManager layout = new LinearLayoutManager(requireContext());
+        list.setLayoutManager(layout);
+        list.setItemAnimator(null);
+        LayoutInflater inflater = getLayoutInflater();
+        var header = ItemExploreControlsBinding.inflate(inflater, list, false);
+        var footer = ItemExploreStatusBinding.inflate(inflater, list, false);
+        RepoCardAdapter cards = new RepoCardAdapter(false, repo ->
+                Toast.makeText(requireContext(), R.string.repo_pending, Toast.LENGTH_SHORT).show());
+        list.setAdapter(new ConcatAdapter(new Row(header.getRoot()), cards, new Row(footer.getRoot())));
+        list.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override public void onScrolled(@NonNull RecyclerView view, int dx, int dy) {
+                if (dy > 0 && layout.findLastVisibleItemPosition() >= cards.getItemCount() - 2) {
+                    repository.next();
+                }
+            }
+        });
+
+        var input = binding.exploreInput;
+        Views.text(input, repository.query().keyword());
+        show(binding.exploreClear, input.length() > 0);
+        Views.watch(input, text -> {
+            show(binding.exploreClear, !text.isEmpty());
+            repository.edit(text);
+        });
+        binding.exploreClear.setOnClickListener(v -> input.setText(""));
+        binding.exploreSubmit.setOnClickListener(v -> {
+            hideKeyboard(input);
+            repository.submit();
+        });
+        input.setOnEditorActionListener((v, action, event) -> {
+            if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER) {
+                if (event.getAction() == KeyEvent.ACTION_UP) binding.exploreSubmit.performClick();
+                return true;
+            }
+            return action == EditorInfo.IME_ACTION_SEARCH && binding.exploreSubmit.performClick();
+        });
+
+        header.exploreFilter.setOnClickListener(v -> {
+            hideKeyboard(input);
+            if (getChildFragmentManager().findFragmentByTag("filters") == null) {
+                new ExploreFilterSheet().show(getChildFragmentManager(), "filters");
+            }
+        });
+        header.exploreReset.setOnClickListener(v ->
+                repository.apply(repository.query().withFilters(Collections.emptyMap())));
+        header.exploreSort.setOnClickListener(v -> {
+            hideKeyboard(input);
+            sortPicker = new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.explore_sort)
+                    .setSingleChoiceItems(R.array.explore_sorts, repository.query().sort().ordinal(),
+                            (dialog, index) -> {
+                                ExploreQuery query = repository.query();
+                                repository.apply(query.sorted(ExploreQuery.Sort.values()[index], query.ascending()));
+                                dialog.dismiss();
+                            })
+                    .setNegativeButton(R.string.explore_cancel, null).show();
+        });
+        header.exploreOrder.setOnClickListener(v -> {
+            ExploreQuery query = repository.query();
+            repository.apply(query.sorted(query.sort(), !query.ascending()));
+        });
+        header.exploreMeta.exploreMetaRetry.setOnClickListener(v -> repository.loadMeta(true));
+        model.filters.observe(getViewLifecycleOwner(), value -> {
+            show(header.exploreMeta.getRoot(), !value.error().isEmpty());
+            if (meta != value.meta()) {
+                meta = value.meta();
+                chips(header, repository);
+            }
+        });
+        model.results.observe(getViewLifecycleOwner(), value -> {
+            if (rendered == null || !value.query().equals(rendered.query())) {
+                String sort = getResources().getStringArray(R.array.explore_sorts)[value.query().sort().ordinal()];
+                header.exploreSort.setText(sort);
+                header.exploreSort.setContentDescription(getString(R.string.explore_sort_label, sort));
+                String order = getString(value.query().ascending() ? R.string.explore_asc : R.string.explore_desc);
+                header.exploreOrder.setText(order);
+                header.exploreOrder.setContentDescription(getString(R.string.explore_toggle, order));
+                if (rendered == null || !rendered.query().filters().equals(value.query().filters())) {
+                    chips(header, repository);
+                }
+            }
+            if (rendered == null || value.items() != rendered.items()) {
+                if (value.items().isEmpty()) cards.submitList(null);
+                else cards.submitRepos(value.items());
+            }
+            if (rendered != null && value.loading() && value.items().isEmpty()) {
+                layout.scrollToPositionWithOffset(0, 0);
+            }
+            status(footer, value, repository);
+            rendered = value;
+        });
+    }
+
+    private void hideKeyboard(View input) {
+        WindowCompat.getInsetsController(requireActivity().getWindow(), input).hide(WindowInsetsCompat.Type.ime());
+        input.clearFocus();
+    }
+
+    private void chips(ItemExploreControlsBinding header, ExploreRepository repository) {
+        var group = header.exploreChips;
+        group.removeAllViews();
+        repository.query().filters().forEach((key, value) -> {
+            String label = meta == null ? value : meta.label(key, value);
+            String condition = getString(R.string.explore_choice, getString(ExploreFilterSheet.title(key)), label);
+            Chip chip = new Chip(requireContext());
+            chip.setCheckable(false);
+            chip.setText(getString(R.string.explore_chip, condition));
+            chip.setEllipsize(TextUtils.TruncateAt.END);
+            chip.setEnsureMinTouchTargetSize(true);
+            chip.setContentDescription(getString(R.string.explore_remove, condition));
+            chip.setOnClickListener(v -> repository.apply(repository.query().change(key, "")));
+            group.addView(chip);
+        });
+        show(group, group.getChildCount() > 0);
+        show(header.exploreReset, group.getChildCount() > 0);
+    }
+
+    private void status(ItemExploreStatusBinding footer, ExploreRepository.Results value,
+                        ExploreRepository repository) {
+        boolean failed = !value.error().isEmpty();
+        show(footer.exploreMessage, value.loading() || failed || !value.more());
+        if (failed) footer.exploreMessage.setText(value.error());
+        else footer.exploreMessage.setText(value.loading() ? R.string.explore_loading
+                : value.items().isEmpty() ? R.string.explore_empty : R.string.explore_end);
+        show(footer.exploreMore, !value.loading() && (failed || value.more()));
+        footer.exploreMore.setText(failed ? R.string.explore_page_retry : R.string.explore_more);
+        footer.exploreMore.setOnClickListener(v -> {
+            if (failed) repository.retry();
+            else repository.next();
+        });
+    }
+
+    @Override public void onDestroyView() {
+        if (sortPicker != null) sortPicker.dismiss();
+        sortPicker = null;
+        rendered = null;
+        meta = null;
+        super.onDestroyView();
+    }
+
+    /** A single header or footer that scrolls with the results even on short screens. */
+    private static final class Row extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private final View view;
+        Row(View view) { this.view = view; }
+        @Override public int getItemCount() { return 1; }
+        @NonNull @Override public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            return new RecyclerView.ViewHolder(view) {};
+        }
+        @Override public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {}
+    }
+}

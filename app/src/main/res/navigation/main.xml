@@ -7,7 +7,7 @@
     </navigation>
     <navigation android:id="@+id/explore" app:startDestination="@id/explore_home">
         <fragment android:id="@+id/explore_home" android:label="@string/explore"
-            android:name="cn.gitstars.app.ui.EntryFragment" />
+            android:name="cn.gitstars.app.ui.explore.ExploreFragment" />
     </navigation>
     <navigation android:id="@+id/assistant" app:startDestination="@id/assistant_home">
         <fragment android:id="@+id/assistant_home" android:label="@string/assistant"

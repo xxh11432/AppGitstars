@@ -1,0 +1,21 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+        <EditText android:id="@+id/exploreInput" style="@style/Field"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:hint="@string/explore_hint" android:imeOptions="actionSearch|flagNoPersonalizedLearning"
+            android:importantForAutofill="no" android:inputType="text|textNoSuggestions" android:singleLine="true" />
+        <Button android:id="@+id/exploreClear" style="@style/TextAction"
+            android:text="@string/explore_clear" android:visibility="gone"
+            android:contentDescription="@string/explore_clear_query" />
+        <Button android:id="@+id/exploreSubmit" style="@style/Action"
+            android:layout_width="wrap_content" android:layout_marginStart="6dp"
+            android:paddingHorizontal="12dp" android:text="@string/explore_submit" />
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/exploreList"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:scrollbars="vertical" />
+</LinearLayout>

@@ -1,0 +1,53 @@
+<resources>
+    <string name="explore_hint">搜索仓库名称或描述</string>
+    <string name="explore_clear">清空</string>
+    <string name="explore_clear_query">清空搜索词，保留筛选条件</string>
+    <string name="explore_submit">搜索</string>
+    <string name="explore_filter">筛选</string>
+    <string name="explore_title">筛选仓库</string>
+    <string name="explore_category">分类</string>
+    <string name="explore_language">语言</string>
+    <string name="explore_topic">主题</string>
+    <string name="explore_platform">主平台</string>
+    <string name="explore_license">许可证</string>
+    <string name="explore_license_hint">许可证标识，如 MIT</string>
+    <string name="explore_choice">%1$s　·　%2$s</string>
+    <string name="explore_count">%1$s (%2$d)</string>
+    <string name="explore_unlimited">不限</string>
+    <string name="explore_chip">× %1$s</string>
+    <string name="explore_remove">移除筛选条件，%1$s</string>
+    <string name="explore_reset">重置筛选</string>
+    <string name="explore_cancel">取消</string>
+    <string name="explore_apply">应用</string>
+    <string name="explore_sort">排序依据</string>
+    <string name="explore_sort_label">按%1$s排序，点击更改</string>
+    <string-array name="explore_sorts">
+        <item>Star</item>
+        <item>Fork</item>
+        <item>最近推送</item>
+        <item>创建时间</item>
+        <item>活跃度</item>
+    </string-array>
+    <string name="explore_asc">升序</string>
+    <string name="explore_desc">降序</string>
+    <string name="explore_toggle">当前%1$s，点击切换排序方向</string>
+    <string name="explore_meta_failed">筛选项加载失败，仍可搜索</string>
+    <string name="explore_meta_loading">正在加载筛选项…</string>
+    <string name="explore_meta_retry">重试筛选项</string>
+    <string name="explore_loading">正在加载仓库…</string>
+    <string name="explore_empty">没有找到仓库，请尝试移除筛选条件或更换关键词。</string>
+    <string name="explore_end">已显示全部可用结果</string>
+    <string name="explore_more">加载更多</string>
+    <string name="explore_page_retry">重试本页</string>
+    <style name="ExploreControl" parent="Outline">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">6dp</item>
+        <item name="android:layout_marginHorizontal">2dp</item>
+    </style>
+    <style name="ExploreChoice" parent="Outline">
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingHorizontal">16dp</item>
+    </style>
+</resources>
