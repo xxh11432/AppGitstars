@@ -110,7 +110,7 @@ public class HistoryRepositoryTest {
         assertEquals("/api/" + path, req.getPath());
         assertEquals("no-store", req.getHeader("Cache-Control"));
         assertTrue(req.getHeader("Cookie").contains("GS_SESSION=" + f.session));
-        if (method.equals("DELETE")) {
+        if (method.equals("DELETE") || method.equals("POST")) {
             assertTrue(f.token.equals(req.getHeader("X-XSRF-TOKEN")));
             assertEquals(0, req.getBodySize());
         }
@@ -131,6 +131,260 @@ public class HistoryRepositoryTest {
         store.open(store.page().items().get(0));
         deliver();
         request("GET", store.kind().path + "/" + id);
+    }
+
+    private String token() { return f.ticket.substring(0, 32); }
+
+    private String comparison(boolean shared) {
+        JsonObject data = JsonParser.parseString(RESULT).getAsJsonObject();
+        data.addProperty("shareToken", shared ? token() : null);
+        data.addProperty("account", f.session);
+        data.addProperty("note", f.next);
+        data.addProperty("createdAt", "2026-12-25T08:00:00");
+        data.addProperty("ideaId", 97213);
+        data.getAsJsonObject("result").addProperty("rawText", f.challenge);
+        data.getAsJsonObject("result").getAsJsonObject("verdict").addProperty("privateNote", f.next);
+        return data.toString();
+    }
+
+    private void direct(boolean shared) throws Exception {
+        f.server.enqueue(response(comparison(shared)));
+        store.openComparison(13);
+        deliver();
+        request("GET", "comparisons/13");
+        assertTrue(store.shareable());
+        assertEquals(shared, store.shared());
+    }
+
+    private void anonymousRequest() throws Exception {
+        var req = f.server.takeRequest(2, TimeUnit.SECONDS);
+        assertNotNull(req);
+        assertEquals("GET", req.getMethod());
+        assertTrue(("/api/comparisons/share/" + token()).equals(req.getPath()));
+        assertEquals("no-store", req.getHeader("Cache-Control"));
+        assertNull(req.getHeader("Cookie"));
+        assertNull(req.getHeader("X-XSRF-TOKEN"));
+        assertNull(req.getHeader("Authorization"));
+    }
+
+    @Test public void unsavedGuestAndWrongKindHaveNoShareAction() throws Exception {
+        store.openComparison(0);
+        store.openComparison(-1);
+        store.confirmShare(null);
+        assertFalse(store.shareable());
+        assertNull(store.preview());
+        assertEquals(1, f.server.getRequestCount());
+        select(Kind.IDEAS, IDEA);
+        open(IDEA);
+        store.confirmShare(store.detail());
+        store.confirmRevoke(store.detail());
+        assertFalse(store.shareable());
+        store.bind(2, 0, null);
+        store.openComparison(13);
+        assertEquals(3, f.server.getRequestCount());
+    }
+
+    @Test public void localPreviewAndCancelledOrStaleDialogsNeverWrite() throws Exception {
+        direct(false);
+        var cancelled = store.detail();
+        assertEquals(0, store.preview().run().id());
+        store.confirmShare(null);
+        assertEquals(2, f.server.getRequestCount());
+        store.releasePage();
+        direct(true);
+        store.confirmShare(cancelled);
+        store.confirmRevoke(cancelled);
+        store.confirmRevoke(null);
+        assertTrue(store.shared());
+        assertNull(store.takeShareText());
+        assertEquals(3, f.server.getRequestCount());
+    }
+
+    @Test public void explicitShareRechecksBeforeOneCsrfPostAndReusesExistingLink() throws Exception {
+        String persisted = vault.data;
+        select(Kind.COMPARISONS, COMPARE);
+        open(comparison(false));
+        for (boolean shared : new boolean[] { false, true }) {
+            var target = store.detail();
+            f.server.enqueue(response(comparison(shared)));
+            f.server.enqueue(AuthFixture.json(200, Json.body("token", token(), "url", "https://other.invalid/")));
+            store.confirmShare(target);
+            store.confirmShare(target);
+            request("GET", "comparisons/13");
+            deliver();
+            store.confirmShare(target);
+            request("POST", "comparisons/13/share");
+            deliver();
+            assertTrue(store.shared());
+            assertEquals("已分享", store.page().items().get(0).summary());
+            assertNull(store.takeShareText()); // A debug HTTP fixture must never reach the chooser.
+            assertFalse(store.notice().contains(token()));
+            assertTrue(persisted.equals(vault.data) && !vault.data.contains(token()));
+        }
+        assertEquals(7, f.server.getRequestCount());
+    }
+
+    @Test public void expiredOrUnknownOrChangedPreflightSuppressesWrite() throws Exception {
+        for (String current : new String[] { comparison(true).replaceFirst("v1", "v2"),
+                comparison(true).replace("活跃度", "变更"), comparison(true).replace("\"id\":13", "\"id\":14") }) {
+            direct(true);
+            f.server.enqueue(response(current));
+            store.confirmShare(store.detail());
+            deliver();
+            request("GET", "comparisons/13");
+            assertFalse(store.busy());
+            assertNull(store.takeShareText());
+            if (store.detail().upgradeRequired()) {
+                assertFalse(store.shared());
+                assertFalse(store.shareable());
+                store.confirmShare(store.detail());
+            }
+            store.releasePage();
+        }
+        direct(true);
+        f.server.enqueue(AuthFixture.json(404, new JsonObject()));
+        f.server.enqueue(page(1, 0, ""));
+        store.confirmShare(store.detail());
+        deliver();
+        deliver();
+        request("GET", "comparisons/13");
+        request("GET", "comparisons?page=1&size=20");
+        assertNull(store.detail());
+        assertFalse(store.shared());
+        assertTrue(store.notice().contains("记录不可用"));
+        assertEquals(10, f.server.getRequestCount());
+    }
+
+    @Test public void malformedTokenForbiddenAndUnavailableDoNotReplayOrExposeSecrets() throws Exception {
+        direct(false);
+        for (MockResponse reply : new MockResponse[] {
+                AuthFixture.json(200, Json.body("token", token() + " ")),
+                AuthFixture.json(503, Json.body("detail", token())).setHeader("Retry-After", "0"),
+                AuthFixture.json(403, Json.body("message", token())) }) {
+            f.server.enqueue(response(comparison(false)));
+            f.server.enqueue(reply);
+            store.confirmShare(store.detail());
+            deliver();
+            deliver();
+            request("GET", "comparisons/13");
+            request("POST", "comparisons/13/share");
+            assertFalse(store.shared());
+            assertFalse(store.notice().contains(token()));
+            assertNull(store.takeShareText());
+        }
+        assertEquals(8, f.server.getRequestCount());
+    }
+
+    @Test public void anonymousProjectionDropsNestedAndTopLevelSecretsAndNeverAcceptsCookies() throws Exception {
+        direct(true);
+        for (int i = 0; i < 2; i++) {
+            f.server.enqueue(response(comparison(true)).addHeader("Set-Cookie", AuthFixture.sessionCookie(f.next)));
+            var view = store.preview().run();
+            anonymousRequest();
+            assertEquals(0, view.id());
+            assertEquals("org/a、org/b", view.title());
+            assertTrue(view.body().contains("v1 · 2026-12-25 08:00"));
+            assertTrue(view.body().contains("证据片段"));
+            for (String secret : new String[]{token(), f.challenge, f.session, f.next, "97213"}) {
+                assertFalse((view.title() + view.body() + view).contains(secret));
+            }
+            assertTrue(f.session.equals(api.cookies().session().value()));
+        }
+    }
+
+    @Test public void anonymousUnknownSchemaRedirectAndRevokedLinkFailClosed() throws Exception {
+        direct(true);
+        for (String version : new String[] {comparison(true).replaceFirst("v1", "v2"),
+                comparison(true).replace("\"result\":{\"schemaVersion\":\"v1\"", "\"result\":{\"schemaVersion\":\"v3\"")}) {
+            f.server.enqueue(response(version));
+            var view = store.preview().run();
+            anonymousRequest();
+            assertTrue(view.upgradeRequired());
+            assertEquals("", view.body());
+        }
+        f.server.enqueue(new MockResponse().setResponseCode(302).setHeader("Location", "/api/auth/me"));
+        assertThrows(Problem.class, () -> store.preview().run());
+        anonymousRequest();
+        f.server.enqueue(AuthFixture.json(404, Json.body("message", token())));
+        assertEquals("分享链接已失效或不存在", assertThrows(Problem.class, () -> store.preview().run()).display());
+        anonymousRequest();
+        store.linkExpired(store.detail());
+        assertFalse(store.shared());
+        assertEquals(6, f.server.getRequestCount());
+    }
+
+    @Test public void confirmedRevokeClearsBeforeAnonymous404AndUpdatesList() throws Exception {
+        select(Kind.COMPARISONS, COMPARE);
+        open(comparison(true));
+        f.server.enqueue(response("{\"ok\":true}"));
+        f.server.enqueue(AuthFixture.json(404, Json.body("detail", token())));
+        store.confirmRevoke(store.detail());
+        store.confirmRevoke(store.detail());
+        request("POST", "comparisons/13/share/revoke");
+        deliver();
+        assertFalse(store.shared());
+        assertNull(store.takeShareText());
+        assertEquals("私人对比", store.page().items().get(0).summary());
+        anonymousRequest();
+        deliver();
+        assertTrue(store.notice().contains("旧链接已失效"));
+        assertEquals(5, f.server.getRequestCount());
+    }
+
+    @Test public void failedRevokeRetainsShareForManualRetryAndReadableOldLinkIsFlagged() throws Exception {
+        direct(true);
+        for (MockResponse reply : new MockResponse[] {response("{\"ok\":\"true\"}"),
+                AuthFixture.json(503, new JsonObject()).setHeader("Retry-After", "0")}) {
+            f.server.enqueue(reply);
+            store.confirmRevoke(store.detail());
+            deliver();
+            request("POST", "comparisons/13/share/revoke");
+            assertTrue(store.shared());
+            assertTrue(store.notice().contains("重试"));
+        }
+        f.server.enqueue(response("{\"ok\":true}"));
+        f.server.enqueue(response(comparison(true)));
+        store.confirmRevoke(store.detail());
+        deliver();
+        deliver();
+        request("POST", "comparisons/13/share/revoke");
+        anonymousRequest();
+        assertTrue(store.notice().contains("仍可访问"));
+        assertFalse(store.shared());
+        assertEquals(6, f.server.getRequestCount());
+    }
+
+    @Test public void current401ClearsCapabilityAndDetail() throws Exception {
+        direct(true);
+        f.server.enqueue(AuthFixture.json(401, new JsonObject()));
+        store.confirmRevoke(store.detail());
+        deliver();
+        assertTrue(expired);
+        assertFalse(store.shared());
+        assertNull(store.detail());
+        assertNull(store.preview());
+        assertNull(store.takeShareText());
+    }
+
+    @Test public void switchDiscardsLateShareSuccessAnd401AndStopsPendingPreflight() throws Exception {
+        for (int status : new int[]{0, 200, 401}) {
+            direct(true);
+            f.server.enqueue(response(comparison(true)));
+            store.confirmShare(store.detail());
+            request("GET", "comparisons/13");
+            if (status != 0) {
+                f.server.enqueue(AuthFixture.json(status, Json.body("token", token())));
+                deliver();
+                request("POST", "comparisons/13/share");
+            }
+            store.bind(store.generation() + 1, 74, api);
+            deliver();
+            assertFalse(expired);
+            assertFalse(store.shared());
+            assertNull(store.detail());
+            assertNull(store.takeShareText());
+        }
+        assertEquals(9, f.server.getRequestCount());
     }
 
     @Test public void guestCannotLoadOrMutate() {

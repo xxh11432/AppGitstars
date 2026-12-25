@@ -10,7 +10,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import cn.gitstars.app.data.detail.SafeLinks;
 import cn.gitstars.app.network.Api;
+import cn.gitstars.app.network.ComparisonLink;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.network.Problem;
 
@@ -34,6 +36,9 @@ public final class HistoryApi {
     }
     public record Detail(long id, String title, String body, boolean upgradeRequired) {
         @Override public String toString() { return "HistoryDetail"; }
+    }
+    record Opened(Detail detail, ComparisonLink link) {
+        @Override public String toString() { return "Opened"; }
     }
 
     private final Api api;
@@ -64,12 +69,13 @@ public final class HistoryApi {
         return new Page(Collections.unmodifiableList(rows), page, (int) size, total);
     }
 
-    Detail detail(Kind kind, long id) throws Problem {
+    Opened detail(Kind kind, long id) throws Problem {
         if (id < 1) throw Problem.format();
         JsonObject data = Json.object(api.get(kind.path + "/" + id));
         JsonObject info = kind == Kind.CONVERSATIONS ? Json.child(data, "conversation") : data;
         if (number(info, "id", 0) != id) throw Problem.format();
-        return switch (kind) {
+        if (kind == Kind.COMPARISONS && !info.getAsJsonPrimitive("id").isNumber()) throw Problem.format();
+        Detail detail = switch (kind) {
             case IDEAS -> {
                 long revision = number(data, "revision", 0);
                 if (revision < 1) throw Problem.format();
@@ -100,8 +106,31 @@ public final class HistoryApi {
             }
             case COMPARISONS -> comparison(data, id);
         };
+        ComparisonLink link = null;
+        if (kind == Kind.COMPARISONS && !detail.upgradeRequired()) {
+            String token = raw(data, "shareToken");
+            if (token.matches("[0-9a-f]{32}")) link = new ComparisonLink(api, token);
+        }
+        return new Opened(detail, link);
     }
 
+    ComparisonLink share(long id) throws Problem {
+        if (id < 1) throw Problem.format();
+        ComparisonLink.checkGateway(api);
+        JsonElement response = api.post("comparisons/" + id + "/share", null);
+        return new ComparisonLink(api, raw(response, "token"));
+    }
+
+    void revoke(long id) throws Problem {
+        if (id < 1) throw Problem.format();
+        requireOk(api.post("comparisons/" + id + "/share/revoke", null));
+    }
+
+    static Detail shared(ComparisonLink link) throws Problem {
+        return comparison(Json.object(link.read()), 0);
+    }
+
+    // Project only v1 display fields. Never stringify result or surface arbitrary metadata.
     private static Detail comparison(JsonObject data, long id) throws Problem {
         // Do not interpret even the verdict when either version is unknown.
         if (!"v1".equals(raw(data, "schemaVersion"))) return new Detail(id, "对比详情", "", true);
@@ -109,9 +138,21 @@ public final class HistoryApi {
         if (result.has("schemaVersion") && !"v1".equals(raw(result, "schemaVersion"))) {
             return new Detail(id, "对比详情", "", true);
         }
+        if (result.size() == 0) throw Problem.format();
+        List<String> repos = new ArrayList<>();
+        for (JsonElement repo : array(data, "repoKeys")) {
+            if (!repo.isJsonPrimitive() || !repo.getAsJsonPrimitive().isString()
+                    || !SafeLinks.validName(repo.getAsString())) throw Problem.format();
+            repos.add(repo.getAsString());
+        }
+        if (repos.size() < 2 || repos.size() > 4) throw Problem.format();
         JsonObject verdict = Json.child(result, "verdict");
         StringBuilder body = new StringBuilder();
-        section(body, "推荐项目", join(array(verdict, "recommended")));
+        List<String> recommended = new ArrayList<>();
+        for (JsonElement item : array(verdict, "recommended")) {
+            if (repos.contains(Json.text(item))) recommended.add(Json.text(item));
+        }
+        section(body, "推荐项目", String.join("、", recommended));
         section(body, "理由", join(array(verdict, "reasons")));
         section(body, "注意事项", join(array(verdict, "caveats")));
         Map<String, String> labels = new HashMap<>();
@@ -120,14 +161,19 @@ public final class HistoryApi {
         }
         for (JsonElement cell : array(result, "cells")) {
             String key = str(cell, "dimensionKey");
-            String title = str(cell, "repoKey") + " · " + labels.getOrDefault(key, key);
+            String repo = str(cell, "repoKey");
+            if (!repos.contains(repo) || !labels.containsKey(key)) continue;
+            String title = repo + " · " + labels.get(key);
             JsonArray evidence = array(cell, "evidence");
             section(body, title, evidence.size() == 0 ? "信息不足" : Json.or(str(cell, "value"), "信息不足"));
             for (JsonElement item : evidence) {
                 section(body, Json.or(str(item, "section"), "证据"), str(item, "snippet"));
             }
         }
-        return new Detail(id, repositories(data), Json.or(body.toString(), "信息不足"), false);
+        if (body.length() == 0) throw Problem.format();
+        String created = time(data, "createdAt");
+        String metadata = created.isEmpty() ? "v1" : "v1 · " + created;
+        return new Detail(id, String.join("、", repos), metadata + "\n\n" + body, false);
     }
 
     private static JsonArray array(JsonElement data, String key) {

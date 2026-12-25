@@ -8,8 +8,10 @@ import java.util.function.Consumer;
 import cn.gitstars.app.data.history.HistoryApi.Detail;
 import cn.gitstars.app.data.history.HistoryApi.Entry;
 import cn.gitstars.app.data.history.HistoryApi.Kind;
+import cn.gitstars.app.data.history.HistoryApi.Opened;
 import cn.gitstars.app.data.history.HistoryApi.Page;
 import cn.gitstars.app.network.Api;
+import cn.gitstars.app.network.ComparisonLink;
 import cn.gitstars.app.network.Problem;
 import cn.gitstars.app.network.Work;
 
@@ -36,6 +38,8 @@ public final class HistoryRepository {
     private Kind kind = Kind.IDEAS;
     private Page page;
     private Detail detail;
+    private ComparisonLink link;
+    private boolean sendPending;
     private String notice = "";
 
     public HistoryRepository(Session session, Runnable changed) { this(Work::run, session, changed); }
@@ -50,6 +54,10 @@ public final class HistoryRepository {
     public Kind kind() { return kind; }
     public Page page() { return page; }
     public Detail detail() { return detail; }
+    public boolean shared() { return link != null; }
+    public boolean shareable() {
+        return kind == Kind.COMPARISONS && detail != null && detail.id() > 0 && !detail.upgradeRequired();
+    }
     public String notice() { return notice; }
     public boolean busy() { return busy; }
     public AccountDeletion deletion() { return deletion; }
@@ -68,7 +76,7 @@ public final class HistoryRepository {
     public void releasePage() {
         if (deletion.active()) {
             page = null;
-            detail = null;
+            clearDetail();
             notice = "";
         } else resetHistory();
         changed.run();
@@ -81,8 +89,14 @@ public final class HistoryRepository {
         busy = false;
         kind = Kind.IDEAS;
         page = null;
-        detail = null;
+        clearDetail();
         notice = "";
+    }
+
+    private void clearDetail() {
+        detail = null;
+        link = null;
+        sendPending = false;
     }
 
     private boolean available() { return api != null && !busy && !deletion.active(); }
@@ -122,20 +136,125 @@ public final class HistoryRepository {
     public void open(Entry item) {
         if (!available() || detail != null || page == null
                 || page.items().stream().noneMatch(row -> row == item)) return;
+        fetch(item.id());
+    }
+
+    public void openComparison(long id) {
+        if (!available() || detail != null || id <= 0) return;
+        if (kind != Kind.COMPARISONS) page = null;
+        kind = Kind.COMPARISONS;
+        fetch(id);
+    }
+
+    private void fetch(long id) {
         HistoryApi client = new HistoryApi(api);
         Kind type = kind;
         notice = "";
-        run(() -> client.detail(type, item.id()), result -> {
-            detail = result;
+        run(() -> client.detail(type, id), result -> {
+            show(result);
             changed.run();
-        }, error -> recordError(error, item.id()));
+        }, error -> recordError(error, id));
+    }
+
+    private void show(Opened result) {
+        clearDetail();
+        detail = result.detail();
+        if (shareable()) updateLink(result.link());
+    }
+
+    private void updateLink(ComparisonLink next) {
+        link = next;
+        sendPending = false;
+        if (page == null) return;
+        List<Entry> rows = new ArrayList<>(page.items());
+        for (int i = 0; i < rows.size(); i++) {
+            Entry row = rows.get(i);
+            if (row.id() != detail.id()) continue;
+            String status = shared() ? "已分享" : "私人对比";
+            if (status.equals(row.summary())) return;
+            rows.set(i, new Entry(row.id(), row.title(), status, row.time()));
+            page = new Page(Collections.unmodifiableList(rows), page.page(), page.size(), page.total());
+            return;
+        }
     }
 
     public void closeDetail() {
         if (!available()) return;
-        detail = null;
+        clearDetail();
         notice = "";
+        if (page == null) load(1, "");
+        else changed.run();
+    }
+
+    /** Only the positive dialog action starts the fresh ownership and version check. */
+    public void confirmShare(Detail target) {
+        if (!available() || !shareable() || target != detail) return;
+        HistoryApi client = new HistoryApi(api);
+        notice = "";
+        run(() -> client.detail(Kind.COMPARISONS, target.id()), current -> {
+            show(current);
+            if (!shareable() || !target.equals(detail)) {
+                notice = "对比内容已变化，请重新查看";
+                changed.run();
+                return;
+            }
+            // Separate jobs so an account change before delivery cannot trigger the POST.
+            run(() -> client.share(target.id()), created -> {
+                updateLink(created);
+                sendPending = created.text() != null;
+                notice = sendPending ? "已开启只读分享" : "仅供本机测试，无法对外分享非 HTTPS 链接";
+                changed.run();
+            }, error -> shareFailure(error, target.id(), "分享状态未确认，请重新查看详情"));
+        }, error -> recordError(error, target.id()));
+    }
+
+    public String takeShareText() {
+        if (!sendPending || !available() || !shared()) return null;
+        sendPending = false;
+        return link.text();
+    }
+
+    public Work.Source<Detail> preview() {
+        if (!available() || !shareable()) return null;
+        ComparisonLink current = link;
+        Detail local = detail;
+        return current == null ? () -> new Detail(0, local.title(), local.body(), false)
+                : () -> HistoryApi.shared(current);
+    }
+
+    public void linkExpired(Detail target) {
+        if (!available() || target != detail || !shared()) return;
+        updateLink(null);
+        notice = "分享链接已失效或不存在";
         changed.run();
+    }
+
+    public void confirmRevoke(Detail target) {
+        if (!available() || !shared() || target != detail) return;
+        HistoryApi client = new HistoryApi(api);
+        notice = "";
+        run(() -> {
+            client.revoke(target.id());
+            return true;
+        }, done -> {
+            ComparisonLink revoked = link;
+            updateLink(null);
+            notice = "分享已撤销，正在核实旧链接…";
+            // Only this one anonymous request needs the old capability.
+            run(() -> HistoryApi.shared(revoked), readable -> {
+                notice = "服务端已确认撤销，但旧链接仍可访问，请重新核实";
+                changed.run();
+            }, error -> {
+                notice = error.status == 404 ? "分享已撤销，旧链接已失效"
+                        : "分享已撤销，暂时无法核实旧链接";
+                changed.run();
+            });
+        }, error -> shareFailure(error, target.id(), "撤销未确认，链接可能仍可用，请重试"));
+    }
+
+    private void shareFailure(Problem error, long id, String message) {
+        if (error.status == 404) recordError(error, id);
+        else fail(error, message);
     }
 
     /** Only the dialog's positive action may submit its exact still-open detail. */
@@ -156,7 +275,11 @@ public final class HistoryRepository {
     }
 
     private void removeAndReload(long id, String feedback) {
-        detail = null;
+        clearDetail();
+        if (page == null) {
+            load(1, feedback);
+            return;
+        }
         List<Entry> rows = new ArrayList<>(page.items());
         rows.removeIf(row -> row.id() == id);
         page = new Page(Collections.unmodifiableList(rows), page.page(), page.size(), Math.max(0, page.total() - 1));

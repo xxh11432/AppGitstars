@@ -83,6 +83,13 @@ public final class CompareFragment extends Fragment {
         });
         b.compareStop.setOnClickListener(v -> vm.compare.stop());
         b.compareHistory.setOnClickListener(v -> HistoryActivity.open(requireContext()));
+        b.compareSavedDetail.setOnClickListener(v -> {
+            CompareState state = vm.compare.state();
+            var account = vm.accounts.state();
+            if (account.signedIn() && account.generation() == state.generation() && state.saved()) {
+                HistoryActivity.openComparison(requireContext(), state.comparisonId(), state.generation());
+            }
+        });
         b.compareDiff.setOnCheckedChangeListener((v, checked) -> renderMatrix(vm.compare.state()));
         // A logout must scrub even a stopped view behind another Activity.
         vm.state.observeForever(observer);
@@ -175,6 +182,7 @@ public final class CompareFragment extends Fragment {
         if (state.plan() != null) lines.add(getString(R.string.compare_progress, state.cells().size(), state.plan().size()));
         set(b.compareStatus, String.join("\n", lines));
         show(b.compareHistory, state.phase() == Phase.INTERRUPTED || state.phase() == Phase.CANCELLED);
+        show(b.compareSavedDetail, state.saved());
         lines.clear();
         var verdict = state.verdict();
         if (verdict != null) {

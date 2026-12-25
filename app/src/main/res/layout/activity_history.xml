@@ -43,6 +43,14 @@
                 android:layout_height="wrap_content" android:orientation="vertical">
                 <TextView style="@style/Section" android:id="@+id/title" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:saveEnabled="false" android:paddingVertical="12dp" />
+                <LinearLayout android:id="@+id/sharing" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"
+                    android:visibility="gone" android:paddingBottom="16dp">
+                    <Button style="@style/Action" android:id="@+id/createShare" android:text="@string/share_create" />
+                    <Button style="@style/Outline" android:id="@+id/previewShare" android:text="@string/share_preview" />
+                    <Button style="@style/Outline" android:id="@+id/revokeShare"
+                        android:textColor="@color/danger" android:text="@string/share_revoke" />
+                </LinearLayout>
                 <TextView style="@style/HistoryBody" android:id="@+id/body" />
                 <Button style="@style/Outline" android:id="@+id/matchIdea" android:layout_marginTop="16dp"
                     android:text="@string/match_idea_entry" android:visibility="gone" />
