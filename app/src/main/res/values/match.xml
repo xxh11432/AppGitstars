@@ -1,0 +1,61 @@
+<resources>
+    <string name="match_title">AI 找项目</string>
+    <string name="match_back">返回</string>
+    <string name="match_guest">登录后可描述需求，查看候选项目和匹配依据。</string>
+    <string name="match_login">去登录</string>
+    <string name="match_loading">正在读取想法…</string>
+    <string name="match_load_failure">无法读取这条想法，可重新输入需求。\n%1$s</string>
+    <string name="match_prompt">你想找什么项目？</string>
+    <string name="match_hint">描述需求，例如，找一款能离线编辑的笔记工具，最好能同步，排除付费订阅。</string>
+    <string name="match_cost">匹配可能消耗对话与匹配共用额度。使用已有结果不扣额度。</string>
+    <string name="match_reuse">将复用原想法。编辑后按新需求匹配。</string>
+    <string name="match_quota">今日已用 %1$d/%2$d</string>
+    <string name="match_quota_failure">暂时无法更新额度</string>
+    <string name="match_limit">需求超过 4,000 字符，请缩短后再提交。</string>
+    <string name="match_send">开始匹配</string>
+    <string name="match_again">重新匹配</string>
+    <string name="match_stop">停止匹配</string>
+    <string name="match_connecting">正在连接…</string>
+    <string name="match_filtering">正在筛选…</string>
+    <string name="match_retrieving">正在检索项目…</string>
+    <string name="match_reranking">正在排序…</string>
+    <string name="match_cached">使用已有结果</string>
+    <string name="match_done">找到 %1$d 个候选项目</string>
+    <string name="match_empty">没有找到符合条件的项目。原需求已保留，可修改后重新匹配。</string>
+    <string name="match_interrupted">匹配中断，已保留收到的内容。</string>
+    <string name="match_cancelled">已停止匹配</string>
+    <string name="match_failed">匹配失败</string>
+    <string name="match_exhausted">对话与匹配共用额度已用完，仍可请求已有结果。</string>
+    <string name="match_reference">请求编号 %1$s</string>
+    <string name="match_goal">匹配目标</string>
+    <string name="match_degraded">未能完整解析需求，请核实以下条件。</string>
+    <string name="match_must">必要条件</string>
+    <string name="match_should">偏好</string>
+    <string name="match_exclude">排除项</string>
+    <string name="match_unspecified">未指定</string>
+    <string name="match_rank">%1$d · %2$s</string>
+    <string name="match_detail">查看 %1$s 的仓库详情</string>
+    <string name="match_external">%1$s 未收录，在浏览器中打开 GitHub</string>
+    <string name="match_fit">参考匹配度 %1$d%%</string>
+    <string name="match_reasons">匹配理由</string>
+    <string name="match_risks">风险</string>
+    <string name="match_checks">条件核验</string>
+    <string name="match_hit">符合</string>
+    <string name="match_miss">不符合</string>
+    <string name="match_unknown">未知，待核实</string>
+    <string name="match_evidence">证据</string>
+    <string name="match_source">查看来源 · %1$s</string>
+    <string name="match_missing">信息不足</string>
+    <string name="match_no_browser">无法打开该链接</string>
+
+    <style name="MatchText" parent="Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+    </style>
+    <style name="MatchLabel" parent="Section">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+    </style>
+</resources>

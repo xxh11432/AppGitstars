@@ -25,6 +25,7 @@
         </activity>
         <activity android:name=".ui.detail.RepoDetailActivity" android:exported="false" />
         <activity android:name=".ui.history.HistoryActivity" android:exported="false" />
+        <activity android:name=".ui.match.MatchActivity" android:exported="false" />
         <activity android:name=".ui.login.LoginActivity"
             android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".wxapi.CallbackActivity" android:exported="false"

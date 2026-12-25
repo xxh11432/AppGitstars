@@ -1,0 +1,21 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="18dp" android:importantForAccessibility="no" app:cardBackgroundColor="@color/paper"
+    app:cardCornerRadius="16dp" app:cardElevation="0dp" app:strokeColor="@color/line" app:strokeWidth="1dp">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="16dp">
+        <Button android:id="@+id/matchRepo" style="@style/Outline" android:gravity="start|center_vertical"
+            android:paddingHorizontal="12dp" android:singleLine="false" />
+        <TextView android:id="@+id/matchFit" style="@style/MatchLabel" android:textColor="@color/brand" />
+        <TextView style="@style/MatchLabel" android:text="@string/match_reasons" />
+        <TextView android:id="@+id/matchReasons" style="@style/MatchText" />
+        <TextView style="@style/MatchLabel" android:text="@string/match_risks" />
+        <TextView android:id="@+id/matchRisks" style="@style/MatchText" />
+        <TextView style="@style/MatchLabel" android:text="@string/match_checks" />
+        <TextView android:id="@+id/matchChecks" style="@style/MatchText" />
+        <TextView style="@style/MatchLabel" android:text="@string/match_evidence" />
+        <LinearLayout android:id="@+id/matchEvidence" android:orientation="vertical"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
