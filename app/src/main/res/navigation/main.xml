@@ -15,7 +15,7 @@
     </navigation>
     <navigation android:id="@+id/compare" app:startDestination="@id/compare_home">
         <fragment android:id="@+id/compare_home" android:label="@string/compare"
-            android:name="cn.gitstars.app.ui.EntryFragment" />
+            android:name="cn.gitstars.app.ui.compare.CompareFragment" />
     </navigation>
     <navigation android:id="@+id/profile" app:startDestination="@id/profile_home">
         <fragment android:id="@+id/profile_home" android:label="@string/profile"

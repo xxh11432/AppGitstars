@@ -8,4 +8,5 @@
         android:clickable="true" android:focusable="true" android:saveEnabled="false"
         android:background="?attr/selectableItemBackground" />
     <include android:id="@+id/actions" layout="@layout/favorite_actions" />
+    <Button android:id="@+id/favoriteCompare" style="@style/Outline" android:visibility="gone" />
 </LinearLayout>

@@ -52,8 +52,10 @@ public final class MatchActivity extends AppCompatActivity {
         b = ActivityMatchBinding.inflate(getLayoutInflater());
         b.getRoot().setSaveFromParentEnabled(false);
         Views.content(this, b.getRoot());
-        adapter = new MatchAdapter(b.matchCandidates);
         vm = new ViewModelProvider(this).get(MatchViewModel.class);
+        adapter = new MatchAdapter(b.matchCandidates, () ->
+                vm.accounts.suggest(vm.match.state().generation(), vm.match.submitted()));
+        vm.accounts.basketChanges().observe(this, names -> adapter.bindBasket(vm.match.state().candidates()));
         if (savedInstanceState == null && getIntent().getLongExtra(GENERATION, -1) == vm.accounts.state().generation()) {
             vm.loadIdea(getIntent().getLongExtra(IDEA, 0));
         }

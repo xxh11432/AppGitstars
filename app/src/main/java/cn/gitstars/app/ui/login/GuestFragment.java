@@ -16,7 +16,9 @@ import cn.gitstars.app.databinding.FragmentGuestBinding;
 import cn.gitstars.app.databinding.ItemFavoriteBinding;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.ui.FavoriteActions;
+import cn.gitstars.app.ui.compare.BasketButton;
 import cn.gitstars.app.ui.detail.RepoDetailActivity;
+import cn.gitstars.app.ui.history.HistoryActivity;
 
 import static cn.gitstars.app.ui.Views.show;
 
@@ -41,6 +43,7 @@ public final class GuestFragment extends Fragment {
         binding.login.setOnClickListener(v -> LoginActivity.open(v.getContext()));
         binding.retry.setOnClickListener(v -> accounts.restore());
         binding.logout.setOnClickListener(v -> accounts.logout());
+        binding.history.setOnClickListener(v -> HistoryActivity.open(requireContext()));
         binding.switchAccount.setOnClickListener(v -> {
             accounts.logout();
             LoginActivity.open(v.getContext());
@@ -63,6 +66,7 @@ public final class GuestFragment extends Fragment {
             if (!account.signedIn()) binding.getRoot().scrollTo(0, 0);
         });
         accounts.favoriteChanges().observe(getViewLifecycleOwner(), value -> render(binding, value, actions));
+        accounts.basketChanges().observe(getViewLifecycleOwner(), names -> render(binding, store, actions));
     }
 
     private void render(FragmentGuestBinding b, Favorites store, FavoriteActions actions) {
@@ -101,6 +105,7 @@ public final class GuestFragment extends Fragment {
                 if (store.generation() == generation) RepoDetailActivity.open(requireContext(), name);
             });
             actions.render(row.actions, name, FavoriteActions.Place.LIST);
+            BasketButton.bind(row.favoriteCompare, store.repoId(name), name, null);
             b.favoriteRows.addView(row.getRoot());
         }
     }

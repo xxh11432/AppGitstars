@@ -31,5 +31,6 @@
             <TextView android:id="@+id/pushed" style="@style/RepoMeta" />
         </LinearLayout>
         <include android:id="@+id/actions" layout="@layout/favorite_actions" android:visibility="gone" />
+        <Button android:id="@+id/cardCompare" style="@style/Outline" android:visibility="gone" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

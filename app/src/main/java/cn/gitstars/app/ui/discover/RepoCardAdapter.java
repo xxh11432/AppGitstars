@@ -23,6 +23,7 @@ import cn.gitstars.app.data.repo.Repo;
 import cn.gitstars.app.databinding.ItemRepoCardBinding;
 import cn.gitstars.app.ui.FavoriteActions;
 import cn.gitstars.app.ui.Views;
+import cn.gitstars.app.ui.compare.BasketButton;
 
 import static cn.gitstars.app.network.Json.or;
 
@@ -52,6 +53,7 @@ public final class RepoCardAdapter extends ListAdapter<RepoCardAdapter.Card, Rep
     public void bindFavorites(Context context, LifecycleOwner owner) {
         var accounts = GitStarsApp.from(context).accounts();
         favorites = accounts.favorites();
+        accounts.basketChanges().observe(owner, names -> notifyItemRangeChanged(0, getItemCount(), names));
         actions = new FavoriteActions(accounts, owner);
         accounts.changes().observe(owner, state -> {
             if (state.signedIn()) checkCards(getCurrentList());
@@ -107,6 +109,7 @@ public final class RepoCardAdapter extends ListAdapter<RepoCardAdapter.Card, Rep
                 + "，" + row.stats.getText() + "，" + row.platforms.getText() + "，" + row.pushed.getText());
         row.getRoot().setOnClickListener(view -> onClick.accept(repo));
         if (actions != null) actions.render(row.actions, repo.fullName(), FavoriteActions.Place.CARD);
+        BasketButton.bind(row.cardCompare, repo.id(), repo.fullName(), null);
     }
 
     static final class Holder extends RecyclerView.ViewHolder {

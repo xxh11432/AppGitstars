@@ -41,6 +41,7 @@
                         android:layout_height="wrap_content" android:visibility="gone"
                         android:orientation="vertical">
                         <include android:id="@+id/actions" layout="@layout/favorite_actions" />
+                        <Button android:id="@+id/detailCompare" style="@style/Outline" android:visibility="gone" />
                         <TextView android:id="@+id/detailDescription" style="@style/DetailText" />
                         <TextView android:id="@+id/detailStats" style="@style/DetailText"
                             android:textStyle="bold" android:textColor="@color/brand" />

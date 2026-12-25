@@ -44,6 +44,7 @@ public final class Favorites {
     private String quotaError = "", pageError = "";
     private int page, requested, pages, reloadAfterWrite;
     private List<String> names = Collections.emptyList();
+    private final Map<String, Long> pageRepoIds = new HashMap<>();
 
     public Favorites(BiConsumer<Api, Problem> expired, Runnable changed) {
         this(Work::run, expired, changed);
@@ -65,6 +66,7 @@ public final class Favorites {
         profile = snapshot == null ? null : FavoriteApi.profile(me);
         entries.clear();
         names = Collections.emptyList();
+        pageRepoIds.clear();
         page = requested = pages = reloadAfterWrite = 0;
         quotaError = pageError = "";
         refreshingQuota = loadingPage = false;
@@ -81,6 +83,7 @@ public final class Favorites {
     public boolean loadingPage() { return loadingPage; }
     public String pageError() { return pageError; }
     public List<String> names() { return names; }
+    public long repoId(String name) { return pageRepoIds.getOrDefault(name, 0L); }
     public Entry entry(String name) { return entries.get(name); }
 
     private <T> void request(Work.Source<T> source, Consumer<T> success, Consumer<Problem> failure) {
@@ -131,8 +134,10 @@ public final class Favorites {
             }
             page = number;
             List<String> visible = new ArrayList<>();
+            pageRepoIds.clear();
             for (var item : result.items()) {
                 String name = item.repo().fullName();
+                pageRepoIds.put(name, item.repo().id());
                 Entry current = entries.get(name);
                 if (current == null || !current.writing && current.sequence <= start) {
                     entries.put(name, new Entry(start, item.status(), false, false, ""));

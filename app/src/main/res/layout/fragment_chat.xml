@@ -10,6 +10,8 @@
         <TextView android:id="@+id/quota" style="@style/Body" android:textColor="@color/secondary"
             android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
+    <Button android:id="@+id/findProjects" style="@style/Outline" android:text="@string/match_title"
+        android:layout_marginHorizontal="16dp" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <ScrollView android:id="@+id/welcome" android:fillViewport="true"
             android:layout_width="match_parent" android:layout_height="match_parent">
