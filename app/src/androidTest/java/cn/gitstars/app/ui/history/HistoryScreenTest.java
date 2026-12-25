@@ -203,6 +203,42 @@ public class HistoryScreenTest {
         }
     }
 
+    @Test public void cancellingBothSharingDialogsMakesNoRequestAndExpiryRemovesControls() throws Exception {
+        signIn();
+        try (var screen = ActivityScenario.launch(HistoryActivity.class)) {
+            await(screen, store -> store.page() != null);
+            enqueue("""
+                    {"page":1,"size":20,"total":1,"items":[{"id":13,"repoKeys":["one/a","two/b"],"shared":true}]}
+                    """);
+            screen.onActivity(activity -> activity.findViewById(R.id.comparisons).performClick());
+            await(screen, store -> store.kind() == Kind.COMPARISONS && store.page() != null);
+            JsonObject saved = JsonParser.parseString("""
+                    {"id":13,"schemaVersion":"v1","repoKeys":["one/a","two/b"],
+                     "result":{"verdict":{"recommended":["one/a"]}}}
+                    """).getAsJsonObject();
+            saved.addProperty("shareToken", f.ticket.substring(0, 32));
+            f.server.enqueue(AuthFixture.json(200, saved));
+            screen.onActivity(activity -> ((ViewGroup) activity.findViewById(R.id.rows)).getChildAt(0).performClick());
+            await(screen, HistoryRepository::shared);
+            screen.recreate();
+            for (int id : new int[] {R.id.createShare, R.id.revokeShare}) {
+                screen.onActivity(activity -> {
+                    View button = activity.findViewById(id);
+                    assertTrue(button.isShown());
+                    assertTrue(button.getHeight() >= 48 * activity.getResources().getDisplayMetrics().density);
+                    button.performClick();
+                });
+                onView(withId(android.R.id.button2)).perform(click());
+                assertEquals(4, f.server.getRequestCount());
+            }
+            screen.onActivity(activity -> {
+                app.isolated.expired(app.isolated.api(), Problem.from(401, null, null, null));
+                assertFalse(activity.findViewById(R.id.sharing).isShown());
+                assertEquals(0, ((TextView) activity.findViewById(R.id.body)).length());
+            });
+        }
+    }
+
     @Test public void cancellingConversationDeletionLeavesDetailAndMakesNoWrite() throws Exception {
         signIn();
         try (var screen = ActivityScenario.launch(HistoryActivity.class)) {

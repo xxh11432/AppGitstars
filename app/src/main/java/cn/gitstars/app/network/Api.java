@@ -147,7 +147,7 @@ public final class Api {
         return Problem.from(response.code(), data, response.header("Retry-After"), response.header("X-Request-Id"));
     }
 
-    private static JsonElement read(ResponseBody body, int limit) throws IOException, Problem {
+    static JsonElement read(ResponseBody body, int limit) throws IOException, Problem {
         if (body == null || body.contentType() == null || !body.contentType().subtype().endsWith("json")
                 || body.contentLength() > limit || body.source().request(limit + 1L)) throw Problem.format();
         try {

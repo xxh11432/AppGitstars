@@ -125,6 +125,7 @@ public class CompareScreenTest {
             scenario.onActivity(a -> {
                 TextView status = a.findViewById(R.id.compareStatus);
                 assertTrue(status.getText().toString().contains(a.getString(R.string.compare_unsaved)));
+                assertFalse(a.findViewById(R.id.compareSavedDetail).isShown());
                 TextView verdict = a.findViewById(R.id.compareVerdict);
                 assertTrue(verdict.getText().toString().contains("check"));
                 ViewGroup columns = a.findViewById(R.id.columns);

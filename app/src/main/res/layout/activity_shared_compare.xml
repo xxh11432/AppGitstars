@@ -1,0 +1,22 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:importantForAutofill="noExcludeDescendants">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <Button style="@style/TextAction" android:id="@+id/back" android:text="@string/detail_back" />
+        <TextView style="@style/Section" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:id="@+id/heading" android:text="@string/share_readonly" />
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:saveEnabled="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp">
+            <TextView style="@style/Section" android:id="@+id/title" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:saveEnabled="false" android:paddingBottom="12dp"
+                android:accessibilityLiveRegion="polite" />
+            <TextView style="@style/HistoryBody" android:id="@+id/body" />
+            <Button style="@style/Outline" android:id="@+id/refresh" android:layout_marginTop="16dp"
+                android:visibility="gone" android:text="@string/history_refresh" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

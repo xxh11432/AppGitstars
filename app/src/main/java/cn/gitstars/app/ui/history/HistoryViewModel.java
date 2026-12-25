@@ -18,6 +18,9 @@ public final class HistoryViewModel extends AndroidViewModel {
     // leaving and reopening the screen, but release all rows as the last viewer leaves.
     private static Session active;
     final Session session;
+    private boolean started;
+
+    static Session viewing() { return active; }
 
     public HistoryViewModel(@NonNull Application application) {
         super(application);
@@ -27,6 +30,13 @@ public final class HistoryViewModel extends AndroidViewModel {
         if (++session.viewers == 1 && !session.store.deletion().active()) {
             accounts.changes().observeForever(session.observer);
         }
+    }
+
+    void start(long id, long generation) {
+        if (started) return;
+        started = true;
+        if (id > 0 && generation == session.store.generation()) session.store.openComparison(id);
+        else if (session.viewers == 1) session.store.refresh();
     }
 
     @Override protected void onCleared() {
@@ -43,7 +53,8 @@ public final class HistoryViewModel extends AndroidViewModel {
         Session(Accounts accounts) { this.accounts = accounts; }
 
         private void bind(Accounts.State state) {
-            boolean switched = state.generation() != store.generation();
+            // The first load belongs to start(), which knows the requested comparison.
+            boolean switched = store.generation() >= 0 && state.generation() != store.generation();
             store.bind(state.generation(), state.id(), state.signedIn() ? accounts.api() : null);
             if (switched && state.signedIn() && viewers > 0) store.refresh();
             else publish();

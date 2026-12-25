@@ -27,6 +27,8 @@
         <TextView android:id="@+id/compareStatus" style="@style/CompareText" android:accessibilityLiveRegion="polite"
             android:textIsSelectable="true" />
         <Button android:id="@+id/compareHistory" style="@style/TextAction" android:text="@string/history_entry" />
+        <Button android:id="@+id/compareSavedDetail" style="@style/Outline"
+            android:text="@string/share_entry" android:visibility="gone" />
         <TextView android:id="@+id/compareVerdict" style="@style/CompareText" android:padding="14dp"
             android:background="@drawable/field" />
         <CheckBox android:id="@+id/compareDiff" android:layout_width="match_parent" android:minHeight="48dp"

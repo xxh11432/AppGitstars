@@ -1,6 +1,7 @@
 package cn.gitstars.app.ui.history;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -9,11 +10,13 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -37,6 +40,8 @@ import cn.gitstars.app.ui.match.MatchActivity;
 import static cn.gitstars.app.ui.Views.show;
 
 public final class HistoryActivity extends AppCompatActivity {
+    private static final String COMPARISON = "comparison";
+    private static final String GENERATION = "generation";
     private ActivityHistoryBinding b;
     private HistoryViewModel.Session session;
     private HistoryRepository store;
@@ -54,14 +59,22 @@ public final class HistoryActivity extends AppCompatActivity {
         context.startActivity(intent);
     }
 
+    public static void openComparison(Context context, long id, long generation) {
+        if (id <= 0) return;
+        context.startActivity(new Intent(context, HistoryActivity.class)
+                .putExtra(COMPARISON, id).putExtra(GENERATION, generation));
+    }
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         b = ActivityHistoryBinding.inflate(getLayoutInflater());
         privateView(b.getRoot());
         Views.content(this, b.getRoot());
-        session = new ViewModelProvider(this).get(HistoryViewModel.class).session;
+        HistoryViewModel model = new ViewModelProvider(this).get(HistoryViewModel.class);
+        session = model.session;
         store = session.store;
+        model.start(getIntent().getLongExtra(COMPARISON, 0), getIntent().getLongExtra(GENERATION, -1));
         ViewCompat.setAccessibilityHeading(b.heading, true);
         ViewCompat.setAccessibilityHeading(b.title, true);
         b.login.setOnClickListener(v -> LoginActivity.open(this));
@@ -78,6 +91,14 @@ public final class HistoryActivity extends AppCompatActivity {
         b.next.setOnClickListener(v -> store.move(1));
         b.refresh.setOnClickListener(v -> store.refresh());
         b.remove.setOnClickListener(v -> confirmRemoval());
+        b.createShare.setOnClickListener(v -> confirmSharing(false));
+        b.revokeShare.setOnClickListener(v -> confirmSharing(true));
+        b.previewShare.setOnClickListener(v -> {
+            if (store.shareable() && !store.busy()) {
+                startActivity(new Intent(this, SharedCompareActivity.class)
+                        .putExtra(SharedCompareActivity.PUBLISHED, store.shared()));
+            }
+        });
         b.matchIdea.setOnClickListener(v -> {
             if (!store.busy() && store.kind() == Kind.IDEAS && store.detail() != null
                     && generation == session.accounts.state().generation()) {
@@ -144,6 +165,7 @@ public final class HistoryActivity extends AppCompatActivity {
         renderPage(store.page());
         renderDetail(store.detail());
         if (!message.isEmpty()) b.scroll.scrollTo(0, 0);
+        if (getLifecycle().getCurrentState() == Lifecycle.State.RESUMED) sendIfReady();
     }
 
     private void tab(Button button, Kind kind) {
@@ -183,6 +205,13 @@ public final class HistoryActivity extends AppCompatActivity {
     }
 
     private void renderDetail(Detail detail) {
+        show(b.sharing, store.shareable());
+        show(b.revokeShare, store.shared());
+        b.createShare.setText(store.shared() ? R.string.share_again : R.string.share_create);
+        b.previewShare.setText(store.shared() ? R.string.share_open : R.string.share_preview);
+        b.createShare.setEnabled(!store.busy());
+        b.previewShare.setEnabled(!store.busy());
+        b.revokeShare.setEnabled(!store.busy());
         b.remove.setEnabled(!store.busy());
         b.matchIdea.setEnabled(!store.busy());
         show(b.matchIdea, detail != null && store.kind() == Kind.IDEAS && detail.id() > 0);
@@ -195,6 +224,41 @@ public final class HistoryActivity extends AppCompatActivity {
         show(b.remove, detail != null && store.kind() != Kind.IDEAS);
         b.remove.setText(store.kind() == Kind.CONVERSATIONS
                 ? R.string.history_remove_conversation : R.string.history_remove_comparison);
+    }
+
+    private void confirmSharing(boolean revoke) {
+        if (!store.shareable() || store.busy() || dialog != null || revoke && !store.shared()) return;
+        Detail target = store.detail();
+        dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(revoke ? R.string.share_revoke : R.string.share_warning)
+                .setMessage(revoke ? R.string.share_revoke_message : R.string.share_disclosure)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(revoke ? R.string.share_revoke_confirm : R.string.share_confirm, (d, which) -> {
+                    if (dialog != d) return;
+                    if (revoke) store.confirmRevoke(target);
+                    else store.confirmShare(target);
+                }).create();
+        showDialogSecurely();
+        int height = Math.round(48 * getResources().getDisplayMetrics().density);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setMinimumHeight(height);
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setMinimumHeight(height);
+    }
+
+    @Override protected void onPostResume() {
+        super.onPostResume();
+        sendIfReady();
+    }
+
+    private void sendIfReady() {
+        if (isFinishing() || !session.accounts.state().signedIn() || generation != store.generation()) return;
+        String text = store.takeShareText();
+        if (text == null) return;
+        try {
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            startActivity(Intent.createChooser(send, getString(R.string.share_chooser)));
+        } catch (ActivityNotFoundException | SecurityException ignored) {
+            Toast.makeText(this, R.string.share_unavailable, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void confirmRemoval() {
