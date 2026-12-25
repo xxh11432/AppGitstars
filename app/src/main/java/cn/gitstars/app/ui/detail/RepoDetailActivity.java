@@ -20,6 +20,7 @@ import java.util.List;
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
 import cn.gitstars.app.data.favorites.Favorites;
+import cn.gitstars.app.ui.compare.BasketButton;
 import cn.gitstars.app.data.detail.DetailRepository.State;
 import cn.gitstars.app.data.detail.ReadmeSummary;
 import cn.gitstars.app.data.detail.RepoDetail;
@@ -39,6 +40,7 @@ public final class RepoDetailActivity extends AppCompatActivity {
     private FavoriteActions actions;
     private Favorites favorites;
     private String favoriteName;
+    private long compareId;
 
     public static void open(Context context, String fullName) {
         if (!SafeLinks.validName(fullName)) {
@@ -80,6 +82,8 @@ public final class RepoDetailActivity extends AppCompatActivity {
         actions = new FavoriteActions(accounts, this);
         accounts.changes().observe(this, account -> refreshFavorite());
         accounts.favoriteChanges().observe(this, value -> renderFavorite());
+        accounts.basketChanges().observe(this, names ->
+                BasketButton.bind(binding.detailCompare, compareId, favoriteName, null));
         RepoDetailViewModel model = new ViewModelProvider(this).get(RepoDetailViewModel.class);
         binding.detailRetry.setOnClickListener(v -> model.loadDetail());
         binding.readmeRetry.setOnClickListener(v -> model.loadReadme());
@@ -100,6 +104,8 @@ public final class RepoDetailActivity extends AppCompatActivity {
 
     void renderDetail(State<RepoDetail> state) {
         favoriteName = Favorites.detailName(state);
+        compareId = favoriteName == null ? 0 : state.data().repo().id();
+        BasketButton.bind(binding.detailCompare, compareId, favoriteName, null);
         if (favoriteName == null) actions.dismiss();
         refreshFavorite();
         RepoDetail detail = state.data();

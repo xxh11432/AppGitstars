@@ -2,13 +2,17 @@ package cn.gitstars.app.data;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 
 import com.google.gson.JsonElement;
 
 import java.net.URI;
 import java.util.Collections;
+import java.util.List;
 
+import cn.gitstars.app.data.compare.CompareBasket;
 import cn.gitstars.app.data.favorites.Favorites;
+import cn.gitstars.app.data.match.MatchRequest;
 import cn.gitstars.app.network.Api;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.network.Problem;
@@ -32,6 +36,9 @@ public final class Accounts {
     private final MutableLiveData<State> changes = new MutableLiveData<>(new State(0, 0, null, false, ""));
     private final MutableLiveData<Favorites> favoriteChanges = new MutableLiveData<>();
     private final Favorites favorites = new Favorites(this::expired, this::notifyFavorites);
+    private final MutableLiveData<List<String>> basketChanges = new MutableLiveData<>(Collections.emptyList());
+    private final CompareBasket basket = new CompareBasket(basketChanges::setValue);
+    private final MutableLiveData<MatchRequest> suggestion = new MutableLiveData<>();
     private Api api;
     private Work restore;
     private Api restoringApi;
@@ -43,10 +50,34 @@ public final class Accounts {
 
     public LiveData<State> changes() { return changes; }
     public Favorites favorites() { return favorites; }
+    public CompareBasket basket() { return basket; }
+    public LiveData<List<String>> basketChanges() { return basketChanges; }
+    public LiveData<MatchRequest> suggestion() { return suggestion; }
+    public void suggest(long generation, MatchRequest request) {
+        if (state().signedIn() && generation == state().generation()) suggestion.setValue(request);
+    }
+
+    // A query in flight before an AI terminal may return stale usage.
+    public void refreshAfterAi() {
+        if (!favorites.refreshingQuota()) {
+            favorites.refreshQuota();
+            return;
+        }
+        long generation = favorites.generation();
+        favoriteChanges.observeForever(new Observer<>() {
+            @Override public void onChanged(Favorites current) {
+                if (generation == current.generation() && current.refreshingQuota()) return;
+                favoriteChanges.removeObserver(this);
+                if (generation == current.generation()) current.refreshQuota();
+            }
+        });
+    }
     public LiveData<Favorites> favoriteChanges() { return favoriteChanges; }
     private void notifyFavorites() { favoriteChanges.setValue(favorites); }
 
     private void changeAccount(State next) {
+        suggestion.setValue(null);
+        if (!next.signedIn()) basket.clear();
         favorites.bind(next.generation(), api, next.me());
         changes.setValue(next);
     }

@@ -23,6 +23,7 @@ import cn.gitstars.app.databinding.ItemMatchCandidateBinding;
 import cn.gitstars.app.databinding.ItemMatchEvidenceBinding;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.ui.detail.RepoDetailActivity;
+import cn.gitstars.app.ui.compare.BasketButton;
 
 import static cn.gitstars.app.ui.Views.show;
 
@@ -32,10 +33,21 @@ final class MatchAdapter {
     private final Context context;
     private final LayoutInflater inflater;
 
-    MatchAdapter(LinearLayout parent) {
+    private final Runnable added;
+
+    MatchAdapter(LinearLayout parent, Runnable added) {
         this.parent = parent;
+        this.added = added;
         context = parent.getContext();
         inflater = LayoutInflater.from(context);
+    }
+
+    void bindBasket(List<Candidate> candidates) {
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            Candidate item = candidates.get(i);
+            BasketButton.bind(parent.getChildAt(i).findViewById(R.id.matchCompare),
+                    item.indexed() ? item.repo().id() : 0, item.fullName(), added);
+        }
     }
 
     void submit(List<Candidate> candidates) {
@@ -43,6 +55,7 @@ final class MatchAdapter {
         for (int i = parent.getChildCount(); i < candidates.size(); i++) {
             Candidate item = candidates.get(i);
             var card = ItemMatchCandidateBinding.inflate(inflater, parent, false);
+            BasketButton.bind(card.matchCompare, item.indexed() ? item.repo().id() : 0, item.fullName(), added);
             String label = item.indexed() ? item.fullName() : context.getString(R.string.match_external, item.fullName());
             card.matchRepo.setText(context.getString(R.string.match_rank, i + 1, label));
             card.matchRepo.setContentDescription(item.indexed()

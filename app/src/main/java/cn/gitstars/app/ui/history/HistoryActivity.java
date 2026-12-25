@@ -32,6 +32,7 @@ import cn.gitstars.app.databinding.DialogDeleteAccountBinding;
 import cn.gitstars.app.databinding.ItemHistoryEntryBinding;
 import cn.gitstars.app.ui.Views;
 import cn.gitstars.app.ui.login.LoginActivity;
+import cn.gitstars.app.ui.match.MatchActivity;
 
 import static cn.gitstars.app.ui.Views.show;
 
@@ -77,6 +78,12 @@ public final class HistoryActivity extends AppCompatActivity {
         b.next.setOnClickListener(v -> store.move(1));
         b.refresh.setOnClickListener(v -> store.refresh());
         b.remove.setOnClickListener(v -> confirmRemoval());
+        b.matchIdea.setOnClickListener(v -> {
+            if (!store.busy() && store.kind() == Kind.IDEAS && store.detail() != null
+                    && generation == session.accounts.state().generation()) {
+                MatchActivity.openWithIdea(this, store.detail().id());
+            }
+        });
         b.logout.setOnClickListener(v -> session.accounts.logout());
         b.deleteAccount.setOnClickListener(v -> confirmAccount());
         b.verify.setOnClickListener(v -> store.verifyAccount());
@@ -177,6 +184,8 @@ public final class HistoryActivity extends AppCompatActivity {
 
     private void renderDetail(Detail detail) {
         b.remove.setEnabled(!store.busy());
+        b.matchIdea.setEnabled(!store.busy());
+        show(b.matchIdea, detail != null && store.kind() == Kind.IDEAS && detail.id() > 0);
         if (renderedDetail == detail) return;
         renderedDetail = detail;
         b.scroll.scrollTo(0, 0);

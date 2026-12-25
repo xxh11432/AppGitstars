@@ -23,6 +23,7 @@ import cn.gitstars.app.network.Json;
 import cn.gitstars.app.ui.Views;
 import cn.gitstars.app.ui.detail.RepoDetailActivity;
 import cn.gitstars.app.ui.login.LoginActivity;
+import cn.gitstars.app.ui.match.MatchActivity;
 
 import static cn.gitstars.app.ui.Views.show;
 
@@ -55,6 +56,7 @@ public final class ChatFragment extends Fragment {
         });
         b.latest.setOnClickListener(v -> latest());
         b.chatLogin.setOnClickListener(v -> LoginActivity.open(v.getContext()));
+        b.findProjects.setOnClickListener(v -> MatchActivity.open(requireContext()));
         Views.watch(b.question, value -> {
             vm.chat.edit(value);
             controls();

@@ -11,7 +11,6 @@ import androidx.lifecycle.Observer;
 
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.data.Accounts;
-import cn.gitstars.app.data.favorites.Favorites;
 import cn.gitstars.app.data.match.MatchRepository;
 import cn.gitstars.app.data.match.MatchRequest;
 import cn.gitstars.app.data.match.MatchState;
@@ -31,25 +30,8 @@ public final class MatchViewModel extends AndroidViewModel {
         accounts = GitStarsApp.from(application).accounts();
         Handler main = new Handler(Looper.getMainLooper());
         match = new MatchRepository(main::post, state::setValue, accounts::expired,
-                () -> refreshQuota(accounts));
+                accounts::refreshAfterAi);
         accounts.changes().observeForever(observer);
-    }
-
-    // Favorites coalesces concurrent GETs. A read started before this terminal may be stale.
-    private static void refreshQuota(Accounts accounts) {
-        Favorites store = accounts.favorites();
-        if (!store.refreshingQuota()) {
-            store.refreshQuota();
-            return;
-        }
-        long generation = store.generation();
-        accounts.favoriteChanges().observeForever(new Observer<>() {
-            @Override public void onChanged(Favorites current) {
-                if (generation == current.generation() && current.refreshingQuota()) return;
-                accounts.favoriteChanges().removeObserver(this);
-                if (generation == current.generation()) current.refreshQuota();
-            }
-        });
     }
 
     private void bind(Accounts.State account) {

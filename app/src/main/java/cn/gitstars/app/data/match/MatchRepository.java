@@ -22,6 +22,7 @@ public final class MatchRepository {
     private long attempt;
     private String draft = "";
     private Long savedId;
+    private MatchRequest submitted;
 
     public MatchRepository(Executor main, Consumer<MatchState> changed,
                            BiConsumer<Api, Problem> expired, Runnable refreshQuota) {
@@ -39,6 +40,7 @@ public final class MatchRepository {
         stream = null;
         reducer = null;
         draft = "";
+        submitted = null;
         savedId = null;
         api = snapshot;
         client = snapshot == null ? null : new SseClient(snapshot);
@@ -49,6 +51,10 @@ public final class MatchRepository {
     public MatchState state() { return state; }
     public String draft() { return draft; }
     public boolean reusing() { return savedId != null; }
+    public MatchRequest submitted() {
+        if (submitted == null || state.ideaId() == null) return submitted;
+        return new MatchRequest(submitted.rawText(), state.ideaId(), submitted.limit());
+    }
 
     public void useIdea(long generation, MatchRequest original) {
         if (api == null || generation != state.generation() || state.phase() != MatchState.Phase.IDLE) return;
@@ -66,6 +72,7 @@ public final class MatchRepository {
     public void send() {
         if (api == null || state.busy() || !MatchRequest.valid(draft)) return;
         MatchRequest request = new MatchRequest(draft, savedId, MatchRequest.DEFAULT_LIMIT);
+        submitted = request;
         Api snapshot = api;
         long sequence = ++attempt;
         reducer = new MatchStreamReducer(state.generation(), next -> main.execute(() -> {

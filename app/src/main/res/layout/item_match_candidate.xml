@@ -8,6 +8,7 @@
         <Button android:id="@+id/matchRepo" style="@style/Outline" android:gravity="start|center_vertical"
             android:paddingHorizontal="12dp" android:singleLine="false" />
         <TextView android:id="@+id/matchFit" style="@style/MatchLabel" android:textColor="@color/brand" />
+        <Button android:id="@+id/matchCompare" style="@style/Outline" android:visibility="gone" />
         <TextView style="@style/MatchLabel" android:text="@string/match_reasons" />
         <TextView android:id="@+id/matchReasons" style="@style/MatchText" />
         <TextView style="@style/MatchLabel" android:text="@string/match_risks" />
