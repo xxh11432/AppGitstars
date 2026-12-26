@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GitStars V3 Design Token Reference (Warm Paper Light + Obsidian Dark mapping)
+  NOTE: 参考资源文件，未覆盖 app/src/main/res/values/colors.xml。
+  如需落地，请分别合并到 values/colors.xml 与 values-night/colors.xml。
+-->
+<resources>
+    <!-- Light: Warm Paper Editorial -->
+    <color name="gs_canvas">#F8F6F1</color>
+    <color name="gs_surface">#FFFFFF</color>
+    <color name="gs_subtle">#F0EDE5</color>
+    <color name="gs_subtle_2">#E7E3D8</color>
+    <color name="gs_ink">#141413</color>
+    <color name="gs_on_ink">#FAF9F6</color>
+    <color name="gs_sub">#53514A</color>
+    <color name="gs_muted">#706D64</color>
+    <color name="gs_hair">#13141413</color>
+    <color name="gs_hair_strong">#25141413</color>
+
+    <!-- Brand Accent: Star Gold (gs_gold_bright + #141413 = 10.03:1 AAA) -->
+    <color name="gs_gold">#C88A04</color>
+    <color name="gs_gold_bright">#F2B52E</color>
+    <color name="gs_on_gold_bright">#141413</color>
+    <color name="gs_gold_text">#855500</color>
+    <color name="gs_gold_bg">#FCF3DC</color>
+    <color name="gs_gold_border">#EAD091</color>
+
+    <!-- Semantic Status -->
+    <color name="gs_ok">#0E6245</color>
+    <color name="gs_ok_bg">#E7F5EE</color>
+    <color name="gs_ok_border">#AEDCC8</color>
+    <color name="gs_err">#AE2828</color>
+    <color name="gs_err_bg">#FCECEB</color>
+    <color name="gs_err_border">#F0BABA</color>
+    <color name="gs_link">#1D4ED8</color>
+
+    <!-- V3 Low-Saturation Editorial Category Tints -->
+    <color name="gs_sage_bg">#E8F1EC</color>
+    <color name="gs_sage_fg">#1C4E3E</color>
+    <color name="gs_navy_bg">#E7EEF7</color>
+    <color name="gs_navy_fg">#1D3B61</color>
+    <color name="gs_clay_bg">#F9EBE4</color>
+    <color name="gs_clay_fg">#963B20</color>
+    <color name="gs_teal_bg">#E4F2F2</color>
+    <color name="gs_teal_fg">#165157</color>
+    <color name="gs_amber_bg">#FBF1D9</color>
+    <color name="gs_amber_fg">#825400</color>
+    <color name="gs_slate_bg">#ECEAE4</color>
+    <color name="gs_slate_fg">#3B3A36</color>
+
+    <!-- Editorial Hero Deck Solids -->
+    <color name="gs_hero_obsidian">#161615</color>
+    <color name="gs_hero_navy">#14213D</color>
+    <color name="gs_hero_pine">#132A23</color>
+    <color name="gs_hero_espresso">#271C19</color>
+
+    <!--
+    Dark equivalents (values-night/colors.xml):
+    gs_canvas        = #0B0B0D
+    gs_surface       = #151518
+    gs_subtle        = #1E1E23
+    gs_subtle_2      = #28282F
+    gs_ink           = #F4F3EF
+    gs_on_ink        = #0B0B0D
+    gs_sub           = #A9A7A0
+    gs_muted         = #88867F
+    gs_hair          = #14FFFFFF
+    gs_hair_strong   = #27FFFFFF
+    gs_gold          = #F5B938
+    gs_gold_bright   = #F2B52E
+    gs_on_gold_bright= #141413
+    gs_gold_text     = #F7C963
+    gs_gold_bg       = #2B210E
+    gs_gold_border   = #5E471B
+    gs_ok            = #4ADEA8
+    gs_ok_bg         = #0D2920
+    gs_ok_border     = #1D5642
+    gs_err           = #F87171
+    gs_err_bg        = #2E1414
+    gs_err_border    = #5F2727
+    gs_link          = #7DA2FF
+    gs_sage_bg       = #12261F
+    gs_sage_fg       = #6EE7B7
+    gs_navy_bg       = #142133
+    gs_navy_fg       = #93C5FD
+    gs_clay_bg       = #2B1A14
+    gs_clay_fg       = #FDBA74
+    gs_teal_bg       = #112629
+    gs_teal_fg       = #67E8F9
+    gs_amber_bg      = #2B2210
+    gs_amber_fg      = #FCD34D
+    gs_slate_bg      = #202025
+    gs_slate_fg      = #D4D3CE
+    -->
+</resources>

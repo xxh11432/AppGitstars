@@ -1,0 +1,18 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:baselineAligned="false" android:layout_marginVertical="12dp">
+    <LinearLayout android:id="@+id/skills" style="@style/EcoCard" android:backgroundTint="@color/gs_clay_bg">
+        <TextView android:id="@+id/skillTitle" style="@style/EcoTitle" android:text="@string/eco_skills"
+            android:textColor="@color/gs_clay_fg" app:drawableTopCompat="@drawable/ic_cpu" app:drawableTint="@color/gs_clay_fg" />
+        <TextView android:id="@+id/skillHint" style="@style/EcoHint" android:text="@string/eco_skill_hint"
+            android:textColor="@color/gs_clay_fg" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/interview" style="@style/EcoCard" android:layout_marginStart="10dp"
+        android:backgroundTint="@color/gs_amber_bg">
+        <TextView android:id="@+id/interviewTitle" style="@style/EcoTitle" android:text="@string/eco_interview"
+            android:textColor="@color/gs_amber_fg" app:drawableTopCompat="@drawable/ic_bookmark" app:drawableTint="@color/gs_amber_fg" />
+        <TextView android:id="@+id/interviewHint" style="@style/EcoHint" android:text="@string/eco_interview_hint"
+            android:textColor="@color/gs_amber_fg" />
+    </LinearLayout>
+</LinearLayout>

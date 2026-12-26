@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/EcoCard" android:layout_width="196dp" android:layout_weight="0"
+    android:layout_marginEnd="10dp" android:paddingBottom="0dp">
+    <TextView android:id="@+id/kind" style="@style/V3TagClay" />
+    <TextView android:id="@+id/name" style="@style/EcoTitle" android:layout_marginTop="8dp"
+        android:textDirection="ltr" android:maxLines="2" android:ellipsize="end" />
+    <TextView android:id="@+id/stats" style="@style/EcoHint" android:fontFamily="monospace"
+        android:fontFeatureSettings="tnum" />
+    <include android:id="@+id/actions" layout="@layout/favorite_actions" />
+</LinearLayout>

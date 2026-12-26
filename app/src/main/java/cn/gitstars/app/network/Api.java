@@ -8,6 +8,8 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import cn.gitstars.app.BuildConfig;
@@ -24,6 +26,11 @@ import okio.BufferedSink;
 /** Blocking calls run on the bounded IO pool. Each instance has its own cookie jar and CSRF lock. */
 public final class Api {
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
+    private static final Executor CLEANUP = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "GitStars-HTTP-cleanup");
+        thread.setDaemon(true);
+        return thread;
+    });
     private final HttpUrl origin;
     private final SiteCookies cookies;
     private final OkHttpClient http;
@@ -162,8 +169,11 @@ public final class Api {
     public void close(boolean erase) {
         closed = true;
         if (cookies != null) cookies.dispose(erase);
-        http.dispatcher().cancelAll();
-        http.connectionPool().evictAll();
         token = "";
+        // Closing a TLS socket can write a close_notify record. Keep that off the UI thread.
+        CLEANUP.execute(() -> {
+            http.dispatcher().cancelAll();
+            http.connectionPool().evictAll();
+        });
     }
 }

@@ -35,7 +35,6 @@ public class LoginFlowTest {
     private Accounts accounts;
     private LoginViewModel vm;
     private long now = 100;
-    private String launchError = "";
 
     private static void ui(Runnable action) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(action);
@@ -57,19 +56,19 @@ public class LoginFlowTest {
         await(() -> !vm.busy);
     }
 
-    private void attempt(String id) {
+    private void attempt() {
         ui(() -> {
             if (vm != null) vm.abandon();
-            vm = new LoginViewModel(app, accounts, id, (state, callback) -> launchError, () -> now);
+            vm = new LoginViewModel(app, accounts, () -> now);
             vm.consent(true);
-            vm.changePhone(f.phone);
+            vm.changeEmail(f.email);
         });
     }
 
     @Before public void setup() throws IOException {
         f = new AuthFixture();
         accounts = new Accounts(f.origin(), vault);
-        attempt(f.appId);
+        attempt();
         f.anonymous();
     }
 
@@ -89,7 +88,7 @@ public class LoginFlowTest {
         act(() -> { vm.changeCode(f.code); vm.verify(); vm.verify(); });
     }
 
-    @Test public void wrongCodeCooldownResendExpiryAndNumberChange() throws Exception {
+    @Test public void wrongCodeCooldownResendExpiryAndAddressChange() throws Exception {
         send();
         f.server.enqueue(json(400, Json.body("code", "invalid_input")));
         verify();
@@ -104,14 +103,14 @@ public class LoginFlowTest {
         f.server.enqueue(json(400, Json.body("code", "invalid_input")));
         verify();
         f.take("csrf");
-        f.post("phone/send");
-        f.post("phone/verify");
-        f.post("phone/send");
-        assertTrue(replacement.equals(Json.str(f.post("phone/verify"), "challengeId")));
+        f.post("email/send");
+        f.post("email/verify");
+        f.post("email/send");
+        assertTrue(replacement.equals(Json.str(f.post("email/verify"), "challengeId")));
         act(() -> { vm.changeCode(f.code); now += 79000; vm.tick(); vm.verify(); });
         assertTrue(vm.code.isEmpty() && !vm.canVerify() && vm.message.contains("过期"));
         send();
-        act(() -> { vm.changeCode(f.code); vm.changePhone("18" + digits(9)); });
+        act(() -> { vm.changeCode(f.code); vm.changeEmail("other@example.org"); });
         assertTrue(vm.code.isEmpty() && !vm.canVerify() && vm.remaining() == 0);
         assertEquals(6, f.server.getRequestCount());
     }
@@ -120,14 +119,14 @@ public class LoginFlowTest {
         f.server.enqueue(f.sent(f.challenge).setBodyDelay(250, TimeUnit.MILLISECONDS));
         ui(vm::send);
         f.take("csrf");
-        f.take("phone/send");
-        ui(() -> vm.changePhone(""));
+        f.take("email/send");
+        ui(() -> vm.changeEmail(""));
         SystemClock.sleep(400);
         ui(() -> assertTrue(!vm.busy && vm.remaining() == 0 && vm.lifetime() == 0));
     }
 
-    @Test public void smsUnavailableAndRateLimitDelayManualRetry() {
-        f.server.enqueue(json(503, Json.body("code", "sms_unavailable", "retryAfter", "13")));
+    @Test public void emailUnavailableAndRateLimitDelayManualRetry() {
+        f.server.enqueue(json(503, Json.body("code", "email_unavailable", "retryAfter", "13")));
         act(vm::send);
         assertEquals(13, vm.remaining());
         act(vm::send);
@@ -138,12 +137,12 @@ public class LoginFlowTest {
         assertTrue(vm.message.contains("频繁"));
     }
 
-    @Test public void phoneCancelDropsTicketAndExplicitConfirmationPostsOnce() throws Exception {
+    @Test public void emailCancelDropsTicketAndExplicitConfirmationPostsOnce() throws Exception {
         send();
         f.newIdentity();
         verify();
         assertEquals(REGISTER, vm.mode);
-        act(() -> { vm.pair(); vm.register(); vm.reset(); vm.register(); });
+        act(() -> { vm.reset(); vm.register(); });
         assertEquals(3, f.server.getRequestCount());
         assertFalse(accounts.state().signedIn());
         f.anonymous();
@@ -156,10 +155,10 @@ public class LoginFlowTest {
         assertEquals(73, accounts.state().id());
         for (int i = 0; i < 2; i++) {
             f.take("csrf");
-            f.post("phone/send");
-            f.post("phone/verify");
+            f.post("email/send");
+            f.post("email/verify");
         }
-        f.post("phone/register");
+        f.post("email/register");
         f.confirmed();
         assertEquals(9, f.server.getRequestCount());
     }
@@ -178,54 +177,86 @@ public class LoginFlowTest {
         assertFalse(accounts.state().signedIn());
         assertEquals(6, f.server.getRequestCount());
         f.take("csrf");
-        f.post("phone/send");
-        f.post("phone/verify");
-        f.post("phone/register");
+        f.post("email/send");
+        f.post("email/verify");
+        f.post("email/register");
         f.take("csrf");
         f.take("me");
     }
 
     private void start(String state) {
-        f.wechat(f.appId, state);
-        act(vm::wechat);
-        assertTrue(vm.waitingWechat());
+        f.github(GithubCallbackActivity.REDIRECT, state);
+        act(vm::github);
+        assertTrue(vm.waitingGithub());
+        ui(() -> {
+            android.net.Uri url = android.net.Uri.parse(vm.takeAuthorizationUrl());
+            assertEquals("https", url.getScheme());
+            assertEquals("github.com", url.getAuthority());
+            assertEquals("/login/oauth/authorize", url.getPath());
+            assertEquals("S256", url.getQueryParameter("code_challenge_method"));
+            assertTrue(f.pkce.equals(url.getQueryParameter("code_challenge")));
+            assertTrue(state.equals(url.getQueryParameter("state")));
+            assertEquals(GithubCallbackActivity.REDIRECT, url.getQueryParameter("redirect_uri"));
+            assertTrue(vm.takeAuthorizationUrl().isEmpty());
+            GithubCallbackActivity.expect(vm);
+        });
     }
 
-    @Test public void misconfiguredOrMissingWechatNeverExchanges() {
-        attempt("");
-        act(vm::wechat);
-        assertTrue(vm.message.contains("未配置"));
+    private boolean callback(String url) {
+        return GithubCallbackActivity.deliver(new android.content.Intent(
+                android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+    }
+
+    @Test public void consentAndRedirectAreRequiredForBothMethods() {
+        act(() -> { vm.consent(false); vm.github(); vm.send(); });
         assertEquals(0, f.server.getRequestCount());
-        attempt(f.appId);
-        f.wechat(random(), f.state);
-        act(vm::wechat);
-        assertTrue(!vm.waitingWechat() && vm.message.contains("不匹配"));
-        launchError = "未安装微信";
-        f.wechat(f.appId, random());
-        act(vm::wechat);
-        assertTrue(!vm.waitingWechat() && vm.message.equals(launchError));
-        assertEquals(3, f.server.getRequestCount());
+        f.github("https://example.org/", f.state);
+        act(() -> { vm.consent(true); vm.github(); });
+        assertTrue(!vm.waitingGithub() && vm.takeAuthorizationUrl().isEmpty());
+        assertEquals(2, f.server.getRequestCount());
+    }
+
+    @Test public void unauthorizedGithubStartShowsErrorAndAllowsManualRetry() {
+        f.server.enqueue(json(401, Json.body("code", "unauthorized")));
+        act(vm::github);
+        assertEquals(LOGIN, vm.mode);
+        assertTrue(vm.message.contains("无法发起 GitHub 登录"));
+        assertFalse(vm.waitingGithub());
+        assertTrue(vm.takeAuthorizationUrl().isEmpty());
+        assertFalse(accounts.state().signedIn());
+        assertEquals(2, f.server.getRequestCount());
+        f.anonymous();
+        start(f.state);
+        assertEquals(4, f.server.getRequestCount());
     }
 
     @Test public void cancelMismatchAndExpiredStateNeverExchange() {
         start(f.state);
-        act(() -> vm.response(null, null, true));
+        String base = GithubCallbackActivity.REDIRECT + "?state=" + f.state;
+        act(() -> {
+            assertFalse(callback(base + "&code=a&code=b"));
+            assertFalse(callback(base + "&code=a&error=access_denied"));
+            assertFalse(callback(base + "&state=b&code=a"));
+            assertFalse(callback(base + "&code=a#fragment"));
+            assertFalse(callback("https://example.org/?state=" + f.state + "&code=a"));
+            assertFalse(vm.response(random(), random(), false));
+            assertTrue(vm.waitingGithub());
+            assertTrue(callback(base + "&error=access_denied"));
+        });
         assertTrue(vm.mode == LOGIN && vm.message.contains("取消"));
-        start(random());
-        act(() -> vm.response(f.state, random(), false));
-        assertTrue(!vm.waitingWechat() && vm.message.contains("不匹配"));
-        String third = random();
-        start(third);
-        act(() -> { now += 120000; vm.response(third, random(), false); });
-        assertFalse(vm.waitingWechat());
-        assertEquals(4, f.server.getRequestCount());
+        start(f.state);
+        act(() -> { now += 120000; assertFalse(callback(base + "&code=a")); vm.tick(); });
+        assertFalse(vm.waitingGithub());
+        assertEquals(3, f.server.getRequestCount());
     }
 
     @Test public void duplicateCallbackRejectedAndFreshStateReplayRefusedByServer() {
         String code = random();
         start(f.state);
         f.server.enqueue(json(409, Json.body("code", "identity_conflict")));
-        act(() -> { vm.response(f.state, code, false); vm.response(f.state, code, false); });
+        act(() -> { String url = GithubCallbackActivity.REDIRECT + "?state=" + f.state + "&code=" + code;
+            assertTrue(callback(url));
+            assertFalse(callback(url)); });
         assertTrue(vm.mode == LOGIN && vm.message.contains("原账号"));
         assertEquals(3, f.server.getRequestCount());
         f.anonymous();
@@ -233,11 +264,11 @@ public class LoginFlowTest {
         start(second);
         f.server.enqueue(json(400, Json.body("code", "invalid_input")));
         act(() -> vm.response(second, code, false));
-        assertTrue(!accounts.state().signedIn() && vm.mode == LOGIN && !vm.waitingWechat());
+        assertTrue(!accounts.state().signedIn() && vm.mode == LOGIN && !vm.waitingGithub());
         assertEquals(6, f.server.getRequestCount());
     }
 
-    @Test public void wechatCancelThenConfirmOnce() throws Exception {
+    @Test public void githubCancelThenConfirmOnce() throws Exception {
         start(f.state);
         f.newIdentity();
         act(() -> vm.response(f.state, random(), false));
@@ -254,24 +285,12 @@ public class LoginFlowTest {
         assertEquals(73, accounts.state().id());
         for (int i = 0; i < 2; i++) {
             f.take("csrf");
-            f.post("wechat/start");
-            f.post("wechat/exchange");
+            assertEquals(Json.body("redirectUri", GithubCallbackActivity.REDIRECT), f.post("github/start"));
+            f.post("github/exchange");
         }
-        f.post("wechat/register");
+        f.post("github/register");
         f.confirmed();
         assertEquals(9, f.server.getRequestCount());
-    }
-
-    @Test public void pairProofExpiresWithoutSigningIn() {
-        String input = digits(12).replace('0', 'A').replace('1', 'B');
-        ui(() -> { vm.pair(); vm.changePair(input); });
-        start(f.state);
-        f.server.enqueue(json(200, Json.body("pairingCode", input, "expiresIn", "31")));
-        act(() -> vm.response(f.state, random(), false));
-        assertTrue(vm.mode == PROOF && vm.proof.length() == 12 && vm.pairing.isEmpty());
-        act(() -> { now += 31000; vm.tick(); });
-        assertTrue(vm.mode == LOGIN && vm.proof.isEmpty() && !accounts.state().signedIn());
-        assertEquals(3, f.server.getRequestCount());
     }
 
     @Test public void logoutAndLateUnauthorizedCannotAffectNextAccount() throws Exception {
@@ -287,12 +306,12 @@ public class LoginFlowTest {
         ui(accounts::logout);
         assertTrue(vault.data == null && accounts.state().me() == null && old.cookies().session() == null);
         f.take("csrf");
-        f.take("phone/send");
-        f.take("phone/verify");
+        f.take("email/send");
+        f.take("email/verify");
         f.confirmed();
         f.take("csrf");
         assertTrue(f.take("logout").getHeader("Cookie").contains(f.rotated));
-        attempt(f.appId);
+        attempt();
         f.anonymous();
         start(f.state);
         String second = random();

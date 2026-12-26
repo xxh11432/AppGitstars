@@ -1,0 +1,28 @@
+<resources>
+    <string name="skill_kind">技能类型</string>
+    <string name="skill_search">搜 Skill 名称或用途</string>
+    <string name="skill_all">全部</string>
+    <string name="skill_all_host">全部宿主</string>
+    <string name="skill_feature">本周必装 Skill</string>
+    <string name="skill_saved_only">仅看收藏</string>
+    <string name="skill_scope">已加载 %1$d 个 · 宿主仅匹配公开文本，未验证兼容性</string>
+    <string name="skill_local">本机收藏快照 · 共匹配 %1$d 个</string>
+    <string name="skill_empty">没有匹配的 Skill，可调整条件或继续加载。</string>
+    <string name="skill_loading">正在读取 Skill…</string>
+    <string name="skill_retry">重试</string>
+    <string name="skill_more">加载更多 Skill</string>
+    <string name="skill_reset">重置筛选</string>
+    <string name="skill_info">%1$s　★ %2$s</string>
+    <string name="skill_name">%1$s · 打开 Skill 详情</string>
+    <string name="skill_hosts">提及宿主　%1$s</string>
+    <string name="skill_unspecified">未明确提及</string>
+    <string name="skill_risk">! 风险待核验</string>
+    <string name="skill_disclosure">基于公开仓库信号展示，安装前请自行审查源码。宿主名称仅表示文本提及，未验证兼容性或脚本安全性。</string>
+    <string name="skill_save">☆ 收藏到本机</string>
+    <string name="skill_saved">★ 已收藏到本机</string>
+    <string name="skill_save_name">%1$s，%2$s</string>
+    <string name="skill_detail">查看仓库详情</string>
+    <string name="skill_tag_empty">暂无标签</string>
+    <string name="skill_unknown_kind">未分类</string>
+    <string name="skill_copy">复制 Git 克隆命令</string>
+</resources>

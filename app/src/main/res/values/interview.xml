@@ -1,0 +1,66 @@
+<resources>
+    <string name="iq_search">搜索专题、题目或标签</string>
+    <string name="iq_local">本地精选预览题库 · 进度保存在本机</string>
+    <string name="iq_counts">已掌握 %1$d / %2$d 题</string>
+    <string name="iq_grid">题库宫格</string>
+    <string name="iq_basics">面试八股</string>
+    <string name="iq_cases">大厂真题集</string>
+    <string-array name="iq_categories">
+        <item>热门</item><item>Java</item><item>AI应用</item><item>后端</item>
+        <item>前端</item><item>Python</item><item>校招热题</item>
+        <item>Android</item><item>Go</item><item>系统设计</item><item>面试真题</item>
+    </string-array>
+    <string name="iq_more">更多 ▾</string>
+    <string name="iq_less">收起 ▴</string>
+    <string name="iq_resume">回到上次刷题位置？\n%1$s · %2$s</string>
+    <string name="iq_dismiss">关闭上次刷题提醒</string>
+    <string name="iq_hot">高频真题热练</string>
+    <string name="iq_scenario_note">按常见面试场景编写，未经企业确认。</string>
+    <string name="iq_results">匹配题目</string>
+    <string name="iq_none">暂无匹配题目，试试其他筛选条件。</string>
+    <string name="iq_tile_count">掌握 %1$d/%2$d</string>
+    <string name="iq_tile_desc">%1$s，已掌握 %2$d 题，共 %3$d 题</string>
+    <string name="iq_difficulty_total">简单 %1$d　中等 %2$d　困难 %3$d</string>
+    <string name="iq_mastery_pct">已掌握 %1$d%%</string>
+    <string name="iq_bank_stats">共 %1$d 题 · 已掌握 %2$d%%</string>
+    <string-array name="iq_order"><item>难度 ⇅</item><item>简单 ↑</item><item>困难 ↓</item></string-array>
+    <string-array name="iq_filter"><item>全部</item><item>未掌握</item><item>已掌握</item><item>已收藏</item><item>已标记</item><item>精选</item></string-array>
+    <string-array name="iq_levels"><item>● 简单</item><item>◆ 中等</item><item>▲ 困难</item></string-array>
+    <string name="iq_filter_all">综合 ▾</string>
+    <string name="iq_clear">查看全部</string>
+    <string name="iq_continue">继续测试</string>
+    <string name="iq_start">开始刷题</string>
+    <string name="iq_feature">精</string>
+    <string name="iq_done">✓</string>
+    <string name="iq_marked_badge">⚑</string>
+    <string name="iq_number">%1$02d</string>
+    <string name="iq_position">第 %1$d / %2$d 题</string>
+    <string name="iq_directory">≡　%1$s (%2$d/%3$d)</string>
+    <string name="iq_current">当前题目</string>
+    <string name="iq_close">关闭目录</string>
+    <string name="iq_prev">上一题</string>
+    <string name="iq_next">下一题</string>
+    <string name="iq_solution">题解</string>
+    <string name="iq_test">自测</string>
+    <string name="iq_save">☆ 收藏</string>
+    <string name="iq_saved">★ 已收藏</string>
+    <string name="iq_mark">⚐ 标记</string>
+    <string name="iq_marked">⚑ 已标记</string>
+    <string name="iq_think">先用 30 秒组织口述框架，再核对得分点。</string>
+    <string name="iq_reveal">点击查看答案</string>
+    <string name="iq_hide">收起答案</string>
+    <string name="iq_short">一句话速答</string>
+    <string name="iq_points">分点拆解</string>
+    <string name="iq_followup">延伸追问</string>
+    <string name="iq_source">关联开源源码　%1$s →</string>
+    <string name="iq_checklist">勾选口述答出的要点 · %1$d/%2$d</string>
+    <string name="iq_assess">自评掌握度</string>
+    <string-array name="iq_ratings">
+        <item>○ 未评</item><item>× 没记住</item><item>≈ 有点模糊</item><item>✓ 完全掌握</item>
+    </string-array>
+    <style name="IqLabel" parent="V3Tag">
+        <item name="android:maxLines">4</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:paddingVertical">4dp</item>
+    </style>
+</resources>

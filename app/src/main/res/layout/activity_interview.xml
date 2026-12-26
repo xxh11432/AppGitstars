@@ -1,0 +1,50 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/EcoColumn" android:orientation="vertical" android:layout_height="match_parent">
+    <LinearLayout style="@style/EcoRow" android:paddingHorizontal="16dp" android:paddingVertical="6dp">
+        <ImageButton android:id="@+id/back" style="@style/V2IconCircle"
+            android:src="@drawable/ic_back" android:contentDescription="@string/detail_back" />
+        <TextView android:id="@+id/heading" style="@style/V3Title" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:fontFeatureSettings="tnum" />
+        <Space android:layout_width="48dp" android:layout_height="1dp" />
+    </LinearLayout>
+    <LinearLayout style="@style/EcoRow" android:layout_marginHorizontal="16dp" android:background="@drawable/explore_search">
+        <EditText android:id="@+id/search" style="@style/EcoSearch" android:importantForAutofill="no" android:hint="@string/iq_search" />
+        <ImageButton android:id="@+id/clearSearch" style="@style/V2IconCircle" android:visibility="gone"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_cross"
+            android:contentDescription="@string/eco_clear" />
+    </LinearLayout>
+    <TextView android:id="@+id/notice" style="@style/EcoBody" android:text="@string/iq_local"
+        android:gravity="center" android:textSize="12sp" />
+    <LinearLayout style="@style/EcoRow" android:layout_marginHorizontal="12dp" android:layout_marginTop="6dp">
+            <androidx.appcompat.widget.AppCompatButton style="@style/HistoryTab" android:id="@+id/gridTab"
+                android:singleLine="false" android:paddingHorizontal="2dp" android:letterSpacing="0" android:textSize="12sp" android:text="@string/iq_grid" />
+            <androidx.appcompat.widget.AppCompatButton style="@style/HistoryTab" android:id="@+id/basicsTab"
+                android:singleLine="false" android:paddingHorizontal="2dp" android:letterSpacing="0" android:textSize="12sp" android:text="@string/iq_basics" />
+            <androidx.appcompat.widget.AppCompatButton style="@style/HistoryTab" android:id="@+id/casesTab"
+                android:singleLine="false" android:paddingHorizontal="2dp" android:letterSpacing="0" android:textSize="12sp" android:text="@string/iq_cases" />
+    </LinearLayout>
+    <ScrollView android:id="@+id/scroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false">
+        <LinearLayout style="@style/EcoColumn" android:paddingHorizontal="16dp" android:paddingBottom="20dp">
+            <LinearLayout android:id="@+id/categories" style="@style/EcoColumn" android:layout_marginTop="8dp" />
+            <LinearLayout android:id="@+id/reminder" style="@style/EcoRow" android:layout_marginTop="10dp"
+                android:background="@drawable/compare_warning" android:visibility="gone">
+                <TextView android:id="@+id/resume" style="@style/EcoBody" android:layout_width="0dp"
+                    android:layout_weight="1" android:minHeight="48dp" android:padding="12dp" android:layout_marginTop="0dp"
+                    android:textColor="@color/gs_gold_text" android:focusable="true" />
+                <ImageButton android:id="@+id/dismiss" style="@style/V2IconCircle" android:src="@drawable/ic_cross"
+                    android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/iq_dismiss" />
+            </LinearLayout>
+            <TextView android:id="@+id/count" style="@style/EcoBody" android:textSize="12sp"
+                android:accessibilityLiveRegion="polite" android:layout_marginTop="12dp" />
+            <LinearLayout android:id="@+id/banks" style="@style/EcoColumn" android:layout_marginTop="6dp" />
+            <TextView android:id="@+id/listTitle" style="@style/EcoSection" />
+            <TextView android:id="@+id/scenarioHint" style="@style/EcoBody" android:text="@string/iq_scenario_note"
+                android:textSize="12sp" />
+            <LinearLayout android:id="@+id/questions" style="@style/EcoColumn" android:layout_marginTop="8dp"
+                android:background="@drawable/bg_card" android:divider="@drawable/decision_divider" android:showDividers="middle" />
+            <TextView android:id="@+id/empty" style="@style/EcoBody" android:text="@string/iq_none"
+                android:gravity="center" android:background="@drawable/bg_dotted_empty" android:padding="18dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

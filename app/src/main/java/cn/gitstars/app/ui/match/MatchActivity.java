@@ -3,11 +3,13 @@ package cn.gitstars.app.ui.match;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.widget.TextViewCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -21,6 +23,7 @@ import cn.gitstars.app.databinding.ActivityMatchBinding;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.network.Problem;
 import cn.gitstars.app.ui.Views;
+import cn.gitstars.app.ui.widget.SelectionSteps;
 import cn.gitstars.app.ui.login.LoginActivity;
 
 import static cn.gitstars.app.ui.Views.show;
@@ -64,6 +67,7 @@ public final class MatchActivity extends AppCompatActivity {
         b.matchBack.setOnClickListener(v -> finish());
         b.matchLogin.setOnClickListener(v -> LoginActivity.open(this));
         b.matchStop.setOnClickListener(v -> vm.match.stop());
+        SelectionSteps.suggestions(b.matchSuggestions, b.matchInput, R.array.match_suggestions);
         b.matchSend.setOnClickListener(v -> {
             if (vm.loading()) return;
             getSystemService(InputMethodManager.class).hideSoftInputFromWindow(v.getWindowToken(), 0);
@@ -84,6 +88,7 @@ public final class MatchActivity extends AppCompatActivity {
         var account = vm.accounts.state();
         show(b.matchLogin, !account.signedIn() && !account.restoring());
         show(b.matchForm, account.signedIn() && !vm.loading());
+        show(b.matchSteps, account.signedIn() && !vm.loading());
         String message = "";
         if (!account.signedIn()) message = Json.or(account.notice(),
                 getString(account.restoring() ? R.string.restoring : R.string.match_guest));
@@ -92,7 +97,7 @@ public final class MatchActivity extends AppCompatActivity {
             message = getString(R.string.match_load_failure, vm.loadError());
         }
         b.matchNotice.setText(message);
-        show(b.matchNotice, !message.isEmpty());
+        show(b.matchWelcome, !message.isEmpty());
     }
 
     private void quota(Favorites favorites) {
@@ -103,8 +108,7 @@ public final class MatchActivity extends AppCompatActivity {
             var chat = profile.quota().chat();
             label = getString(R.string.match_quota, chat.used(), chat.limit());
         }
-        b.matchQuota.setText(label);
-        show(b.matchQuota, !label.isEmpty());
+        b.matchQuota.setText(Json.or(label, getString(R.string.match_status)));
     }
 
     private void controls() {
@@ -117,12 +121,22 @@ public final class MatchActivity extends AppCompatActivity {
         b.matchSend.setText(state.phase() == MatchState.Phase.IDLE ? R.string.match_send : R.string.match_again);
         b.matchSend.setEnabled(MatchRequest.valid(text));
         b.matchInput.setEnabled(!state.busy());
+        show(b.matchSuggestions, !state.busy());
     }
 
     private void render(MatchState state) {
         notice();
         Views.text(b.matchInput, vm.match.draft());
         controls();
+        b.matchSteps.showStep(switch (state.phase()) {
+            case DONE -> 4;
+            case RUNNING -> !state.candidates().isEmpty() ? 3 : switch (state.stage()) {
+                case CONNECTING -> state.requirement() == null ? 1 : 2;
+                case FILTERING, RETRIEVING -> 2;
+                case RERANKING -> 3;
+            };
+            default -> 0;
+        });
         String status = switch (state.phase()) {
             case IDLE -> "";
             case RUNNING -> getString(switch (state.stage()) {
@@ -145,7 +159,18 @@ public final class MatchActivity extends AppCompatActivity {
         String ref = error == null ? "" : error.reference;
         b.matchReference.setText(ref.isEmpty() ? "" : getString(R.string.match_reference, ref));
         show(b.matchReference, !ref.isEmpty());
-        if (!status.contentEquals(b.matchProgress.getText())) b.matchProgress.setText(status);
+        if (!status.contentEquals(b.matchProgress.getText())) {
+            boolean failed = error != null || state.phase() == MatchState.Phase.INTERRUPTED
+                    || state.phase() == MatchState.Phase.FAILED;
+            int color = getColor(failed ? R.color.gs_err : state.cached() ? R.color.gs_gold_text : R.color.gs_ink);
+            b.matchProgress.setBackgroundResource(failed ? R.drawable.bg_pill_err
+                    : state.cached() ? R.drawable.bg_pill_gold : R.drawable.bg_card_subtle);
+            b.matchProgress.setTextColor(color);
+            TextViewCompat.setCompoundDrawableTintList(b.matchProgress, ColorStateList.valueOf(color));
+            b.matchProgress.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    failed ? R.drawable.ic_alert : state.cached() ? R.drawable.ic_check : 0, 0, 0, 0);
+            b.matchProgress.setText(status);
+        }
         show(b.matchProgress, !status.isEmpty());
         Requirement req = state.requirement();
         show(b.matchParsed, req != null);

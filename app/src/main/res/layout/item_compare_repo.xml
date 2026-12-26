@@ -1,6 +1,18 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-    <Button android:id="@+id/openRepo" style="@style/Outline" android:layout_weight="1"
-        android:layout_width="0dp" android:singleLine="false" android:textDirection="ltr" />
-    <Button android:id="@+id/removeRepo" style="@style/TextAction" android:text="@string/compare_remove" />
+    android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:gravity="center_vertical" android:background="@drawable/compare_capsule"
+    android:layout_marginEnd="8dp" android:paddingStart="8dp" android:paddingEnd="0dp">
+    <TextView android:id="@+id/monogram" style="@style/Section"
+        android:layout_width="32dp" android:layout_height="32dp" android:gravity="center"
+        android:background="@drawable/bg_avatar_circle" android:importantForAccessibility="no"
+        android:textSize="13sp" />
+    <TextView android:id="@+id/openRepo" style="@style/V3Mono"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:minWidth="48dp" android:maxWidth="180dp"
+        android:maxLines="2" android:ellipsize="end" android:paddingHorizontal="8dp"
+        android:gravity="center_vertical" android:textStyle="bold" android:textDirection="ltr"
+        android:focusable="true" android:background="?attr/selectableItemBackground" />
+    <ImageButton android:id="@+id/removeRepo" style="@style/V2IconCircle"
+        android:background="@android:color/transparent" android:src="@drawable/ic_cross"
+        android:contentDescription="@string/compare_remove" android:padding="14dp" />
 </LinearLayout>

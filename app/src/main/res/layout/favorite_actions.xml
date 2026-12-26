@@ -1,16 +1,21 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:saveEnabled="false">
     <TextView android:id="@+id/favoriteNote" style="@style/RepoMeta"
+        android:padding="12dp" android:background="@drawable/bg_card_subtle"
         android:saveEnabled="false" android:visibility="gone" />
     <TextView android:id="@+id/favoriteError" style="@style/RepoMeta"
-        android:textColor="@color/danger" android:accessibilityLiveRegion="polite"
+        android:padding="8dp" android:background="@drawable/bg_pill_err"
+        android:textColor="@color/gs_err" android:accessibilityLiveRegion="polite"
         android:saveEnabled="false" android:visibility="gone" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="end|center_vertical">
         <Button android:id="@+id/editFavorite" style="@style/TextAction" android:paddingHorizontal="8dp"
             android:text="@string/favorite_edit" android:visibility="gone" />
-        <Button android:id="@+id/toggleFavorite" style="@style/TextAction" android:paddingHorizontal="8dp"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/toggleFavorite" style="@style/TextAction" android:paddingHorizontal="8dp"
+            app:icon="@drawable/ic_bookmark" app:iconSize="18dp" app:iconPadding="4dp"
             android:text="@string/favorite_add" />
     </LinearLayout>
 </LinearLayout>

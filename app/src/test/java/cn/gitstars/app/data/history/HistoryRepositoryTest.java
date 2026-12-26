@@ -200,6 +200,25 @@ public class HistoryRepositoryTest {
         assertEquals(3, f.server.getRequestCount());
     }
 
+    @Test public void copyRequiresCurrentOwnedHttpsLinkAndNeverCreatesOne() throws Exception {
+        direct(false);
+        var old = store.detail();
+        store.confirmCopy(old, value -> fail());
+        store.releasePage();
+        direct(true);
+        store.confirmCopy(old, value -> fail());
+        assertEquals(3, f.server.getRequestCount());
+        for (boolean shared : new boolean[]{true, false}) {
+            f.server.enqueue(response(comparison(shared)));
+            store.confirmCopy(store.detail(), value -> fail()); // Loopback HTTP is never exportable.
+            deliver();
+            request("GET", "comparisons/13");
+            assertFalse(store.notice().contains(token()));
+            assertEquals(shared, store.shared());
+        }
+        assertEquals(5, f.server.getRequestCount());
+    }
+
     @Test public void explicitShareRechecksBeforeOneCsrfPostAndReusesExistingLink() throws Exception {
         String persisted = vault.data;
         select(Kind.COMPARISONS, COMPARE);
@@ -327,6 +346,7 @@ public class HistoryRepositoryTest {
         assertEquals("私人对比", store.page().items().get(0).summary());
         anonymousRequest();
         deliver();
+        assertEquals(HistoryRepository.Revocation.VERIFIED, store.revocation());
         assertTrue(store.notice().contains("旧链接已失效"));
         assertEquals(5, f.server.getRequestCount());
     }
@@ -349,6 +369,7 @@ public class HistoryRepositoryTest {
         deliver();
         request("POST", "comparisons/13/share/revoke");
         anonymousRequest();
+        assertEquals(HistoryRepository.Revocation.STILL_READABLE, store.revocation());
         assertTrue(store.notice().contains("仍可访问"));
         assertFalse(store.shared());
         assertEquals(6, f.server.getRequestCount());

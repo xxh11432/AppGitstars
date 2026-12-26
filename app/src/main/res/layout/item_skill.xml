@@ -1,0 +1,24 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/EcoPanel" android:paddingBottom="8dp">
+    <LinearLayout android:id="@+id/openSkill" style="@style/EcoColumn" android:minHeight="48dp"
+        android:focusable="true" android:foreground="?attr/selectableItemBackground">
+        <TextView android:id="@+id/featured" style="@style/EcoTitle" android:text="@string/skill_feature"
+            android:textColor="@color/gs_hero_gold" android:textSize="12sp" android:layout_marginBottom="10dp" />
+        <LinearLayout style="@style/EcoRow">
+            <TextView android:id="@+id/avatar" style="@style/V3CardTitle" android:layout_width="42dp"
+                android:layout_height="42dp" android:background="@drawable/detail_avatar" android:gravity="center" />
+            <TextView android:id="@+id/name" style="@style/EcoTitle" android:layout_marginStart="10dp"
+                android:textDirection="ltr" android:breakStrategy="simple" />
+        </LinearLayout>
+        <TextView android:id="@+id/summary" style="@style/EcoBody" android:maxLines="3" android:ellipsize="end" />
+        <TextView android:id="@+id/stats" style="@style/EcoBody" android:textSize="12sp" android:fontFamily="monospace" />
+        <TextView android:id="@+id/risk" style="@style/V3TagAmber" android:layout_marginTop="8dp"
+            android:text="@string/skill_risk" />
+    </LinearLayout>
+    <LinearLayout style="@style/EcoRow" android:layout_marginTop="6dp">
+        <Button android:id="@+id/copy" style="@style/TextAction" android:layout_width="0dp" android:layout_weight="1"
+            android:singleLine="false" android:text="@string/skill_copy" android:textSize="12sp" android:paddingHorizontal="0dp" />
+        <ImageButton android:id="@+id/save" style="@style/V2IconCircle" android:src="@drawable/ic_bookmark"
+            android:contentDescription="@string/skill_save" />
+    </LinearLayout>
+</LinearLayout>

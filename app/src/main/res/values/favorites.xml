@@ -1,12 +1,38 @@
 <resources>
-    <string name="quota_used">对话与匹配共用　%1$d / %2$d\n深度对比　%3$d / %4$d\n下次重置　%5$s</string>
-    <string name="quota_title">今日已用额度</string>
+    <string name="library_languages">我的语言偏好</string>
+    <string name="library_language_guest">登录后，可按收藏查看常用语言。</string>
+    <string name="library_language_prompt">查看收藏后，按仓库主语言汇总。</string>
+    <string name="library_language_none">收藏带有语言信息的项目后，这里会显示分布。</string>
+    <string name="library_language_page">仅统计本页有主语言的收藏</string>
+    <string name="library_language_all">按收藏仓库的主语言统计</string>
+    <string name="library_manage">历史与分享管理</string>
+    <string name="library_note_title">选型备注</string>
+    <style name="LibraryBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginHorizontal">10dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="android:visibility">gone</item>
+        <item name="trackThickness">6dp</item>
+        <item name="trackCornerRadius">3dp</item>
+        <item name="trackColor">@color/gs_subtle_2</item>
+    </style>
+    <string name="library_unavailable">—</string>
+    <string name="library_favorite_metric">收藏</string>
+    <string name="library_chat_metric">对话/匹配额度</string>
+    <string name="library_compare_metric">对比额度</string>
+    <string name="library_quota_metric">%1$d/%2$d</string>
+    <string name="quota_used">今日已用 / 上限\n%1$s 重置</string>
     <string name="quota_empty">额度暂无数据，请刷新</string>
     <string name="quota_refresh">刷新额度</string>
     <string name="favorites">我的收藏</string>
     <string name="favorites_open">查看收藏</string>
-    <string name="favorites_refresh">刷新收藏</string>
-    <string name="favorites_empty">还没有收藏。可在仓库卡片或详情页添加。</string>
+    <string name="favorites_refresh">刷新</string>
+    <string name="favorites_empty">还没有收藏项目\n点击仓库旁的书签，就能在这里添加私人备注。</string>
+    <string name="library_browse">去精选看看</string>
+    <string name="library_favorites_intro">查看已收藏的仓库和私人备注</string>
     <string name="favorites_loading">正在加载收藏…</string>
     <string name="favorites_page">第 %1$d / %2$d 页</string>
     <string name="favorites_prev">上一页</string>
@@ -25,4 +51,39 @@
     <string name="favorite_limit">超过 500 个字符，请缩短备注（%1$d / 500）</string>
     <string name="favorite_save">保存</string>
     <string name="favorite_cancel">取消</string>
+
+    <style name="LibraryMetricColumn">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center_horizontal</item>
+    </style>
+    <style name="LibraryMetricValue" parent="V2MetricValue">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeMaxTextSize">20sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:text">@string/library_unavailable</item>
+        <item name="android:saveEnabled">false</item>
+    </style>
+    <style name="LibraryMetricLabel" parent="V2MetricLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:gravity">center</item>
+    </style>
+    <style name="LibraryMetricDivider">
+        <item name="android:layout_width">1dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@color/gs_hair</item>
+    </style>
+    <style name="LibraryTextAction" parent="TextAction">
+        <item name="android:textSize">13sp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+    </style>
 </resources>

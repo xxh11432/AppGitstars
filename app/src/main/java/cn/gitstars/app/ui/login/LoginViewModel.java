@@ -13,21 +13,17 @@ import com.google.gson.JsonElement;
 
 import java.util.function.LongSupplier;
 
-import cn.gitstars.app.BuildConfig;
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.data.Accounts;
 import cn.gitstars.app.data.LoginRepository;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.network.Work;
-import cn.gitstars.app.wxapi.WechatBridge;
 
-public final class LoginViewModel extends AndroidViewModel implements WechatBridge.Listener {
-    enum Mode { LOGIN, REGISTER, PAIR, PROOF, CHECK }
+public final class LoginViewModel extends AndroidViewModel {
+    enum Mode { LOGIN, REGISTER, CHECK }
     final MutableLiveData<Integer> revision = new MutableLiveData<>(0);
     final Accounts accounts;
-    interface Launcher { String launch(String state, WechatBridge.Listener listener); }
-    private final Launcher launcher;
-    private final String appId;
+    private String authorizationUrl = "";
     private final LongSupplier clock;
     private final long accountGeneration;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -37,28 +33,26 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
     private long generation;
     private long deadline;
     private long cooldown;
-    private long wxExpiry;
+    private long oauthExpiry;
     private String challenge = "";
     private String ticket = "";
-    private String wxState = "";
-    private boolean viaWechat;
+    private String oauthState = "";
+    private boolean viaGithub;
     private boolean accepted;
     private boolean sending;
     private boolean abandoned;
     boolean busy, consent;
+    boolean githubTab;
     Mode mode = Mode.LOGIN;
-    String message = "", phone = "", code = "", pairing = "", proof = "";
+    String message = "", email = "", code = "";
 
     public LoginViewModel(@NonNull Application app) {
-        this(app, GitStarsApp.from(app).accounts(), BuildConfig.WECHAT_APP_ID,
-                (state, listener) -> WechatBridge.launch(app, state, listener), SystemClock::elapsedRealtime);
+        this(app, GitStarsApp.from(app).accounts(), SystemClock::elapsedRealtime);
     }
 
-    LoginViewModel(Application app, Accounts accounts, String appId, Launcher launcher, LongSupplier clock) {
+    LoginViewModel(Application app, Accounts accounts, LongSupplier clock) {
         super(app);
         this.accounts = accounts;
-        this.appId = appId;
-        this.launcher = launcher;
         this.clock = clock;
         accountGeneration = accounts.state().generation();
         repo = accounts.attempt();
@@ -68,8 +62,8 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
     boolean currentAccount() { return accounts.state().generation() == accountGeneration; }
     boolean sending() { return sending; }
     int remaining() { return LoginForm.seconds(cooldown, now()); }
-    boolean waitingWechat() { return !wxState.isEmpty(); }
-    boolean validPhone() { return !LoginForm.normalize(phone).isEmpty(); }
+    boolean waitingGithub() { return !oauthState.isEmpty(); }
+    boolean validEmail() { return !LoginForm.normalize(email).isEmpty(); }
     boolean canVerify() { return !challenge.isEmpty() && deadline > now() && LoginForm.validCode(code); }
     int lifetime() { return LoginForm.seconds(deadline, now()); }
 
@@ -77,27 +71,27 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
         if (abandoned || accepted) return;
         revision.setValue(revision.getValue() + 1);
         handler.removeCallbacks(ticker);
-        if (remaining() > 0 || deadline != 0 || waitingWechat()) handler.postDelayed(ticker, 1000);
+        if (remaining() > 0 || deadline != 0 || waitingGithub()) handler.postDelayed(ticker, 1000);
     }
 
     void tick() {
         if (abandoned || accepted) return;
-        if (!busy && waitingWechat() && wxExpiry <= now()) {
-            cancelWechat("微信授权已过期，请重试");
+        if (!busy && waitingGithub() && oauthExpiry <= now()) {
+            cancelGithub("GitHub 授权已过期，请重试");
         } else if (!busy && deadline != 0 && deadline <= now()) {
             deadline = 0;
-            challenge = code = ticket = proof = "";
+            challenge = code = ticket = "";
             mode = Mode.LOGIN;
             message = "验证已过期，请重新获取";
         }
         render();
     }
 
-    void changePhone(String value) {
-        if (abandoned || accepted || value.equals(phone)) return;
-        phone = value;
+    void changeEmail(String value) {
+        if (abandoned || accepted || value.equals(email)) return;
+        email = value;
         if (mode == Mode.LOGIN) {
-            if (busy || waitingWechat()) newAttempt();
+            if (busy || waitingGithub()) newAttempt();
             deadline = cooldown = 0;
             challenge = code = message = "";
         }
@@ -108,14 +102,10 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
         if (!value.equals(code)) { code = value; render(); }
     }
 
-    void changePair(String value) {
-        if (!value.equals(pairing)) { pairing = value; render(); }
-    }
-
     void consent(boolean checked) { consent = checked; render(); }
 
     private boolean ready() {
-        if (busy || waitingWechat() || abandoned || accepted || accounts.state().restoring()
+        if (busy || waitingGithub() || abandoned || accepted || accounts.state().restoring()
                 || !currentAccount()) return false;
         if (!consent) { message = "请先阅读并同意用户协议和隐私政策"; render(); return false; }
         if (!accounts.configured()) {
@@ -129,11 +119,10 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
     private void newAttempt() {
         generation++;
         if (work != null) work.cancel();
-        WechatBridge.forget(this);
+        clearGithub();
         if (!accepted) repo.api.close(false);
         repo = accounts.attempt();
         busy = sending = false;
-        wxState = "";
     }
 
     private void run(Work.Source<JsonElement> operation, java.util.function.Consumer<JsonElement> done,
@@ -152,7 +141,7 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
             busy = sending = false;
             if (error.waitSeconds > 0) cooldown = Math.max(cooldown, now() + error.waitSeconds * 1000L);
             boolean unknownResult = error.status == 0
-                    || (error.status >= 500 && !"wechat_unavailable".equals(error.code))
+                    || (error.status >= 500 && !"github_unavailable".equals(error.code))
                     || "already_authenticated".equals(error.code);
             if (uncertain && unknownResult) {
                 mode = Mode.CHECK;
@@ -168,24 +157,24 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
     }
 
     void send() {
-        String number = LoginForm.normalize(phone);
-        if (mode != Mode.LOGIN || !ready() || number.isEmpty() || remaining() != 0) return;
+        String address = LoginForm.normalize(email);
+        if (mode != Mode.LOGIN || !ready() || address.isEmpty() || remaining() != 0) return;
         sending = true;
         challenge = code = "";
         deadline = 0;
         LoginRepository attempt = repo;
-        run(() -> attempt.send(number), data -> {
+        run(() -> attempt.send(address), data -> {
             challenge = Json.str(data, "challengeId");
             code = "";
             deadline = now() + Math.max(0, Json.number(data, "expiresIn", 0)) * 1000L;
             cooldown = now() + Math.max(0, Json.number(data, "retryAfter", 0)) * 1000L;
-            message = challenge.isEmpty() || deadline <= now() ? "发送结果无效，请稍后重试" : "验证码已发送";
+            message = challenge.isEmpty() || deadline <= now() ? "发送结果无效，请稍后重试" : "验证码已发送，请查收邮件";
         }, false);
     }
 
     void verify() {
         if (mode != Mode.LOGIN || !ready() || !canVerify()) return;
-        viaWechat = false;
+        viaGithub = false;
         LoginRepository attempt = repo;
         String id = challenge, submitted = code;
         code = "";
@@ -197,8 +186,8 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
         String input = ticket;
         ticket = "";
         LoginRepository attempt = repo;
-        boolean wx = viaWechat;
-        run(() -> attempt.register(wx, input), this::authenticated, true);
+        boolean github = viaGithub;
+        run(() -> attempt.register(github, input), this::authenticated, true);
     }
 
     void confirm() {
@@ -223,67 +212,62 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
         if (!accepted) message = "账号已切换，请返回重新登录";
     }
 
-    void wechat() {
-        if ((mode != Mode.LOGIN && mode != Mode.PAIR) || !ready()) return;
-        String input = mode == Mode.PAIR ? LoginForm.pair(pairing) : "";
-        if (mode == Mode.PAIR && input.isEmpty()) return;
-        if (appId.isEmpty()) {
-            message = "当前环境尚未配置微信应用，可使用短信登录";
-            render();
-            return;
-        }
+    void github() {
+        if (mode != Mode.LOGIN || !ready()) return;
         challenge = code = "";
         deadline = 0;
-        LoginRepository attempt = repo;
-        run(() -> attempt.startWechat(input), result -> {
-            if (!appId.equals(Json.str(result, "appId"))) {
-                message = "微信应用配置不匹配";
+        run(() -> repo.startGithub(GithubCallbackActivity.REDIRECT), result -> {
+            String client = Json.str(result, "clientId");
+            String pkce = Json.str(result, "codeChallenge");
+            String state = Json.str(result, "state");
+            long seconds = Json.number(result, "expiresIn", 0);
+            if (!client.matches("[A-Za-z0-9_-]{1,128}") || !state.matches("[A-Za-z0-9_-]{43}")
+                    || !pkce.matches("[A-Za-z0-9_-]{43}") || seconds <= 0 || seconds > 600
+                    || !GithubCallbackActivity.REDIRECT.equals(Json.str(result, "redirectUri"))) {
+                message = "GitHub 授权配置无效，请检查当前环境";
                 return;
             }
-            wxState = Json.str(result, "state");
-            wxExpiry = now() + Math.max(0, Math.min(300, Json.number(result, "expiresIn", 0))) * 1000L;
-            if (wxExpiry <= now() || !wxState.matches("[A-Za-z0-9_-]{43}")) {
-                cancelWechat("授权信息无效，请重试");
-                return;
-            }
-            String error = launcher.launch(wxState, this);
-            if (!error.isEmpty()) cancelWechat(error);
-            else message = "等待微信授权…";
+            oauthState = state;
+            oauthExpiry = now() + seconds * 1000L;
+            authorizationUrl = new android.net.Uri.Builder().scheme("https").authority("github.com")
+                    .path("/login/oauth/authorize")
+                    .appendQueryParameter("client_id", client)
+                    .appendQueryParameter("redirect_uri", GithubCallbackActivity.REDIRECT)
+                    .appendQueryParameter("state", state)
+                    .appendQueryParameter("code_challenge", pkce)
+                    .appendQueryParameter("code_challenge_method", "S256")
+                    .build().toString();
+            message = "等待 GitHub 授权…";
         }, false);
     }
 
-    @Override public void response(String state, String code, boolean cancelled) {
-        if (!waitingWechat() || busy) return;
-        if (cancelled) { cancelWechat("已取消微信授权"); return; }
-        if (!LoginForm.callback(wxState, state, wxExpiry, now()) || code == null
-                || !code.matches("[A-Za-z0-9_-]{1,256}")) {
-            cancelWechat("授权信息不匹配，请重试");
-            return;
-        }
-        wxState = "";
-        WechatBridge.forget(this);
-        boolean pair = mode == Mode.PAIR;
-        viaWechat = true;
-        LoginRepository attempt = repo;
-        run(() -> attempt.exchange(state, code, pair), result -> {
-            if (pair) {
-                proof = LoginForm.pair(Json.str(result, "pairingCode"));
-                long seconds = Json.number(result, "expiresIn", 0);
-                if (proof.isEmpty() || seconds <= 0 || seconds > 300) {
-                    proof = "";
-                    message = "未收到配对结果，请重试";
-                    return;
-                }
-                mode = Mode.PROOF;
-                deadline = now() + seconds * 1000L;
-                pairing = "";
-            } else authenticated(result);
-        }, !pair);
+    String takeAuthorizationUrl() {
+        String url = authorizationUrl;
+        authorizationUrl = "";
+        return url;
     }
 
-    void cancelWechat(String reason) {
-        wxState = "";
-        WechatBridge.forget(this);
+    boolean response(String state, String value, boolean cancelled) {
+        if (busy || !LoginForm.callback(oauthState, state, oauthExpiry, now())) return false;
+        if (cancelled) {
+            cancelGithub("已取消 GitHub 授权");
+            return true;
+        }
+        if (value == null || !value.matches("[A-Za-z0-9_-]{1,256}")) return false;
+        clearGithub();
+        viaGithub = true;
+        LoginRepository attempt = repo;
+        run(() -> attempt.exchange(state, value), this::authenticated, true);
+        return true;
+    }
+
+    private void clearGithub() {
+        oauthState = authorizationUrl = "";
+        GithubCallbackActivity.forget(this);
+    }
+
+    void cancelGithub(String reason) {
+        clearGithub();
         message = reason;
         render();
     }
@@ -291,12 +275,10 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
     void reset() {
         newAttempt();
         mode = Mode.LOGIN;
-        ticket = challenge = code = message = proof = pairing = "";
+        ticket = challenge = code = message = "";
         deadline = 0;
         render();
     }
-
-    void pair() { reset(); mode = Mode.PAIR; render(); }
 
     @Override protected void onCleared() { abandon(); }
 
@@ -305,9 +287,9 @@ public final class LoginViewModel extends AndroidViewModel implements WechatBrid
         abandoned = true;
         generation++;
         handler.removeCallbacksAndMessages(null);
-        WechatBridge.forget(this);
+        clearGithub();
         if (work != null) work.cancel();
         if (!accepted) repo.api.close(false);
-        phone = code = ticket = wxState = pairing = proof = challenge = "";
+        email = code = ticket = oauthState = challenge = "";
     }
 }

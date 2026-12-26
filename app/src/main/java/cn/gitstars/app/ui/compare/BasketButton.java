@@ -1,7 +1,10 @@
 package cn.gitstars.app.ui.compare;
 
+import android.content.res.ColorStateList;
 import android.widget.Button;
 import android.widget.Toast;
+
+import com.google.android.material.button.MaterialButton;
 
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
@@ -20,8 +23,21 @@ public final class BasketButton {
         button.setOnClickListener(null);
         if (!valid) return;
         boolean selected = basket.contains(name);
-        button.setText(selected ? R.string.compare_added : R.string.compare_add);
-        button.setContentDescription(context.getString(R.string.compare_action, name, button.getText()));
+        boolean primary = button.getId() == R.id.detailCompare;
+        if (primary) button.setText(selected ? R.string.detail_selected : R.string.detail_compare);
+        else button.setText(selected ? R.string.compare_pill_selected : R.string.compare_pill_add);
+        int background = selected ? R.color.gs_ok_bg : primary ? R.color.gs_ink : R.color.gs_surface;
+        int ink = selected ? R.color.gs_ok : primary ? R.color.gs_on_ink : R.color.gs_ink;
+        button.setTextColor(context.getColor(ink));
+        button.setBackgroundTintList(ColorStateList.valueOf(context.getColor(background)));
+        button.setMinHeight(Math.round(48 * context.getResources().getDisplayMetrics().density));
+        if (button instanceof MaterialButton pill) {
+            pill.setCornerRadiusResource(R.dimen.gs_radius_pill);
+            pill.setStrokeColorResource(selected ? R.color.gs_ok_border : R.color.gs_hair_strong);
+            pill.setStrokeWidthResource(R.dimen.compare_stroke);
+        }
+        button.setContentDescription(context.getString(R.string.compare_action, name,
+                context.getString(selected ? R.string.compare_added : R.string.compare_add)));
         button.setEnabled(!selected);
         button.setOnClickListener(v -> {
             CompareBasket.Result result = basket.add(id, name);

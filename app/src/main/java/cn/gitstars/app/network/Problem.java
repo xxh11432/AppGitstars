@@ -46,8 +46,8 @@ public final class Problem extends Exception {
             default -> "服务暂时不可用，请稍后再试";
         };
         if ("invalid_input".equals(code)) message = "验证信息有误或已过期，请检查后重新获取";
-        if ("sms_unavailable".equals(code)) message = "短信发送未确认，请等待冷却后再试";
-        if ("wechat_unavailable".equals(code)) message = "微信登录暂不可用，请稍后重试";
+        if ("email_unavailable".equals(code)) message = "邮件发送未确认，请稍后重试";
+        if ("github_unavailable".equals(code)) message = "GitHub 登录暂不可用，请稍后重试";
         if ("already_authenticated".equals(code)) message = "当前会话已登录，请返回核对账号";
         if ("auth_unavailable".equals(code)) message = "登录服务暂时不可用，请稍后重试";
         if ("recent_auth_required".equals(code)) message = "请先在网页重新验证原账号";

@@ -1,0 +1,21 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:importantForAutofill="noExcludeDescendants" android:saveEnabled="false"
+    android:background="@drawable/bg_sheet">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingVertical="16dp">
+        <View android:layout_width="36dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_skeleton" android:backgroundTint="@color/gs_hair_strong" />
+        <TextView android:id="@+id/shareActionTitle" style="@style/V3Title" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginVertical="14dp" />
+        <TextView android:id="@+id/shareActionText" style="@style/HistoryBody" android:padding="12dp"
+            android:background="@drawable/compare_warning" android:textColor="@color/gs_gold_text"
+            app:drawableStartCompat="@drawable/ic_alert" app:drawableTint="@color/gs_gold_text"
+            android:drawablePadding="8dp" />
+        <Button android:id="@android:id/button1" style="@style/V2BtnSolid"
+            android:layout_width="match_parent" android:layout_marginTop="16dp" />
+        <Button android:id="@android:id/button2" style="@style/TextAction"
+            android:layout_width="match_parent" android:text="@android:string/cancel" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

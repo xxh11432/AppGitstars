@@ -42,6 +42,8 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.RootMatchers.withDecorView;
+import static androidx.test.espresso.matcher.ViewMatchers.hasDescendant;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static org.junit.Assert.*;
 
@@ -116,9 +118,10 @@ public class HistoryScreenTest {
                 assertFalse(activity.findViewById(R.id.list).isShown());
                 assertFalse(activity.findViewById(R.id.manage).isShown());
                 assertTrue((activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
-                activity.findViewById(R.id.login).performClick();
             });
-            onView(withId(R.id.guest)).perform(click());
+            onView(withId(R.id.login)).perform(click());
+            // During the activity transition the old secure window can still be in the root list.
+            onView(withId(R.id.guest)).inRoot(withDecorView(hasDescendant(withId(R.id.guest)))).perform(click());
             assertEquals(0, f.server.getRequestCount());
         }
     }
@@ -222,14 +225,20 @@ public class HistoryScreenTest {
             screen.onActivity(activity -> ((ViewGroup) activity.findViewById(R.id.rows)).getChildAt(0).performClick());
             await(screen, HistoryRepository::shared);
             screen.recreate();
-            for (int id : new int[] {R.id.createShare, R.id.revokeShare}) {
+            for (int id : new int[] {R.id.createShare, R.id.copyShare, R.id.revokeShare}) {
                 screen.onActivity(activity -> {
                     View button = activity.findViewById(id);
                     assertTrue(button.isShown());
                     assertTrue(button.getHeight() >= 48 * activity.getResources().getDisplayMetrics().density);
                     button.performClick();
                 });
+                // Confirm and cancel move vertically together during the sheet's entrance.
+                // Wait for stable screen coordinates before injecting a physical tap.
+                var ui = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+                ui.waitForIdle(500, 5000);
+                assertEquals(4, f.server.getRequestCount());
                 onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(click());
+                ui.waitForIdle(500, 5000);
                 assertEquals(4, f.server.getRequestCount());
             }
             screen.onActivity(activity -> {

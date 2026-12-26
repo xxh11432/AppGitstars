@@ -1,6 +1,7 @@
 package cn.gitstars.app.ui;
 
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -18,6 +19,10 @@ public final class Views {
 
     public static void content(Activity activity, View root) {
         WindowCompat.enableEdgeToEdge(activity.getWindow());
+        var controller = WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView());
+        int mode = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        controller.setAppearanceLightStatusBars(mode != Configuration.UI_MODE_NIGHT_YES);
+        controller.setAppearanceLightNavigationBars(mode != Configuration.UI_MODE_NIGHT_YES);
         activity.setContentView(root);
         int left = root.getPaddingLeft(), top = root.getPaddingTop();
         int right = root.getPaddingRight(), bottom = root.getPaddingBottom();

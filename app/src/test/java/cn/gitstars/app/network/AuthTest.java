@@ -35,15 +35,15 @@ public class AuthTest {
         f.close();
     }
 
-    @Test public void existingPhoneRetainsAnonymousSessionAndLeadingZeroThenRotates() throws Exception {
+    @Test public void existingEmailRetainsAnonymousSessionAndLeadingZeroThenRotates() throws Exception {
         f.server.enqueue(f.sent(f.challenge));
         f.authenticated(false);
-        String normalized = "+86" + f.phone;
+        String normalized = f.email;
         String challenge = Json.str(repo.send(normalized), "challengeId");
         assertEquals(73, Json.number(repo.verify(challenge, f.code), "id", 0));
         f.take("csrf");
-        assertTrue(normalized.equals(Json.str(f.post("phone/send"), "phoneE164")));
-        JsonObject verify = f.post("phone/verify");
+        assertTrue(normalized.equals(Json.str(f.post("email/send"), "email")));
+        JsonObject verify = f.post("email/verify");
         assertTrue(verify.get("code").getAsJsonPrimitive().isString());
         assertTrue(f.code.equals(Json.str(verify, "code")) && f.challenge.equals(Json.str(verify, "challengeId")));
         f.confirmed();
@@ -51,7 +51,7 @@ public class AuthTest {
         assertEquals(5, f.server.getRequestCount());
     }
 
-    @Test public void phoneRegistrationWaitsForConsentAndUsesOnlyTicket() throws Exception {
+    @Test public void emailRegistrationWaitsForConsentAndUsesOnlyTicket() throws Exception {
         f.newIdentity();
         String ticket = Json.str(repo.verify(f.challenge, f.code), "registrationTicket");
         assertTrue(f.ticket.equals(ticket));
@@ -59,39 +59,28 @@ public class AuthTest {
         f.authenticated(true);
         repo.register(false, ticket);
         f.take("csrf");
-        f.post("phone/verify");
-        JsonObject body = f.post("phone/register");
+        f.post("email/verify");
+        JsonObject body = f.post("email/register");
         assertEquals(1, body.size());
         assertTrue(ticket.equals(Json.str(body, "registrationTicket")));
         f.confirmed();
     }
 
-    @Test public void wechatRegistrationUsesMobileChannelAndRotatedSession() throws Exception {
-        f.wechat(f.appId, f.state);
+    @Test public void githubRegistrationUsesMobileChannelAndRotatedSession() throws Exception {
+        String redirect = "cn.gitstars.app.debug://oauth/github";
+        f.github(redirect, f.state);
         f.newIdentity();
         f.authenticated(true);
-        String state = Json.str(repo.startWechat(""), "state");
+        String state = Json.str(repo.startGithub(redirect), "state");
         String code = random();
-        String ticket = Json.str(repo.exchange(state, code, false), "registrationTicket");
+        String ticket = Json.str(repo.exchange(state, code), "registrationTicket");
         repo.register(true, ticket);
         f.take("csrf");
-        assertEquals(0, f.post("wechat/start").size());
-        JsonObject exchange = f.post("wechat/exchange");
+        assertEquals(Json.body("redirectUri", redirect), f.post("github/start"));
+        JsonObject exchange = f.post("github/exchange");
         assertTrue(f.state.equals(Json.str(exchange, "state")) && code.equals(Json.str(exchange, "code")));
-        assertTrue(f.ticket.equals(Json.str(f.post("wechat/register"), "registrationTicket")));
+        assertTrue(f.ticket.equals(Json.str(f.post("github/register"), "registrationTicket")));
         f.confirmed();
-    }
-
-    @Test public void pairEndpointsNeverCreateOrConfirmAnAccount() throws Exception {
-        String input = digits(12), proof = digits(12);
-        f.wechat(f.appId, f.state);
-        f.server.enqueue(json(200, Json.body("pairingCode", proof, "expiresIn", "20")));
-        repo.startWechat(input);
-        assertTrue(proof.equals(Json.str(repo.exchange(f.state, random(), true), "pairingCode")));
-        f.take("csrf");
-        assertTrue(input.equals(Json.str(f.post("wechat/pair/start"), "pairingCode")));
-        assertTrue(f.state.equals(Json.str(f.post("wechat/pair/exchange"), "state")));
-        assertEquals(3, f.server.getRequestCount());
     }
 
     @Test public void badOrExpiredCodeIsNeverRetried() {
@@ -102,23 +91,23 @@ public class AuthTest {
         assertEquals(2, f.server.getRequestCount());
     }
 
-    @Test public void rateLimitRespectsHeaderAndSmsFailureRespectsBody() {
+    @Test public void rateLimitRespectsHeaderAndEmailFailureRespectsBody() {
         f.server.enqueue(json(429, Json.body("code", "rate_limited")).setHeader("Retry-After", "31"));
-        f.server.enqueue(json(503, Json.body("code", "sms_unavailable", "retryAfter", "46"))
+        f.server.enqueue(json(503, Json.body("code", "email_unavailable", "retryAfter", "46"))
                 .setHeader("Retry-After", "0"));
         f.server.enqueue(f.sent(f.challenge));
-        Problem limited = assertThrows(Problem.class, () -> repo.send(f.phone));
+        Problem limited = assertThrows(Problem.class, () -> repo.send(f.email));
         assertEquals(31, limited.waitSeconds);
-        Problem unavailable = assertThrows(Problem.class, () -> repo.send(f.phone));
+        Problem unavailable = assertThrows(Problem.class, () -> repo.send(f.email));
         assertEquals(46, unavailable.waitSeconds);
-        assertTrue(unavailable.display().contains("短信"));
+        assertTrue(unavailable.display().contains("邮件"));
         assertEquals(3, f.server.getRequestCount());
     }
 
     @Test public void conflictsDoNotMergeOrFetchMe() {
-        for (boolean wx : new boolean[]{false, true}) {
+        for (boolean github : new boolean[]{false, true}) {
             f.server.enqueue(json(409, Json.body("code", "identity_conflict")));
-            Problem error = assertThrows(Problem.class, () -> repo.register(wx, f.ticket));
+            Problem error = assertThrows(Problem.class, () -> repo.register(github, f.ticket));
             assertTrue(error.display().contains("原账号"));
         }
         assertEquals(3, f.server.getRequestCount());
@@ -128,13 +117,13 @@ public class AuthTest {
         f.server.enqueue(json(403, Json.body("code", "forbidden")));
         f.server.enqueue(csrf(f.next));
         f.server.enqueue(f.sent(f.challenge));
-        assertEquals(403, assertThrows(Problem.class, () -> repo.send(f.phone)).status);
+        assertEquals(403, assertThrows(Problem.class, () -> repo.send(f.email)).status);
         assertEquals(2, f.server.getRequestCount());
-        repo.send(f.phone);
+        repo.send(f.email);
         f.take("csrf");
-        f.post("phone/send");
+        f.post("email/send");
         f.take("csrf");
-        assertTrue(f.next.equals(f.take("phone/send").getHeader("X-XSRF-TOKEN")));
+        assertTrue(f.next.equals(f.take("email/send").getHeader("X-XSRF-TOKEN")));
     }
 
     @Test public void concurrentTokenFetchIsCoalesced() throws Exception {
@@ -152,7 +141,7 @@ public class AuthTest {
         api.csrf();
         api.invalidateToken();
         f.server.enqueue(json(200, Json.body("token", f.next)));
-        assertThrows(Problem.class, () -> repo.send(f.phone));
+        assertThrows(Problem.class, () -> repo.send(f.email));
         assertEquals(2, f.server.getRequestCount());
     }
 
@@ -169,7 +158,7 @@ public class AuthTest {
                 .addHeader("Set-Cookie", sessionCookie(f.rotated)));
         f.server.enqueue(csrf(f.next));
         f.server.enqueue(json(401, Json.body("code", "unauthorized")));
-        assertEquals(401, assertThrows(Problem.class, () -> repo.exchange(f.state, random(), false)).status);
+        assertEquals(401, assertThrows(Problem.class, () -> repo.exchange(f.state, random())).status);
     }
 
     @Test public void rejectsInvalidPathsOriginsAndRedirects() {
@@ -177,8 +166,8 @@ public class AuthTest {
         for (String path : new String[]{"api/internal/check", "api/../ai/", "api/%69nternal/x", "//example.org/"}) {
             assertThrows(Problem.class, () -> api.url(path));
         }
-        f.server.enqueue(new MockResponse().setResponseCode(307).setHeader("Location", "/api/auth/phone/send"));
-        assertEquals(307, assertThrows(Problem.class, () -> repo.send(f.phone)).status);
+        f.server.enqueue(new MockResponse().setResponseCode(307).setHeader("Location", "/api/auth/email/send"));
+        assertEquals(307, assertThrows(Problem.class, () -> repo.send(f.email)).status);
         assertEquals(2, f.server.getRequestCount());
     }
 
@@ -192,12 +181,12 @@ public class AuthTest {
                         .addHeader("Set-Cookie", sessionCookie(isolated.session)));
                 isolated.server.enqueue(csrf(isolated.token));
                 isolated.authenticated(false);
-                login.send(isolated.phone);
+                login.send(isolated.email);
                 login.verify(isolated.challenge, isolated.code);
                 isolated.take("csrf");
-                isolated.take("phone/send");
+                isolated.take("email/send");
                 assertTrue(isolated.take("csrf").getHeader("Cookie").contains(isolated.session));
-                isolated.post("phone/verify");
+                isolated.post("email/verify");
                 isolated.confirmed();
             } finally { client.close(false); }
         }
@@ -206,7 +195,7 @@ public class AuthTest {
     @Test public void malformedChallengesAndWrongSuccessStatusAreRejected() {
         f.server.enqueue(json(202, Json.body("challengeId", f.challenge)));
         f.server.enqueue(json(200, Json.body("status", "authenticated")));
-        assertThrows(Problem.class, () -> repo.send(f.phone));
+        assertThrows(Problem.class, () -> repo.send(f.email));
         assertThrows(Problem.class, () -> repo.register(false, f.ticket));
         assertEquals(3, f.server.getRequestCount());
     }

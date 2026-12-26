@@ -61,6 +61,24 @@ public class ChatStreamReducerTest {
         assertEquals(Long.valueOf(5), last().conversationId());
     }
 
+    @Test public void progressAndCardMetricsFollowStreamEvidence() throws Exception {
+        assertEquals(ChatStreamReducer.Step.UNDERSTAND, reducer.snapshot(null).step());
+        reducer.event("status", "{\"stage\":\"calling_tool\"}", "");
+        assertEquals(ChatStreamReducer.Step.RETRIEVE, reducer.snapshot(null).step());
+        reducer.event("repos", """
+                {"items":[{"fullName":"owner/repo","language":"Go","stars":0},
+                          {"fullName":"owner/other","language":false,"stars":999999999999}]}
+                """, "");
+        reducer.event("repos", "{\"items\":[{\"fullName\":\"owner/repo\"}]}", "");
+        reducer.event("delta", "{\"text\":\"answer\"}", "");
+        var answer = reducer.snapshot(null);
+        assertEquals(ChatStreamReducer.Step.ANSWER, answer.step());
+        assertEquals("Go", answer.repos().get(0).language());
+        assertEquals(Integer.valueOf(0), answer.repos().get(0).stars());
+        assertEquals("", answer.repos().get(1).language());
+        assertNull(answer.repos().get(1).stars());
+    }
+
     @Test public void toolParametersStayPrivateAndReferencesMergeImmutably() throws Exception {
         reducer.event("status", "{\"stage\":\"calling_tool\"}", "");
         scheduled.remove(0).run();
@@ -78,6 +96,20 @@ public class ChatStreamReducerTest {
         assertFalse(last().repos().get(0).external());
         assertEquals("test", last().repos().get(0).description());
         assertThrows(UnsupportedOperationException.class, () -> last().repos().clear());
+    }
+
+    @Test public void partialReferencesKeepTranslationsAndOriginalsIndependently() throws Exception {
+        reducer.event("repos", """
+                {"items":[{"fullName":"a/b","description":"original","descriptionZh":" 中文简介 "},
+                          {"fullName":"c/d","description":"fallback","descriptionZh":"  "}]}
+                """, "");
+        reducer.event("repos", """
+                {"items":[{"fullName":"A/B","description":"updated","descriptionZh":null}]}
+                """, "");
+        reducer.event("done", "{}", "");
+        assertEquals("中文简介", last().repos().get(0).displayDescription());
+        assertEquals("updated", last().repos().get(0).description());
+        assertEquals("fallback", last().repos().get(1).displayDescription());
     }
 
     @Test public void errorIsTerminalAndPreservesPartialOnFailedReconnect() throws Exception {

@@ -3,6 +3,7 @@ package cn.gitstars.app.data.detail;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 import okhttp3.HttpUrl;
 
@@ -55,6 +56,30 @@ public final class SafeLinks {
         String url = appendName(new HttpUrl.Builder().scheme("https").host("github.com"), fullName)
                 .build().toString();
         return isHttps(url) ? url : "";
+    }
+
+    /** A missing, root or untrusted source always maps to the requested repository's README. */
+    public static String readme(String sourceUrl, String fullName) {
+        String root = github(fullName);
+        if (root.isEmpty()) return "";
+        String fallback = root + "#readme";
+        if (!isHttps(sourceUrl)) return fallback;
+        URI source = URI.create(sourceUrl);
+        if (!"github.com".equalsIgnoreCase(source.getHost())
+                || (source.getPort() != -1 && source.getPort() != 443)
+                || source.getRawQuery() != null) return fallback;
+
+        // Inspect the original path before a browser or HttpUrl can collapse dot segments.
+        String raw = source.getRawPath().toLowerCase(Locale.ROOT);
+        if (raw.contains("%2f") || raw.contains("%25")) return fallback;
+        String[] parts = source.getPath().split("/", -1);
+        if (parts.length < 6 || !(parts[1] + "/" + parts[2]).equalsIgnoreCase(fullName)
+                || !"blob".equals(parts[3])) return fallback;
+        for (int i = 4; i < parts.length; i++) {
+            if (parts[i].isEmpty() || !segment(parts[i])) return fallback;
+        }
+        if (!parts[parts.length - 1].matches("(?i)README(?:[.][a-z0-9_.-]+)?")) return fallback;
+        return HttpUrl.get(sourceUrl).toString();
     }
 
     public static boolean isHttps(String url) {

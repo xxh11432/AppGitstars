@@ -39,6 +39,8 @@ public final class HistoryRepository {
     private Page page;
     private Detail detail;
     private ComparisonLink link;
+    public enum Revocation { NONE, CHECKING, VERIFIED, UNVERIFIED, STILL_READABLE }
+    private Revocation revocation = Revocation.NONE;
     private boolean sendPending;
     private String notice = "";
 
@@ -54,6 +56,7 @@ public final class HistoryRepository {
     public Kind kind() { return kind; }
     public Page page() { return page; }
     public Detail detail() { return detail; }
+    public Revocation revocation() { return revocation; }
     public boolean shared() { return link != null; }
     public boolean shareable() {
         return kind == Kind.COMPARISONS && detail != null && detail.id() > 0 && !detail.upgradeRequired();
@@ -95,6 +98,7 @@ public final class HistoryRepository {
 
     private void clearDetail() {
         detail = null;
+        revocation = Revocation.NONE;
         link = null;
         sendPending = false;
     }
@@ -163,6 +167,7 @@ public final class HistoryRepository {
     }
 
     private void updateLink(ComparisonLink next) {
+        revocation = Revocation.NONE;
         link = next;
         sendPending = false;
         if (page == null) return;
@@ -208,6 +213,23 @@ public final class HistoryRepository {
         }, error -> recordError(error, target.id()));
     }
 
+    /** Recheck ownership, the displayed projection and link before an explicit copy. Never create a link. */
+    public void confirmCopy(Detail target, Consumer<String> copy) {
+        if (!available() || !shared() || !shareable() || target != detail) return;
+        HistoryApi client = new HistoryApi(api);
+        ComparisonLink previous = link;
+        notice = "";
+        run(() -> client.detail(Kind.COMPARISONS, target.id()), current -> {
+            show(current);
+            if (!target.equals(detail) || !shared() || link.text() == null || !link.text().equals(previous.text())) {
+                notice = "分享内容或链接已变化，或不是 HTTPS 链接，请重新查看";
+            } else {
+                copy.accept(link.text());
+            }
+            changed.run();
+        }, error -> recordError(error, target.id()));
+    }
+
     public String takeShareText() {
         if (!sendPending || !available() || !shared()) return null;
         sendPending = false;
@@ -239,12 +261,15 @@ public final class HistoryRepository {
         }, done -> {
             ComparisonLink revoked = link;
             updateLink(null);
+            revocation = Revocation.CHECKING;
             notice = "分享已撤销，正在核实旧链接…";
             // Only this one anonymous request needs the old capability.
             run(() -> HistoryApi.shared(revoked), readable -> {
+                revocation = Revocation.STILL_READABLE;
                 notice = "服务端已确认撤销，但旧链接仍可访问，请重新核实";
                 changed.run();
             }, error -> {
+                revocation = error.status == 404 ? Revocation.VERIFIED : Revocation.UNVERIFIED;
                 notice = error.status == 404 ? "分享已撤销，旧链接已失效"
                         : "分享已撤销，暂时无法核实旧链接";
                 changed.run();

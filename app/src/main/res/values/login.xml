@@ -1,41 +1,64 @@
 <resources>
+    <string name="login_email_tab">邮箱验证码</string>
+    <string name="login_github_tab">GitHub 授权</string>
+    <string name="login_star">免密码登录 · 跨端同步</string>
+    <string name="login_github_help">通过系统浏览器完成 GitHub 授权。已有网页端账号请使用同一个 GitHub 账号，系统不会按资料邮箱自动合并账号。</string>
+    <style name="LoginTab" parent="RankTab">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:paddingVertical">8dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
     <string name="login">登录 GitStars</string>
-    <string name="guest">暂不登录</string>
-    <string name="guest_title">游客模式</string>
-    <string name="guest_intro">已有网页账号？先在网页版绑定手机号或微信，再登录即可沿用原账号。</string>
+    <string name="guest">稍后再说</string>
+    <string name="guest_title">游客模式 · 本机浏览</string>
+    <string name="guest_intro">登录后，收藏备注、选型对话和对比报告会在手机与网页端同步。</string>
+    <string name="guest_welcome">把感兴趣的项目收进库里</string>
+    <string name="library_synced">已同步至网页端</string>
     <string name="logout">退出登录</string>
     <string name="switch_account">退出并切换账号</string>
-    <string name="welcome">欢迎回来</string>
-    <string name="login_lead">使用手机号或微信，继续你的开源项目选型。</string>
-    <string name="phone_hint">手机号码</string>
-    <string name="sms_hint">6 位短信验证码</string>
-    <string name="send">获取短信验证码</string>
-    <string name="resend">%1$d 秒后重发</string>
-    <string name="proceed">继续</string>
-    <string name="wx_login">微信登录</string>
-    <string name="wx_cancel">取消微信授权</string>
-    <string name="account_exists">使用已有网页账号</string>
-    <string name="link_web">绑定网页账号</string>
+    <string name="welcome">把每一次\n技术选型存下来</string>
+    <string name="login_lead">免密码同步手机与网页端的收藏备注、AI 选型记录与对比报告。</string>
+    <string name="email_hint">邮箱地址</string>
+    <string name="code_hint">6 位验证码</string>
+    <string name="send">获取验证码</string>
+    <string name="resend">%1$ds</string>
+    <string name="proceed">使用邮箱登录</string>
+    <string name="github_login">使用 GitHub 登录</string>
+    <string name="github_cancel">取消 GitHub 授权</string>
     <string name="terms">用户协议</string>
     <string name="privacy">隐私政策</string>
-    <string name="consent">我已阅读并同意以下条款</string>
+    <string name="consent">同意</string>
+    <string name="login_agree_label">同意用户协议与隐私政策</string>
+    <string name="login_terms_link">《用户协议》</string>
+    <string name="login_and">与</string>
+    <string name="login_privacy_link">《隐私政策》</string>
     <string name="terms_notice">开发预览说明\n\nGitStars 提供开源项目发现与选型参考。请使用本人有权使用的账号，遵守项目许可证。AI 生成内容可能有误，关键结论请核对原始资料。\n\n当前版本仅用于测试，请勿提交机密信息。正式协议和联系渠道待发布前确认。</string>
-    <string name="privacy_notice">开发预览说明\n\n游客可浏览公开项目。登录时手机号由 GitStars 服务端验证，腾讯云短信用于发送验证码。微信授权将由微信处理，服务端核对应用身份。不会读取手机短信。\n\n登录会话使用系统密钥加密保存在本机。收藏、历史与用量保存在服务端，AI 功能需向服务端提交问题或需求。退出后清理本机私人信息。账号删除影响所有设备。正式隐私政策和服务方信息待发布前确认。</string>
+    <string name="privacy_notice">开发预览说明\n\n游客可浏览公开项目。使用邮箱登录时，GitStars 通过邮件服务发送验证码。使用 GitHub 登录时，浏览器将打开 GitHub 授权页，GitStars 服务端将获取你的 GitHub 身份和公开资料。\n\n登录会话使用系统密钥加密保存在本机。收藏、历史与用量保存在服务端，AI 功能需向服务端提交问题或需求。退出后清理本机私人信息。账号删除影响所有设备。正式隐私政策和服务方信息待发布前确认。</string>
     <string name="new_account">创建新账号？</string>
-    <string name="new_intro">这个登录方式还没有绑定 GitStars 账号。已有网页账号的用户，请先在网页完成绑定，避免新建空账号。</string>
+    <string name="new_intro">此身份尚未关联 GitStars 账号。如果已有网页账号，请返回并用原 GitHub 账号登录。新账号不会合并已有收藏和历史。</string>
     <string name="create">创建新账号</string>
     <string name="back_login">返回登录</string>
-    <string name="pair_intro">在网页用原 GitHub 账号登录，进入“我的 → 账号设置”。绑定手机号后返回这里登录。绑定微信时，只输入本人网页生成的配对码，切勿使用他人发来的码。</string>
-    <string name="proof_groups">%1$s %2$s %3$s</string>
-    <string name="pair_hint">网页显示的 12 位配对码</string>
-    <string name="pair_authorize">微信授权并获取确认码</string>
-    <string name="pair_open">打开网页账号设置</string>
-    <string name="pair_proof">回到原网页确认</string>
-    <string name="pair_confirm">在原网页输入下方确认码并确认绑定。请勿向他人提供此码。完成后回到这里重新登录。</string>
-    <string name="proof_time">剩余 %1$d 秒</string>
     <string name="check_state">核对登录状态</string>
     <string name="check_intro">若请求中断，请先确认账号状态。未登录时可重新验证，不会自动重复开户。</string>
     <string name="restoring">正在确认登录状态…</string>
     <string name="account_ready">已登录</string>
-    <string name="gateway_unset">此版本尚未配置登录网关，可选择暂不登录。</string>
+    <string name="gateway_unset">此版本尚未配置登录网关，可选择“稍后再说”。</string>
+
+    <style name="LoginField" parent="Field">
+        <item name="android:background">@null</item>
+        <item name="android:paddingHorizontal">0dp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <style name="LoginAgreementLink" parent="TextAction">
+        <item name="android:textColor">@color/gs_link</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:paddingHorizontal">0dp</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
 </resources>

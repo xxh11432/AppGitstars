@@ -89,6 +89,62 @@ public class ExploreApiTest {
         assertEquals("20", url.queryParameter("size"));
     }
 
+    @Test public void catalogMetaUsesDisplayNamesForCategoriesAndSlugsForPools() throws Exception {
+        server.enqueue(json("""
+                {"categories":[{"name":"Agent Skill","slug":"agent-skill","count":400}],
+                 "languages":[{"name":"C++","slug":"cpp","count":30}],"platforms":[],"topics":[],
+                 "pools":[{"name":"Agent Skill","slug":"skill","count":400}],
+                 "tracks":[{"name":"后端开发","slug":"backend","count":750}],
+                 "difficulties":[{"name":"入门","slug":"beginner","count":75}],
+                 "deployModes":[{"name":"Docker Compose","slug":"docker-compose","count":855}]}
+                """));
+        Meta meta = new ExploreApi(base).meta();
+        assertEquals("Agent Skill", meta.options(Filter.CATEGORY).get(0).value(Filter.CATEGORY));
+        assertEquals("C++", meta.options(Filter.LANGUAGE).get(0).value(Filter.LANGUAGE));
+        assertEquals("skill", meta.options(Filter.POOL).get(0).value(Filter.POOL));
+        assertEquals(400, meta.options(Filter.POOL).get(0).count());
+        assertEquals("backend", meta.options(Filter.TRACK).get(0).value(Filter.TRACK));
+        assertEquals("beginner", meta.options(Filter.DIFFICULTY).get(0).value(Filter.DIFFICULTY));
+        assertEquals("docker-compose", meta.options(Filter.DEPLOY_MODE).get(0).value(Filter.DEPLOY_MODE));
+        server.enqueue(json(META.replace("\"topics\":", "\"tracks\":[null],\"topics\":")));
+        Meta older = new ExploreApi(base).meta();
+        assertTrue(older.options(Filter.TRACK).isEmpty());
+        assertTrue(older.options(Filter.POOL).isEmpty());
+        assertEquals("开发工具", older.options(Filter.CATEGORY).get(0).value(Filter.CATEGORY));
+    }
+
+    @Test public void catalogFiltersUseWireKeysAndOmitClearedValues() throws Exception {
+        ExploreApi api = new ExploreApi(base);
+        ExploreQuery skills = DEFAULT.change(Filter.POOL, " skill ").change(Filter.TRACK, "　 ");
+        server.enqueue(json(PAGE));
+        api.page(skills, 1);
+        HttpUrl url = request();
+        assertEquals(5, url.querySize());
+        assertEquals("skill", url.queryParameter("pool"));
+        assertNull(url.queryParameter("poolType"));
+        assertNull(url.queryParameter("track"));
+
+        ExploreQuery learning = skills.change(Filter.POOL, "learnable").change(Filter.TRACK, "agent")
+                .change(Filter.DIFFICULTY, "beginner").change(Filter.DEPLOY_MODE, "docker-compose")
+                .change(Filter.HAS_DOCKER_COMPOSE, "false");
+        server.enqueue(json(PAGE));
+        api.page(learning, 1);
+        url = request();
+        assertEquals(9, url.querySize());
+        assertEquals("learnable", url.queryParameter("pool"));
+        assertEquals("agent", url.queryParameter("track"));
+        assertEquals("beginner", url.queryParameter("difficulty"));
+        assertEquals("docker-compose", url.queryParameter("deployMode"));
+        assertEquals("false", url.queryParameter("hasDockerCompose"));
+        assertEquals("stars", url.queryParameter("sort"));
+        assertEquals("desc", url.queryParameter("order"));
+        assertEquals("1", url.queryParameter("page"));
+        assertEquals("20", url.queryParameter("size"));
+        assertEquals(DEFAULT, learning.change(Filter.POOL, null).change(Filter.TRACK, "")
+                .change(Filter.DIFFICULTY, " ").change(Filter.DEPLOY_MODE, "　")
+                .change(Filter.HAS_DOCKER_COMPOSE, ""));
+    }
+
     @Test public void exactSortKeysOmitBlankFiltersAndSupportLaterPages() throws Exception {
         String[] keys = {"stars", "forks", "pushedAt", "created", "active"};
         assertEquals(keys.length, Sort.values().length);

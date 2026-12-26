@@ -1,61 +1,97 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:fillViewport="true" android:clipToPadding="false"
     android:importantForAutofill="noExcludeDescendants">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingVertical="12dp">
+        android:orientation="vertical" android:paddingHorizontal="@dimen/gs_space_18"
+        android:paddingTop="12dp" android:paddingBottom="@dimen/gs_space_24">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:orientation="horizontal">
             <TextView style="@style/Brand" android:text="@string/app_name"
+                android:textSize="16sp" android:drawablePadding="6dp"
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-            <Button style="@style/TextAction" android:id="@+id/guest" android:text="@string/guest" />
+            <Button style="@style/TextAction" android:id="@+id/guest" android:text="@string/guest"
+                android:textSize="13sp" android:textColor="@color/gs_sub" android:paddingHorizontal="8dp" />
         </LinearLayout>
-        <TextView android:id="@+id/heading" style="@style/Heading" android:accessibilityLiveRegion="polite"
-            android:layout_marginTop="28dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/lead" style="@style/Body" android:textColor="@color/secondary"
-            android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <LinearLayout android:id="@+id/phoneForm" android:orientation="vertical"
-            android:layout_marginTop="24dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-            <EditText android:id="@+id/phone" style="@style/Field" android:hint="@string/phone_hint"
-                android:inputType="phone" android:maxLength="21" android:imeOptions="actionNext|flagNoPersonalizedLearning" />
-            <EditText android:id="@+id/code" style="@style/Field" android:hint="@string/sms_hint"
-                android:inputType="number" android:maxLength="6" android:layout_marginTop="12dp"
-                android:imeOptions="actionDone|flagNoPersonalizedLearning" />
-            <Button style="@style/TextAction" android:id="@+id/send" android:text="@string/send"
-                android:layout_gravity="end" />
+
+        <FrameLayout android:id="@+id/hero" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:background="@drawable/bg_card"
+            android:backgroundTint="@color/gs_hero_obsidian">
+            <View android:id="@+id/sky" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="20dp">
+                <TextView style="@style/V3Mono" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/login_star"
+                    android:textColor="@color/gs_hero_gold" app:drawableStartCompat="@drawable/ic_star"
+                    android:gravity="center_vertical" android:drawablePadding="6dp" app:drawableTint="@color/gs_hero_gold" />
+                <TextView android:id="@+id/heading" style="@style/V3Display" android:accessibilityLiveRegion="polite"
+                    android:layout_marginTop="12dp" android:textColor="@color/gs_hero_ink"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <TextView android:id="@+id/lead" style="@style/V3Sans" android:textColor="@color/gs_hero_sub"
+                    android:layout_marginTop="10dp" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </FrameLayout>
+        <LinearLayout android:id="@+id/loginModes" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:baselineAligned="false" android:background="@drawable/bg_card_subtle">
+            <TextView android:id="@+id/emailTab" style="@style/LoginTab" android:text="@string/login_email_tab" />
+            <TextView android:id="@+id/githubTab" style="@style/LoginTab" android:text="@string/login_github_tab" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/linkForm" android:orientation="vertical"
-            android:layout_width="match_parent" android:layout_height="wrap_content">
-            <Button style="@style/TextAction" android:id="@+id/openWeb" android:text="@string/pair_open" />
-            <EditText android:id="@+id/pairing" style="@style/Field" android:hint="@string/pair_hint"
-                android:inputType="textCapCharacters|textNoSuggestions" android:maxLength="16"
-                android:imeOptions="actionDone|flagNoPersonalizedLearning" />
-        </LinearLayout>
-        <TextView android:id="@+id/proof" android:textSize="22sp" android:textStyle="bold"
-            android:fontFamily="monospace" android:layout_marginTop="24dp" android:saveEnabled="false"
-            android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <LinearLayout android:id="@+id/agreement" android:orientation="vertical"
-            android:layout_marginTop="4dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-            <CheckBox android:id="@+id/consent" android:saveEnabled="false" android:minHeight="48dp"
-                android:text="@string/consent" android:textColor="@color/secondary"
-                android:layout_width="match_parent" android:layout_height="wrap_content" />
-            <LinearLayout android:orientation="horizontal"
-                android:layout_width="match_parent" android:layout_height="wrap_content">
-                <Button style="@style/TextAction" android:id="@+id/terms" android:text="@string/terms"
-                    android:layout_width="0dp" android:layout_weight="1" />
-                <Button style="@style/TextAction" android:id="@+id/privacy" android:text="@string/privacy"
-                    android:layout_width="0dp" android:layout_weight="1" />
+        <TextView android:id="@+id/githubHelp" style="@style/V3Sans" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp" android:padding="16dp"
+            android:text="@string/login_github_help" android:background="@drawable/bg_card" android:visibility="gone" />
+
+        <LinearLayout android:id="@+id/emailForm" android:orientation="vertical"
+            android:layout_marginTop="@dimen/gs_space_12" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="@drawable/login_card" android:elevation="1dp"
+            android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+            <EditText android:id="@+id/email" style="@style/LoginField" android:hint="@string/email_hint"
+                android:saveEnabled="false" android:importantForAutofill="no"
+                android:inputType="textEmailAddress" android:maxLength="254" android:imeOptions="actionNext|flagNoPersonalizedLearning" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gs_hair" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <EditText android:id="@+id/code" style="@style/LoginField" android:hint="@string/code_hint"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="8dp"
+                    android:saveEnabled="false" android:importantForAutofill="no"
+                    android:inputType="number" android:maxLength="6"
+                    android:imeOptions="actionDone|flagNoPersonalizedLearning" />
+                <Button style="@style/TextAction" android:id="@+id/send" android:text="@string/send"
+                    android:textSize="12sp" android:fontFeatureSettings="tnum" android:paddingHorizontal="6dp"
+                    android:insetTop="8dp" android:insetBottom="8dp" android:paddingVertical="0dp"
+                    app:cornerRadius="@dimen/gs_radius_pill" app:backgroundTint="@color/gs_subtle" />
             </LinearLayout>
         </LinearLayout>
+
+        <LinearLayout android:id="@+id/agreement" android:orientation="horizontal"
+            android:gravity="center_vertical" android:baselineAligned="false"
+            android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <CheckBox android:id="@+id/consent" android:saveEnabled="false" android:importantForAutofill="no"
+                android:minWidth="48dp" android:minHeight="48dp" android:textSize="12sp"
+                android:text="@string/consent" android:textColor="@color/gs_muted"
+                android:contentDescription="@string/login_agree_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <Button style="@style/LoginAgreementLink" android:id="@+id/terms" android:text="@string/login_terms_link" />
+            <TextView style="@style/Body" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="12sp" android:textColor="@color/gs_muted" android:text="@string/login_and" />
+            <Button style="@style/LoginAgreementLink" android:id="@+id/privacy" android:text="@string/login_privacy_link" />
+        </LinearLayout>
         <TextView android:id="@+id/message" style="@style/Body" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:textColor="@color/secondary" android:saveEnabled="false"
-            android:accessibilityLiveRegion="polite" android:paddingVertical="8dp" />
+            android:layout_height="wrap_content" android:background="@drawable/bg_card_subtle"
+            android:saveEnabled="false" android:accessibilityLiveRegion="polite"
+            android:padding="12dp" android:visibility="gone" />
         <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress"
-            android:indeterminate="true" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <Button style="@style/Action" android:id="@+id/primary" android:layout_marginTop="12dp" />
-        <Button style="@style/Outline" android:id="@+id/wechat" android:text="@string/wx_login" />
-        <Button style="@style/TextAction" android:id="@+id/link" android:layout_gravity="center_horizontal" />
+            android:indeterminate="true" android:visibility="gone" android:layout_marginTop="8dp"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Button style="@style/V2BtnSolid" android:id="@+id/primary" android:layout_width="match_parent"
+            android:minHeight="50dp" android:insetTop="0dp" android:insetBottom="0dp" android:layout_marginTop="8dp" />
+        <com.google.android.material.button.MaterialButton style="@style/V2BtnSolid"
+            android:id="@+id/github" android:text="@string/github_login" android:layout_width="match_parent"
+            android:minHeight="50dp" android:insetTop="0dp" android:insetBottom="0dp" android:layout_marginTop="10dp"
+            app:icon="@drawable/ic_external" app:iconGravity="textStart"
+            app:iconSize="18dp" app:iconPadding="8dp" app:iconTint="@color/gs_on_ink" />
         <Button style="@style/TextAction" android:id="@+id/back" android:layout_gravity="center_horizontal"
-            android:text="@string/back_login" />
+            android:text="@string/back_login" android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

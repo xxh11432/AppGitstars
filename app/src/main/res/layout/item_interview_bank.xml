@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/EcoColumn"
+    android:layout_width="0dp" android:layout_weight="1" android:gravity="center_horizontal" android:paddingVertical="9dp"
+    android:focusable="true" android:minHeight="48dp" android:foreground="?attr/selectableItemBackground">
+    <ImageView android:id="@+id/icon" android:layout_width="44dp" android:layout_height="44dp"
+        android:padding="10dp" android:importantForAccessibility="no" android:background="@drawable/detail_avatar" />
+    <TextView android:id="@+id/name" style="@style/EcoTitle" android:textSize="12sp"
+        android:layout_marginTop="5dp" android:gravity="center" android:breakStrategy="simple" />
+    <TextView android:id="@+id/stats" style="@style/EcoBody" android:layout_marginTop="1dp"
+        android:textSize="11sp" android:gravity="center" />
+</LinearLayout>

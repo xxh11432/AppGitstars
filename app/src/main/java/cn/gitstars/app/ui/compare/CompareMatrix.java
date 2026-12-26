@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
@@ -22,7 +21,6 @@ import cn.gitstars.app.data.compare.CompareState.Key;
 import cn.gitstars.app.data.detail.SafeLinks;
 import cn.gitstars.app.databinding.ItemCompareCellBinding;
 import cn.gitstars.app.databinding.ItemCompareDimensionBinding;
-import cn.gitstars.app.databinding.ItemMatchEvidenceBinding;
 import cn.gitstars.app.network.Json;
 
 import static cn.gitstars.app.ui.Views.show;
@@ -34,6 +32,7 @@ final class CompareMatrix {
     private final LayoutInflater inflater;
     private final Map<Key, ItemCompareCellBinding> columns = new HashMap<>();
     private CompareState previous;
+    private boolean expandAll;
 
     CompareMatrix(LinearLayout parent) {
         this.parent = parent;
@@ -41,7 +40,9 @@ final class CompareMatrix {
         inflater = LayoutInflater.from(context);
     }
 
-    boolean render(CompareState state, boolean differences) {
+    boolean render(CompareState state, boolean differences, boolean expand) {
+        boolean toggleAll = expandAll != expand;
+        expandAll = expand;
         boolean rebuild = previous == null || previous.plan() != state.plan();
         if (rebuild) {
             parent.removeAllViews();
@@ -57,7 +58,7 @@ final class CompareMatrix {
             for (String repo : state.plan().repos()) {
                 Key key = new Key(dimension.key(), repo);
                 Cell cell = state.cells().get(key);
-                if (rebuild || previous.cells().get(key) != cell || cell == null && previous.busy() != state.busy()) {
+                if (rebuild || toggleAll || previous.cells().get(key) != cell || cell == null && previous.busy() != state.busy()) {
                     bind(columns.get(key), dimension.label(), cell, state.busy());
                 }
             }
@@ -67,8 +68,10 @@ final class CompareMatrix {
     }
 
     private void build(CompareState.Plan plan) {
+        int number = 0;
         for (Dimension dimension : plan.dimensions()) {
             var row = ItemCompareDimensionBinding.inflate(inflater, parent, true);
+            row.dimensionIndex.setText(context.getString(R.string.compare_index, ++number));
             row.dimensionLabel.setText(dimension.label());
             ViewCompat.setAccessibilityHeading(row.dimensionLabel, true);
             for (String repo : plan.repos()) {
@@ -82,24 +85,23 @@ final class CompareMatrix {
     private void bind(ItemCompareCellBinding column, String label, Cell cell, boolean busy) {
         column.evidence.removeAllViews();
         show(column.evidence, false);
-        show(column.expand, cell != null && !cell.evidence().isEmpty());
+        show(column.expand, false);
         show(column.confidence, cell != null && cell.sufficient());
         column.expand.setOnClickListener(null);
         column.expand.setContentDescription(null);
         if (cell == null) {
-            column.value.setText(busy ? R.string.compare_wait : R.string.match_missing);
+            ComparePresentation.value(column, context.getString(busy ? R.string.compare_wait : R.string.match_missing));
             return;
         }
-        column.value.setText(cell.display());
+        ComparePresentation.value(column, cell.display());
         column.confidence.setText(cell.sufficient()
                 ? context.getString(R.string.compare_confidence, Math.round(cell.confidence() * 100)) : "");
         if (cell.evidence().isEmpty()) return;
         String open = context.getString(R.string.compare_evidence, cell.evidence().size());
-        toggle(column, label, open, false);
-        column.expand.setOnClickListener(v -> {
-            if (column.evidence.getChildCount() == 0) for (var source : cell.evidence()) {
-                var row = ItemMatchEvidenceBinding.inflate(inflater, column.evidence, true);
-                row.matchSnippet.setText(String.join("\n", Json.or(source.section(), "README"), source.snippet()));
+        ComparePresentation.evidence(column, label, open, expandAll, () -> {
+            for (var source : cell.evidence()) {
+                var row = ComparePresentation.citation(inflater, column,
+                        String.join("\n", Json.or(source.section(), "README"), source.snippet()));
                 String url = source.sourceUrl();
                 if (!SafeLinks.isHttps(url)) continue;
                 show(row.matchSource, true);
@@ -113,14 +115,6 @@ final class CompareMatrix {
                     }
                 });
             }
-            toggle(column, label, open, column.evidence.getVisibility() != View.VISIBLE);
         });
-    }
-
-    private void toggle(ItemCompareCellBinding column, String label, String open, boolean expanded) {
-        show(column.evidence, expanded);
-        column.expand.setText(expanded ? context.getString(R.string.compare_hide) : open);
-        column.expand.setContentDescription(context.getString(R.string.compare_evidence_label,
-                label, column.repo.getText(), column.expand.getText()));
     }
 }

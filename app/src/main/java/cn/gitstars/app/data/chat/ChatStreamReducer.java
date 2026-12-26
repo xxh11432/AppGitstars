@@ -18,6 +18,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
+import cn.gitstars.app.data.repo.RepoJson;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.network.Problem;
 import cn.gitstars.app.network.SseClient;
@@ -33,10 +34,14 @@ public final class ChatStreamReducer implements SseClient.Listener {
         CONNECTING, RECEIVING, DONE, INTERRUPTED, FAILED, CANCELLED;
         public boolean active() { return this == CONNECTING || this == RECEIVING; }
     }
-    public record Repo(String fullName, String description, boolean external) {}
+    public enum Step { UNDERSTAND, RETRIEVE, ANSWER }
+    public record Repo(String fullName, String description, String descriptionZh, boolean external,
+                       String language, Integer stars) {
+        public String displayDescription() { return Json.or(descriptionZh, description); }
+    }
     public record Answer(Phase phase, Long conversationId, String requestId, boolean resumed,
                          boolean replay, String progress, String text, List<Repo> repos,
-                         long tookMs, Problem error) {
+                         long tookMs, Problem error, Step step) {
         @Override public String toString() { return phase.name(); }
     }
 
@@ -46,6 +51,7 @@ public final class ChatStreamReducer implements SseClient.Listener {
     private final Map<String, Repo> repos = new LinkedHashMap<>();
     private final Answer previous;
     private Phase phase = Phase.CONNECTING;
+    private Step step = Step.UNDERSTAND;
     private boolean resumed, replay, pending;
     private Long conversationId;
     private String requestId = "", progress = "正在连接";
@@ -69,7 +75,7 @@ public final class ChatStreamReducer implements SseClient.Listener {
         return new Answer(phase, conversationId, requestId, resumed, replay, progress,
                 fallback ? previous.text : text.toString(),
                 fallback && repos.isEmpty() ? previous.repos : Collections.unmodifiableList(new ArrayList<>(repos.values())),
-                tookMs, error);
+                tookMs, error, step);
     }
 
     @Override public synchronized boolean event(String name, String data, String id) throws Problem {
@@ -94,19 +100,33 @@ public final class ChatStreamReducer implements SseClient.Listener {
                 }
                 progress = replay ? "正在回放" : resumed ? "正在恢复" : "正在思考";
             }
-            case "status" -> progress = switch (Json.str(value, "stage")) {
-                case "calling_tool" -> "正在检索";
-                case "answering" -> "正在回答";
-                default -> "正在思考";
-            };
-            case "tool" -> progress = flag(value, "ok", true) ? "正在整理检索结果" : "部分检索未成功";
-            case "repos" -> merge(value.get("items"));
+            case "status" -> {
+                step = switch (Json.str(value, "stage")) {
+                    case "calling_tool" -> Step.RETRIEVE;
+                    case "answering" -> Step.ANSWER;
+                    default -> Step.UNDERSTAND;
+                };
+                progress = switch (step) {
+                    case UNDERSTAND -> "正在思考";
+                    case RETRIEVE -> "正在检索";
+                    case ANSWER -> "正在回答";
+                };
+            }
+            case "tool" -> {
+                step = Step.RETRIEVE;
+                progress = flag(value, "ok", true) ? "正在整理检索结果" : "部分检索未成功";
+            }
+            case "repos" -> {
+                merge(value.get("items"));
+                if (text.length() == 0) step = Step.RETRIEVE;
+            }
             case "delta" -> {
                 JsonElement chunk = value.get("text");
                 if (chunk == null || !chunk.isJsonPrimitive() || !chunk.getAsJsonPrimitive().isString()) {
                     throw Problem.format();
                 }
                 text.append(chunk.getAsString()); // whitespace is significant
+                step = Step.ANSWER;
                 progress = "正在回答";
             }
             case "done" -> {
@@ -155,8 +175,18 @@ public final class ChatStreamReducer implements SseClient.Listener {
             String key = name.toLowerCase(Locale.ROOT);
             Repo old = repos.get(key);
             String description = Json.or(Json.str(item, "description"), old == null ? "" : old.description);
+            String descriptionZh = Json.or(RepoJson.descriptionZh(item), old == null ? "" : old.descriptionZh);
             boolean indexed = flag(item.getAsJsonObject(), "indexed", old == null || !old.external);
-            repos.put(key, new Repo(name, description, !indexed));
+            JsonElement lang = item.getAsJsonObject().get("language");
+            String language = lang != null && lang.isJsonPrimitive() && lang.getAsJsonPrimitive().isString()
+                    ? lang.getAsString().trim() : old == null ? "" : old.language;
+            Integer stars = old == null ? null : old.stars;
+            JsonElement count = item.getAsJsonObject().get("stars");
+            if (count != null && count.isJsonPrimitive() && count.getAsJsonPrimitive().isNumber()) {
+                long n = Json.number(item, "stars", -1);
+                if (n >= 0 && n <= Integer.MAX_VALUE) stars = (int) n;
+            }
+            repos.put(key, new Repo(name, description, descriptionZh, !indexed, language, stars));
         }
     }
 

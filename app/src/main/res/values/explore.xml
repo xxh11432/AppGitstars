@@ -1,6 +1,20 @@
 <resources>
-    <string name="explore_hint">搜索仓库名称或描述</string>
-    <string name="explore_clear">清空</string>
+    <string name="explore_popular">热门检索</string>
+    <string name="explore_preview">我的对比篮 · 进入对比台\n%1$s</string>
+    <string name="explore_pool">项目池</string>
+    <string name="explore_track">学习方向</string>
+    <string name="explore_difficulty">学习难度</string>
+    <string name="explore_deploy">部署方式</string>
+    <string name="explore_compose">部署文件</string>
+    <string name="explore_compose_only">仅看 Docker Compose</string>
+    <string name="bento_count">%1$,d 个仓库</string>
+    <string name="bento_privacy">Python</string>
+    <string name="bento_android">Go</string>
+    <string name="bento_agent">AI Agent</string>
+    <string name="bento_server">后端开发</string>
+    <string name="bento_cli">Agent Skill</string>
+    <string name="bento_web">全栈开发</string>
+    <string name="explore_hint">仓库名、描述或技术栈…</string>
     <string name="explore_clear_query">清空搜索词，保留筛选条件</string>
     <string name="explore_submit">搜索</string>
     <string name="explore_filter">筛选</string>
@@ -18,7 +32,7 @@
     <string name="explore_remove">移除筛选条件，%1$s</string>
     <string name="explore_reset">重置筛选</string>
     <string name="explore_cancel">取消</string>
-    <string name="explore_apply">应用</string>
+    <string name="explore_apply">应用筛选</string>
     <string name="explore_sort">排序依据</string>
     <string name="explore_sort_label">按%1$s排序，点击更改</string>
     <string-array name="explore_sorts">
@@ -33,21 +47,75 @@
     <string name="explore_toggle">当前%1$s，点击切换排序方向</string>
     <string name="explore_meta_failed">筛选项加载失败，仍可搜索</string>
     <string name="explore_meta_loading">正在加载筛选项…</string>
-    <string name="explore_meta_retry">重试筛选项</string>
+    <string name="explore_meta_retry">重试</string>
     <string name="explore_loading">正在加载仓库…</string>
-    <string name="explore_empty">没有找到仓库，请尝试移除筛选条件或更换关键词。</string>
+    <string name="explore_empty">未找到相关仓库。试试其他关键词，或按需求找项目。</string>
     <string name="explore_end">已显示全部可用结果</string>
     <string name="explore_more">加载更多</string>
     <string name="explore_page_retry">重试本页</string>
-    <style name="ExploreControl" parent="Outline">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:paddingHorizontal">6dp</item>
-        <item name="android:layout_marginHorizontal">2dp</item>
+    <string name="explore_index">开源仓库索引</string>
+    <string name="explore_results">仓库列表</string>
+    <string name="explore_scenarios">按场景探索</string>
+    <string name="explore_scenario_count">6 大精选</string>
+    <string name="explore_privacy">离线与隐私</string>
+    <string name="explore_android">Android / Kotlin</string>
+    <string name="explore_agent">AI Agent 工具</string>
+    <string name="explore_server">自托管服务</string>
+    <string name="explore_cli">终端与 CLI</string>
+    <string name="explore_web">Web 全栈</string>
+    <string name="explore_keyword_privacy" translatable="false">offline</string>
+    <string name="explore_keyword_android" translatable="false">Kotlin</string>
+    <string name="explore_keyword_agent" translatable="false">AI agent</string>
+    <string name="explore_keyword_server" translatable="false">self-hosted</string>
+    <string name="explore_keyword_cli" translatable="false">CLI</string>
+    <string name="explore_keyword_web" translatable="false">full-stack</string>
+    <string name="explore_cached">筛选项更新失败，显示 %1$s 的缓存</string>
+    <string name="explore_recover">清空搜索与筛选</string>
+    <style name="ExploreControl" parent="V2BtnLine">
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:insetTop">7dp</item>
+        <item name="android:insetBottom">7dp</item>
+        <item name="android:paddingVertical">2dp</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="strokeColor">@color/gs_hair</item>
     </style>
-    <style name="ExploreChoice" parent="Outline">
+    <style name="ExploreChoice" parent="V2BtnLine">
+        <item name="android:layout_width">match_parent</item>
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:paddingHorizontal">16dp</item>
+        <item name="icon">@drawable/ic_chevron_right</item>
+        <item name="iconGravity">end</item>
+        <item name="iconSize">18dp</item>
+        <item name="backgroundTint">@color/gs_subtle</item>
+        <item name="strokeColor">@color/gs_hair</item>
+    </style>
+    <style name="ExploreTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="ExploreTileIcon">
+        <item name="android:layout_width">30dp</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:contentDescription">@null</item>
+        <item name="android:padding">5dp</item>
+        <item name="android:background">@drawable/explore_tile_icon</item>
+    </style>
+    <style name="ExploreTileTitle" parent="Section">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="ExploreTileMeta" parent="V2MetricLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
     </style>
 </resources>

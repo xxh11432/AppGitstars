@@ -1,6 +1,14 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-    <TextView android:id="@+id/matchSnippet" style="@style/MatchText" />
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+    android:layout_marginTop="6dp" android:background="@drawable/bg_card_subtle"
+    android:backgroundTint="@color/gs_slate_bg" android:padding="12dp">
+    <TextView android:id="@+id/matchSnippet" style="@style/V2Mono" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="3"
+        android:lineSpacingExtra="4dp" android:textColor="@color/gs_slate_fg"
+        android:ellipsize="end" android:textIsSelectable="true" android:saveEnabled="false" />
+    <Button android:id="@+id/matchExpand" style="@style/V2BtnLine" android:layout_gravity="end"
+        android:text="@string/match_expand" android:visibility="gone" />
     <Button android:id="@+id/matchSource" style="@style/TextAction" android:layout_width="match_parent"
-        android:gravity="start|center_vertical" android:singleLine="false" android:visibility="gone" />
+        android:gravity="start|center_vertical" android:textColor="@color/gs_link"
+        android:singleLine="false" android:visibility="gone" />
 </LinearLayout>

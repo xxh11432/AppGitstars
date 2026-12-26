@@ -5,49 +5,177 @@
     <string name="detail_share_repo">分享公开仓库</string>
     <string name="detail_invalid">仓库名称无效</string>
     <string name="detail_github">前往 GitHub 查看</string>
+    <string name="detail_source">原站</string>
     <string name="detail_browser_missing">没有可用的浏览器</string>
     <string name="detail_share_missing">无法打开分享面板</string>
     <string name="detail_loading">正在加载仓库信息…</string>
     <string name="detail_missing">仓库暂未收录或已下线</string>
     <string name="detail_no_compare">暂不可加入站内对比</string>
     <string name="detail_retry">重试仓库信息</string>
+    <string name="detail_original">原文：%1$s</string>
     <string name="detail_summary">项目摘要</string>
     <string name="detail_language">语言　%1$s</string>
     <string name="detail_topics">标签　%1$s</string>
-    <string name="detail_license">许可证　%1$s</string>
-    <string name="detail_stats">Star　%1$s　 ·　 Fork　%2$s</string>
-    <string name="detail_issues">未关闭问题　%1$s</string>
+    <string name="detail_license">许可证与商用参考</string>
+    <string name="detail_stars">Stars</string>
+    <string name="detail_forks">Forks</string>
+    <string name="detail_unknown_license">许可证待核实。暂无可确认的许可证，请查看原仓库的授权条款。</string>
+    <string name="detail_check_license">许可条款待核实。请查看 %1$s 对使用、修改与分发的具体要求。</string>
+    <string name="detail_activity">仓库动态</string>
+    <string name="detail_compare">+ 加入对比篮</string>
+    <string name="detail_selected">✓ 已在对比篮</string>
+    <string name="detail_issues">Issues</string>
     <string name="detail_pushed">最近推送　%1$s</string>
     <string name="detail_release">最新版本　%1$s</string>
     <string name="detail_released">发布时间　%1$s</string>
-    <string name="detail_readme">README 摘要</string>
+    <string name="detail_readme">README 精读摘要</string>
+    <string name="detail_readme_original">查看原文 README</string>
     <string name="detail_readme_loading">正在加载摘要…</string>
-    <string name="detail_readme_empty">暂无摘要，前往 GitHub 查看</string>
+    <string name="detail_readme_empty">暂无 README 摘要</string>
     <string name="detail_readme_retry">重试 README 摘要</string>
-    <string name="detail_similar">相似项目</string>
+    <string name="detail_similar">相似替代</string>
     <string name="detail_similar_loading">正在加载相似项目…</string>
     <string name="detail_similar_empty">暂无相似项目</string>
     <string name="detail_similar_retry">重试相似项目</string>
 
+    <string name="detail_overview">概览</string>
+    <string name="detail_digest">README 精读</string>
+    <string name="detail_evidence">选型证据</string>
+    <string name="detail_learn">学习分</string>
+    <string name="detail_size">体积 (KB)</string>
+    <string name="detail_watchers">Watchers</string>
+    <string name="detail_branch">默认分支　%1$s</string>
+    <string name="detail_rules">SPDX 公开规则参考，不构成法律意见</string>
+    <string name="detail_permissive">通常可用于闭源产品，请按原协议保留所需的版权、许可及变更声明。</string>
+    <string name="detail_weak">部分文件或库受开源义务约束。请核对修改、链接和分发条件。</string>
+    <string name="detail_strong">分发受协议覆盖的衍生作品时通常需按同一协议提供源码。AGPL 还涉及网络交互。</string>
+    <string name="detail_allowed">✓ 允许</string>
+    <string name="detail_conditional">! 有条件</string>
+    <string name="detail_restricted">! 强约束</string>
+    <string name="detail_verify">\? 待核验</string>
+    <string name="detail_commerce">商用</string>
+    <string name="detail_modify">修改</string>
+    <string name="detail_distribute">分发</string>
+    <string name="detail_closed">闭源友好</string>
+    <string name="detail_cell">%1$s\n%2$s</string>
+    <string name="detail_momentum">Star 动能 · 近 %1$d 天</string>
+    <string name="detail_range">%1$dD</string>
+    <string name="detail_range_label">查看近 %1$d 天</string>
+    <string name="detail_snapshots">历史快照累积中，暂未提供区间曲线</string>
+    <string name="detail_delta">增量来源　%1$s</string>
+    <string name="detail_heat">近 12 周提交活跃度</string>
+    <string name="detail_primary_language">● 主语言　%1$s · 暂无语言占比</string>
+    <string name="detail_local">本地运行准备清单</string>
+    <string name="detail_detected">✓ 已检测到</string>
+    <string name="detail_absent">— 未检测到</string>
+    <string name="detail_unreported">\? 未上报</string>
+    <string name="detail_signal">%1$s　%2$s</string>
+    <string-array name="detail_signal_names">
+        <item>docker-compose</item><item>Dockerfile</item><item>.env.example</item>
+        <item>依赖清单 (Manifest)</item><item>测试目录 (Tests)</item><item>README 启动说明</item>
+    </string-array>
+    <string name="detail_clone">快速开始 · Git 克隆命令</string>
+    <string name="detail_copy">复制 Git 克隆命令</string>
+    <string name="detail_copied">已复制 Git 克隆命令</string>
+    <string name="detail_copy_failed">暂时无法复制</string>
+    <string name="detail_catalog">Catalog V2 · 仓库信息</string>
+    <string name="detail_catalog_fields">项目池　%1$s\n方向　%2$s\n技能类型　%3$s\n难度　%4$s\n部署方式　%5$s\n学习分　%6$s\n体积 (KB)　%7$s\n模板仓库　%8$s</string>
+    <string name="detail_no_summary">暂无项目摘要</string>
+    <string name="detail_unknown">未上报</string>
+    <string name="detail_template_yes">是</string>
+    <string name="detail_template_no">否</string>
+    <string name="detail_pool_learn">学习项目</string>
+    <string name="detail_pool_frontier">热门风向</string>
+    <string name="detail_pool_skill">Agent Skill</string>
+    <string name="detail_track_backend">后端开发</string>
+    <string name="detail_track_fullstack">全栈开发</string>
+    <string name="detail_track_agent">AI Agent</string>
+
+    <style name="DetailBlock">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:padding">14dp</item>
+    </style>
+    <style name="DetailRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:baselineAligned">false</item>
+    </style>
+    <style name="DetailTab" parent="HistoryTab">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_weight">0</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="DetailSignal" parent="DetailText">
+        <item name="android:background">@drawable/bg_card_subtle</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="DetailPermission" parent="DetailSignal">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="DetailIconAction" parent="V2IconCircle">
+        <item name="android:padding">0dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/gs_ink</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style name="DetailMetric">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">4dp</item>
+    </style>
+    <style name="DetailNumber" parent="V2MetricValue">
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeMaxTextSize">20sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
+    <style name="DetailLabel" parent="V2MetricLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+    </style>
     <style name="DetailText" parent="Body">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">8dp</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
     </style>
     <style name="DetailHeading" parent="Section">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginTop">20dp</item>
     </style>
     <style name="DetailStatus" parent="DetailText">
-        <item name="android:textColor">@color/secondary</item>
+        <item name="android:textColor">@color/gs_sub</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:saveEnabled">false</item>
         <item name="android:accessibilityLiveRegion">polite</item>
         <item name="android:textIsSelectable">true</item>
     </style>
-    <style name="DetailRetry" parent="Outline">
+    <style name="DetailRetry" parent="V2BtnLine">
+        <item name="android:singleLine">false</item>
+        <item name="cornerRadius">32dp</item>
         <item name="android:layout_marginTop">8dp</item>
         <item name="android:visibility">gone</item>
     </style>

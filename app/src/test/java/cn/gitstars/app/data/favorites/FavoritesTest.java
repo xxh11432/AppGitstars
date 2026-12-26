@@ -157,7 +157,12 @@ public class FavoritesTest {
     }
 
     @Test public void pagingUsesRecordIdAndRefreshReadsWebEditsAndEmptyState() throws Exception {
-        f.server.enqueue(json(200, page(2, 21, "first")));
+        JsonObject first = page(2, 21, "first");
+        JsonObject repo = first.getAsJsonArray("items").get(0).getAsJsonObject().getAsJsonObject("repo");
+        repo.addProperty("description", "intro");
+        repo.addProperty("descriptionZh", "收藏简介");
+        repo.addProperty("language", "Kotlin");
+        f.server.enqueue(json(200, first));
         store.loadPage(2);
         assertTrue(store.loadingPage());
         deliver();
@@ -167,6 +172,9 @@ public class FavoritesTest {
         assertEquals(2, store.page());
         assertEquals(2, store.pages());
         assertEquals(List.of(NAME), store.names());
+        assertEquals(7, store.repoId(NAME));
+        assertEquals("收藏简介", store.summary(NAME));
+        assertEquals("Kotlin", store.language(NAME));
         assertEquals(91, store.entry(NAME).status().favoriteId());
         f.server.enqueue(json(500, Json.body()));
         store.loadPage(1);
@@ -177,6 +185,8 @@ public class FavoritesTest {
         store.loadPage(store.requested());
         deliver();
         assertEquals("web", store.entry(NAME).status().note());
+        assertEquals("", store.summary(NAME));
+        assertEquals("", store.language(NAME));
         assertTrue(store.pageError().isEmpty());
         f.server.enqueue(json(200, page(1, 0, null)));
         store.loadPage(1);

@@ -77,8 +77,9 @@ final class DetailApi {
         if (summary != null && !summary.isJsonNull() && !isString(summary)) throw Problem.format();
         String text = isString(summary) ? summary.getAsString().trim() : "";
         if (text.codePoints().allMatch(c -> Character.isWhitespace(c) || Character.isSpaceChar(c))) text = "";
-        // The server's sourceUrl is the GitHub repository root. Rebuild it from the trusted name.
-        return new ReadmeSummary(fullName, text, SafeLinks.github(fullName));
+        JsonElement source = obj.get("sourceUrl");
+        return new ReadmeSummary(fullName, text,
+                SafeLinks.readme(isString(source) ? source.getAsString() : null, fullName));
     }
 
     List<Repo> similar() throws Problem {

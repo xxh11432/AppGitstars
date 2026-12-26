@@ -1,34 +1,58 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:importantForAutofill="noExcludeDescendants">
+    android:orientation="vertical"
+    android:importantForAutofill="noExcludeDescendants">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center_vertical" android:paddingHorizontal="8dp" android:orientation="horizontal">
-        <Button style="@style/TextAction" android:id="@+id/back" android:text="@string/detail_back" />
-        <TextView style="@style/Section" android:id="@+id/heading" android:layout_width="0dp"
-            android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/history_title" />
-        <Button style="@style/TextAction" android:id="@+id/manage" android:text="@string/history_manage" />
+        android:gravity="center_vertical" android:paddingHorizontal="20dp"
+        android:paddingVertical="12dp" android:orientation="horizontal">
+        <ImageButton style="@style/V2IconCircle" android:id="@+id/back"
+            android:src="@drawable/ic_back" android:contentDescription="@string/detail_back" />
+        <TextView style="@style/V3Display" android:id="@+id/heading" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp"
+            android:textSize="20sp" android:text="@string/history_title" />
+        <Button style="@style/TextAction" android:id="@+id/manage" android:text="@string/history_manage"
+            android:paddingHorizontal="8dp" android:textSize="13sp" />
     </LinearLayout>
     <ScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="match_parent"
         android:saveEnabled="false" android:clipToPadding="false">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingBottom="24dp">
-            <TextView style="@style/HistoryBody" android:id="@+id/status" android:paddingVertical="12dp"
-                android:accessibilityLiveRegion="polite" />
-            <Button style="@style/Action" android:id="@+id/login" android:text="@string/history_login" />
+            android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingBottom="24dp">
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/loading" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp" android:indeterminate="true" android:visibility="gone" />
+            <TextView style="@style/HistoryBody" android:id="@+id/status" android:padding="12dp" android:drawablePadding="8dp"
+                app:drawableStartCompat="@drawable/ic_alert" app:drawableTint="@color/gs_sub"
+                android:layout_marginBottom="12dp" android:background="@drawable/bg_card_subtle"
+                android:accessibilityLiveRegion="polite" android:visibility="gone" />
+            <Button style="@style/V2BtnSolid" android:id="@+id/login" android:text="@string/history_login"
+                android:layout_width="match_parent" android:visibility="gone" />
+
             <LinearLayout android:id="@+id/list" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical">
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-                    <Button style="@style/HistoryTab" android:id="@+id/ideas" android:text="@string/history_ideas" />
-                    <Button style="@style/HistoryTab" android:id="@+id/conversations" android:text="@string/history_conversations" />
-                    <Button style="@style/HistoryTab" android:id="@+id/comparisons" android:text="@string/history_comparisons" />
+                    android:orientation="horizontal" android:padding="4dp"
+                    android:background="@drawable/bg_card_subtle">
+                    <androidx.appcompat.widget.AppCompatButton style="@style/HistoryTab"
+                        android:id="@+id/ideas" android:text="@string/history_ideas" />
+                    <androidx.appcompat.widget.AppCompatButton style="@style/HistoryTab"
+                        android:id="@+id/conversations" android:text="@string/history_conversations" />
+                    <androidx.appcompat.widget.AppCompatButton style="@style/HistoryTab"
+                        android:id="@+id/comparisons" android:text="@string/history_comparisons" />
                 </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gs_hair" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:gravity="center_vertical" android:orientation="horizontal">
-                    <TextView style="@style/HistoryBody" android:id="@+id/count" android:layout_width="0dp"
-                        android:layout_weight="1" android:textColor="@color/secondary" />
-                    <Button style="@style/TextAction" android:id="@+id/refresh" android:text="@string/history_refresh" />
+                    <TextView style="@style/HistoryBody" android:id="@+id/count" android:layout_width="0dp" android:fontFamily="monospace"
+                        android:layout_weight="1" android:textColor="@color/gs_muted"
+                        android:textSize="12sp" android:fontFeatureSettings="tnum" />
+                    <Button style="@style/TextAction" android:id="@+id/refresh" android:text="@string/history_refresh"
+                        android:paddingHorizontal="8dp" android:textSize="13sp" />
                 </LinearLayout>
+                <TextView android:id="@+id/empty" style="@style/HistoryBody" android:visibility="gone"
+                    app:drawableTopCompat="@drawable/ic_bookmark" android:drawablePadding="8dp"
+                    android:background="@drawable/bg_dotted_empty" android:padding="24dp"
+                    android:gravity="center" android:text="@string/history_empty" />
                 <LinearLayout android:id="@+id/rows" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:orientation="vertical" />
                 <LinearLayout android:id="@+id/pages" android:layout_width="match_parent"
@@ -39,33 +63,75 @@
                         android:layout_weight="1" android:text="@string/favorites_next" />
                 </LinearLayout>
             </LinearLayout>
+
             <LinearLayout android:id="@+id/detail" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical">
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:background="@drawable/bg_card" android:padding="16dp" android:visibility="gone">
+                <TextView style="@style/V3Tag" android:id="@+id/detailType" android:saveEnabled="false" />
                 <TextView style="@style/Section" android:id="@+id/title" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:saveEnabled="false" android:paddingVertical="12dp" />
+                    android:layout_height="wrap_content" android:saveEnabled="false"
+                    android:textSize="18sp" android:layout_marginTop="8dp" />
                 <LinearLayout android:id="@+id/sharing" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:orientation="vertical"
-                    android:visibility="gone" android:paddingBottom="16dp">
-                    <Button style="@style/Action" android:id="@+id/createShare" android:text="@string/share_create" />
-                    <Button style="@style/Outline" android:id="@+id/previewShare" android:text="@string/share_preview" />
-                    <Button style="@style/Outline" android:id="@+id/revokeShare"
-                        android:textColor="@color/danger" android:text="@string/share_revoke" />
+                    android:visibility="gone" android:layout_marginTop="12dp">
+                    <TextView style="@style/CompareHeading" android:text="@string/share_management"
+                        android:layout_marginBottom="8dp" />
+                    <TextView android:id="@+id/shareStatus" style="@style/V3Tag" android:maxLines="4"
+                        android:drawablePadding="4dp" android:saveEnabled="false"
+                        android:accessibilityLiveRegion="polite" />
+                    <TextView style="@style/HistoryBody" android:text="@string/share_anonymous"
+                        android:layout_marginTop="8dp" android:textColor="@color/gs_gold_text"
+                        android:background="@drawable/compare_warning" android:padding="10dp"
+                        app:drawableStartCompat="@drawable/ic_alert" app:drawableTint="@color/gs_gold_text"
+                        android:drawablePadding="8dp" />
+                    <Button style="@style/V2BtnSolid" android:id="@+id/createShare"
+                        android:layout_width="match_parent" android:layout_marginTop="8dp"
+                        android:text="@string/share_create" app:icon="@drawable/ic_share"
+                        app:iconSize="18dp" app:iconGravity="textStart" />
+                    <Button style="@style/V2BtnLine" android:id="@+id/previewShare"
+                        android:layout_width="match_parent" android:text="@string/share_preview" />
+                    <Button style="@style/V2BtnLine" android:id="@+id/copyShare"
+                        android:layout_width="match_parent" android:text="@string/share_copy" android:visibility="gone" />
+                    <Button style="@style/HistoryDangerAction" android:id="@+id/revokeShare"
+                        android:text="@string/share_revoke" android:visibility="gone" />
                 </LinearLayout>
-                <TextView style="@style/HistoryBody" android:id="@+id/body" />
-                <Button style="@style/Outline" android:id="@+id/matchIdea" android:layout_marginTop="16dp"
-                    android:text="@string/match_idea_entry" android:visibility="gone" />
-                <Button style="@style/Outline" android:id="@+id/remove" android:layout_marginTop="16dp"
-                    android:textColor="@color/danger" />
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginVertical="16dp" android:background="@color/gs_hair" />
+                <TextView style="@style/HistoryBody" android:id="@+id/body" android:fontFeatureSettings="tnum" android:lineSpacingExtra="5dp" />
+                <Button style="@style/V2BtnLine" android:id="@+id/matchIdea" android:layout_marginTop="16dp"
+                    android:layout_width="match_parent" android:text="@string/match_idea_entry" android:visibility="gone" />
+                <Button style="@style/HistoryDangerAction" android:id="@+id/remove"
+                    android:layout_marginTop="16dp" android:visibility="gone" />
             </LinearLayout>
+
             <LinearLayout android:id="@+id/account" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="12dp">
-                <Button style="@style/Outline" android:id="@+id/logout" android:text="@string/history_logout" />
-                <TextView style="@style/Section" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:text="@string/history_danger" android:layout_marginTop="24dp" android:textColor="@color/danger" />
-                <TextView style="@style/HistoryBody" android:text="@string/history_warning" android:paddingVertical="12dp" />
-                <Button style="@style/Outline" android:id="@+id/deleteAccount" android:textColor="@color/danger"
-                    android:text="@string/history_delete_account" />
-                <Button style="@style/Action" android:id="@+id/verify" android:text="@string/history_verify" />
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <LinearLayout android:id="@+id/accountActions" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"
+                    android:background="@drawable/bg_card" android:padding="16dp">
+                    <Button style="@style/HistoryDangerAction" android:id="@+id/logout" android:text="@string/history_logout" />
+                    <View android:layout_width="match_parent" android:layout_height="1dp"
+                        android:layout_marginVertical="16dp" android:background="@color/gs_hair" />
+                    <TextView style="@style/Section" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/history_danger" android:textColor="@color/gs_err"
+                        android:gravity="center_vertical" android:drawablePadding="8dp"
+                        app:drawableStartCompat="@drawable/ic_alert" app:drawableTint="@color/gs_err" />
+                    <TextView style="@style/HistoryBody" android:text="@string/history_warning" android:paddingVertical="12dp" />
+                    <Button style="@style/HistoryDangerAction" android:id="@+id/deleteAccount"
+                        android:text="@string/history_delete_account" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/verification" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"
+                    android:background="@drawable/bg_card" android:padding="16dp" android:visibility="gone">
+                    <TextView style="@style/Section" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" app:drawableStartCompat="@drawable/ic_lock"
+                        android:drawablePadding="8dp" android:gravity="center_vertical"
+                        android:text="@string/history_verification" />
+                    <TextView android:id="@+id/verificationStatus" style="@style/HistoryBody"
+                        android:accessibilityLiveRegion="polite" android:paddingVertical="12dp" />
+                    <Button style="@style/V2BtnSolid" android:id="@+id/verify"
+                        android:layout_width="match_parent" android:text="@string/history_verify" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

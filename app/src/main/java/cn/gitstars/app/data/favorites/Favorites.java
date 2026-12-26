@@ -16,6 +16,7 @@ import cn.gitstars.app.data.detail.RepoDetail;
 import cn.gitstars.app.data.favorites.FavoriteApi.Profile;
 import cn.gitstars.app.data.favorites.FavoriteApi.Quota;
 import cn.gitstars.app.data.favorites.FavoriteApi.Status;
+import cn.gitstars.app.data.repo.Repo;
 import cn.gitstars.app.network.Api;
 import cn.gitstars.app.network.Problem;
 import cn.gitstars.app.network.Work;
@@ -44,7 +45,7 @@ public final class Favorites {
     private String quotaError = "", pageError = "";
     private int page, requested, pages, reloadAfterWrite;
     private List<String> names = Collections.emptyList();
-    private final Map<String, Long> pageRepoIds = new HashMap<>();
+    private final Map<String, Repo> pageRepos = new HashMap<>();
 
     public Favorites(BiConsumer<Api, Problem> expired, Runnable changed) {
         this(Work::run, expired, changed);
@@ -66,7 +67,7 @@ public final class Favorites {
         profile = snapshot == null ? null : FavoriteApi.profile(me);
         entries.clear();
         names = Collections.emptyList();
-        pageRepoIds.clear();
+        pageRepos.clear();
         page = requested = pages = reloadAfterWrite = 0;
         quotaError = pageError = "";
         refreshingQuota = loadingPage = false;
@@ -83,7 +84,9 @@ public final class Favorites {
     public boolean loadingPage() { return loadingPage; }
     public String pageError() { return pageError; }
     public List<String> names() { return names; }
-    public long repoId(String name) { return pageRepoIds.getOrDefault(name, 0L); }
+    public long repoId(String name) { return pageRepos.containsKey(name) ? pageRepos.get(name).id() : 0L; }
+    public String summary(String name) { return pageRepos.containsKey(name) ? pageRepos.get(name).summary() : ""; }
+    public String language(String name) { return pageRepos.containsKey(name) ? pageRepos.get(name).language() : ""; }
     public Entry entry(String name) { return entries.get(name); }
 
     private <T> void request(Work.Source<T> source, Consumer<T> success, Consumer<Problem> failure) {
@@ -134,10 +137,10 @@ public final class Favorites {
             }
             page = number;
             List<String> visible = new ArrayList<>();
-            pageRepoIds.clear();
+            pageRepos.clear();
             for (var item : result.items()) {
                 String name = item.repo().fullName();
-                pageRepoIds.put(name, item.repo().id());
+                pageRepos.put(name, item.repo());
                 Entry current = entries.get(name);
                 if (current == null || !current.writing && current.sequence <= start) {
                     entries.put(name, new Entry(start, item.status(), false, false, ""));

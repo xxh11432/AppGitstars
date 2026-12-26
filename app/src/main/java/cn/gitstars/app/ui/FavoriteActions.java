@@ -1,6 +1,8 @@
 package cn.gitstars.app.ui;
 
 import android.content.Context;
+import android.app.Dialog;
+import android.widget.Button;
 import android.view.LayoutInflater;
 import android.view.WindowManager;
 
@@ -10,6 +12,8 @@ import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
 import cn.gitstars.app.R;
 import cn.gitstars.app.data.Accounts;
@@ -27,7 +31,7 @@ public final class FavoriteActions implements DefaultLifecycleObserver {
     public enum Place { CARD, DETAIL, LIST }
     private final Accounts accounts;
     private final Favorites store;
-    private AlertDialog dialog;
+    private Dialog dialog;
     private String editing;
     private Entry original;
 
@@ -72,6 +76,7 @@ public final class FavoriteActions implements DefaultLifecycleObserver {
                 : retry ? R.string.favorite_retry : !saved ? R.string.favorite_add
                 : place == Place.LIST ? R.string.favorite_remove : R.string.favorite_saved;
         b.toggleFavorite.setText(label);
+        b.toggleFavorite.setIconResource(saved ? R.drawable.ic_bookmark_filled : R.drawable.ic_bookmark);
         b.toggleFavorite.setContentDescription(context.getString(R.string.favorite_button,
                 context.getString(saved && !busy ? R.string.favorite_remove : label), name));
         b.toggleFavorite.setEnabled(!busy && !accounts.state().restoring());
@@ -100,13 +105,14 @@ public final class FavoriteActions implements DefaultLifecycleObserver {
         dismiss();
         editing = name;
         original = entry;
-        dialog = new MaterialAlertDialogBuilder(context).setTitle(R.string.favorite_remove)
+        AlertDialog confirmation = new MaterialAlertDialogBuilder(context).setTitle(R.string.favorite_remove)
                 .setMessage(R.string.favorite_confirm)
                 .setNegativeButton(R.string.favorite_cancel, null)
                 .setPositiveButton(R.string.favorite_remove, (d, which) -> {
                     if (original == entry) store.toggle(name, entry);
                 }).show();
-        AlertDialog confirmation = dialog;
+        dialog = confirmation;
+        confirmation.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(context.getColor(R.color.gs_err));
         confirmation.setOnDismissListener(d -> {
             if (dialog == confirmation) dismiss();
         });
@@ -118,11 +124,18 @@ public final class FavoriteActions implements DefaultLifecycleObserver {
         original = entry;
         var b = DialogFavoriteNoteBinding.inflate(LayoutInflater.from(context));
         b.getRoot().setSaveFromParentEnabled(false);
-        AlertDialog editor = new MaterialAlertDialogBuilder(context).setTitle(R.string.favorite_edit)
-                .setView(b.getRoot()).setNegativeButton(R.string.favorite_cancel, null)
-                .setPositiveButton(R.string.favorite_save, (d, which) -> {
-                    if (original == entry) store.edit(name, entry, b.noteInput.getText().toString());
-                }).create();
+        BottomSheetDialog editor = new BottomSheetDialog(context);
+        editor.setContentView(b.getRoot());
+        editor.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        b.noteRepo.setText(name);
+        b.cancelNote.setOnClickListener(v -> editor.dismiss());
+        Button save = b.getRoot().findViewById(android.R.id.button1);
+        save.setOnClickListener(v -> {
+            if (original == entry && b.noteInput.length() <= FavoriteApi.MAX_NOTE) {
+                store.edit(name, entry, b.noteInput.getText().toString());
+            }
+            editor.dismiss();
+        });
         dialog = editor;
         editor.setOnDismissListener(d -> {
             b.noteInput.getText().clear();
@@ -136,9 +149,10 @@ public final class FavoriteActions implements DefaultLifecycleObserver {
         editor.show();
         Views.watch(b.noteInput, text -> {
             boolean valid = text.length() <= FavoriteApi.MAX_NOTE;
+            b.noteCount.setTextColor(context.getColor(valid ? R.color.gs_muted : R.color.gs_err));
             b.noteCount.setText(context.getString(valid ? R.string.favorite_counter
                     : R.string.favorite_limit, text.length()));
-            editor.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(valid);
+            save.setEnabled(valid);
         });
         b.noteInput.setText(entry.status().note());
         b.noteInput.setSelection(b.noteInput.length());

@@ -58,6 +58,40 @@ public class MatchStreamReducerTest {
         }
     }
 
+    @Test public void missingScoreIsDistinctFromZeroAndEvidenceStaysVerbatim() throws Problem {
+        reducer.event("candidate", """
+                {"repo":{"fullName":"a/b"},"evidence":[{"snippet":"  verbatim  "}]}
+                """, "");
+        reducer.event("candidate", """
+                {"repo":{"fullName":"a/c"},"fit":null}
+                """, "");
+        reducer.event("candidate", """
+                {"repo":{"fullName":"a/d"},"fit":0}
+                """, "");
+        assertNull(last().candidates().get(0).percent());
+        assertNull(last().candidates().get(1).percent());
+        assertEquals(Integer.valueOf(0), last().candidates().get(2).percent());
+        assertEquals("  verbatim  ", last().candidates().get(0).evidence().get(0).snippet());
+    }
+
+    @Test public void indexedAndExternalCandidatesPreferTranslatedDescriptions() throws Problem {
+        reducer.event("candidate", """
+                {"repo":{"id":7,"fullName":"a/b","description":"first","descriptionZh":"中文版",
+                         "repoSummary":"dossier"},"fit":0.9}
+                """, "");
+        reducer.event("candidate", """
+                {"repo":{"fullName":"a/c","description":"second","descriptionZh":"外部项目"},"fit":0.8}
+                """, "");
+        reducer.event("candidate", """
+                {"repo":{"fullName":"a/d","description":"third","descriptionZh":" "},"fit":0.7}
+                """, "");
+        assertEquals("中文版", last().candidates().get(0).displayDescription());
+        assertEquals("first", last().candidates().get(0).repo().description());
+        assertFalse(last().candidates().get(1).indexed());
+        assertEquals("外部项目", last().candidates().get(1).displayDescription());
+        assertEquals("third", last().candidates().get(2).displayDescription());
+    }
+
     @Test public void cacheReplayPreservesServerOrderAndUnknownIsNeverAHit() throws Problem {
         assertFalse(reducer.event("parsed", "{\"requirement\":{},\"ideaId\":null}", ""));
         assertFalse(reducer.event("candidate", """
@@ -89,7 +123,7 @@ public class MatchStreamReducerTest {
         assertTrue(first.indexed());
         assertEquals("sample/first", first.fullName());
         assertEquals("Java", first.repo().language());
-        assertEquals(82, first.percent());
+        assertEquals(Integer.valueOf(82), first.percent());
         assertEquals(0.5, first.breakdown().volume(), 0);
         assertEquals(Status.UNKNOWN, first.conditions().get(0).status());
         assertEquals(Status.MISS, first.conditions().get(1).status());

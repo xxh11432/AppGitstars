@@ -1,54 +1,236 @@
 <resources>
-    <style name="Heading" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:textColor">@color/ink</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0</item>
+    <style name="V3Sans" parent="Body">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">@dimen/gs_text_body</item>
     </style>
+
+    <style name="V3Mono" parent="V2Mono">
+        <item name="android:textSize">@dimen/gs_text_meta</item>
+    </style>
+
+    <style name="V3Display" parent="V2Display">
+        <item name="android:textSize">@dimen/gs_text_display</item>
+    </style>
+
+    <style name="V3Title" parent="Section">
+        <item name="android:textSize">@dimen/gs_text_title</item>
+    </style>
+
+    <style name="V3Section" parent="Section">
+        <item name="android:textSize">@dimen/gs_text_section</item>
+    </style>
+
+    <style name="V3CardTitle" parent="Section">
+        <item name="android:textSize">@dimen/gs_text_card</item>
+    </style>
+
+    <style name="V3GoldButton" parent="V2BtnSolid">
+        <item name="android:minWidth">@dimen/gs_touch_min</item>
+        <item name="android:minHeight">@dimen/gs_touch_min</item>
+        <item name="backgroundTint">@color/gs_gold_bright</item>
+        <item name="android:textColor">@color/gs_on_gold_bright</item>
+        <item name="iconTint">@color/gs_on_gold_bright</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">@dimen/gs_radius_button</item>
+    </style>
+
+    <!-- Static labels. Interactive hosts own the 48dp touch target. -->
+    <style name="V3Tag" parent="V2Pill">
+        <item name="android:textSize">@dimen/gs_text_tag</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="V3TagSage" parent="V3Tag">
+        <item name="android:backgroundTint">@color/gs_sage_bg</item>
+        <item name="android:textColor">@color/gs_sage_fg</item>
+    </style>
+
+    <style name="V3TagNavy" parent="V3Tag">
+        <item name="android:backgroundTint">@color/gs_navy_bg</item>
+        <item name="android:textColor">@color/gs_navy_fg</item>
+    </style>
+
+    <style name="V3TagClay" parent="V3Tag">
+        <item name="android:backgroundTint">@color/gs_clay_bg</item>
+        <item name="android:textColor">@color/gs_clay_fg</item>
+    </style>
+
+    <style name="V3TagTeal" parent="V3Tag">
+        <item name="android:backgroundTint">@color/gs_teal_bg</item>
+        <item name="android:textColor">@color/gs_teal_fg</item>
+    </style>
+
+    <style name="V3TagAmber" parent="V3Tag">
+        <item name="android:backgroundTint">@color/gs_amber_bg</item>
+        <item name="android:textColor">@color/gs_amber_fg</item>
+    </style>
+
+    <style name="V3TagSlate" parent="V3Tag">
+        <item name="android:backgroundTint">@color/gs_slate_bg</item>
+        <item name="android:textColor">@color/gs_slate_fg</item>
+    </style>
+
+    <style name="V2Display" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textColor">@color/gs_ink</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.03</item>
+        <item name="android:textSize">28sp</item>
+    </style>
+
     <style name="Section" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColor">@color/gs_ink</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">15sp</item>
     </style>
+
     <style name="Body" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColor">@color/gs_sub</item>
         <item name="android:lineSpacingExtra">3dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
     </style>
+
     <style name="Brand" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/gs_ink</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/ink</item>
         <item name="android:letterSpacing">-0.03</item>
         <item name="android:drawablePadding">8dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:drawableStart">@drawable/ic_brand</item>
     </style>
-    <style name="Action" parent="Widget.Material3.Button">
+
+    <style name="V2Eyebrow" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">@color/gs_muted</item>
+        <item name="android:textSize">11.5sp</item>
+        <item name="android:letterSpacing">0.05</item>
+    </style>
+
+    <style name="V2Card" parent="Widget.Material3.CardView.Outlined">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">56dp</item>
-        <item name="cornerRadius">16dp</item>
-        <item name="android:textAllCaps">false</item>
+        <item name="cardCornerRadius">@dimen/gs_radius_card</item>
+        <item name="cardBackgroundColor">@color/gs_surface</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/gs_hair</item>
+        <item name="strokeWidth">1dp</item>
     </style>
-    <style name="Outline" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:layout_width">match_parent</item>
+
+    <style name="V2Pill" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">56dp</item>
-        <item name="cornerRadius">16dp</item>
-        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:background">@drawable/bg_pill_neutral</item>
+        <item name="android:textColor">@color/gs_sub</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:paddingHorizontal">7dp</item>
+        <item name="android:paddingVertical">2dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
+
+    <style name="V2PillOk" parent="V2Pill">
+        <item name="android:background">@drawable/bg_pill_ok</item>
+        <item name="android:textColor">@color/gs_ok</item>
+    </style>
+
+    <style name="V2PillErr" parent="V2Pill">
+        <item name="android:background">@drawable/bg_pill_err</item>
+        <item name="android:textColor">@color/gs_err</item>
+    </style>
+
+    <style name="V2Mono" parent="Body">
+        <item name="android:textColor">@color/gs_ink</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <style name="V2MetricValue" parent="Section">
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="V2MetricLabel" parent="V2Eyebrow">
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="V2BtnSolid" parent="Widget.Material3.Button">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">@dimen/gs_radius_md</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="V2BtnLine" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">@dimen/gs_radius_md</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="strokeColor">@color/gs_hair_strong</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="backgroundTint">@color/gs_surface</item>
+    </style>
+
     <style name="TextAction" parent="Widget.Material3.Button.TextButton">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:minWidth">48dp</item>
         <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">@dimen/gs_radius_md</item>
     </style>
+
+    <style name="V2IconCircle" parent="Widget.AppCompat.ImageButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:background">@drawable/bg_btn_ghost_circle</item>
+        <item name="android:foreground">?attr/selectableItemBackgroundBorderless</item>
+        <item name="tint">@color/gs_ink</item>
+    </style>
+
+    <style name="V2UnderlineTab" parent="Widget.Material3.TabLayout">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:background">@color/gs_canvas</item>
+        <item name="tabMinWidth">48dp</item>
+        <item name="tabTextColor">@color/tab_color</item>
+        <item name="tabSelectedTextColor">@color/gs_ink</item>
+        <item name="tabIndicatorColor">@color/gs_ink</item>
+        <item name="tabIndicatorFullWidth">false</item>
+        <item name="tabRippleColor">@color/gs_hair</item>
+    </style>
+
+    <style name="V2NavLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
     <style name="Field" parent="Widget.Material3.TextInputEditText.OutlinedBox">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">54dp</item>
+        <item name="android:textColor">@color/gs_ink</item>
+        <item name="android:minHeight">48dp</item>
         <item name="android:background">@drawable/field</item>
-        <item name="android:textColor">@color/ink</item>
-        <item name="android:textColorHint">@color/secondary</item>
+        <item name="android:textColorHint">@color/gs_muted</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:paddingHorizontal">16dp</item>
         <item name="android:paddingVertical">12dp</item>
         <item name="android:saveEnabled">false</item>

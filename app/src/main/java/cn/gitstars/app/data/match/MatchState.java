@@ -52,7 +52,7 @@ public record MatchState(long generation, Phase phase, Stage stage, Requirement 
         @Override public String toString() { return "Evidence"; }
     }
     public record Breakdown(double semantic, double coverage, double maintenance, double volume) {}
-    public record Candidate(String fullName, Repo repo, double fit, Breakdown breakdown,
+    public record Candidate(String fullName, Repo repo, String displayDescription, Double fit, Breakdown breakdown,
                             List<String> reasons, List<String> risks, List<Check> conditions,
                             List<Evidence> evidence) {
         public Candidate {
@@ -62,7 +62,7 @@ public record MatchState(long generation, Phase phase, Stage stage, Requirement 
             evidence = copy(evidence);
         }
         public boolean indexed() { return repo != null; }
-        public long percent() { return Math.round(fit * 100); }
+        public Integer percent() { return fit == null ? null : (int) Math.round(fit * 100); }
         @Override public String toString() { return "Candidate"; }
     }
 }

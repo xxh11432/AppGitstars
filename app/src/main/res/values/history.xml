@@ -1,5 +1,5 @@
 <resources>
-    <string name="history_title">私人历史</string>
+    <string name="history_title">历史与账号</string>
     <string name="history_manage">账号管理</string>
     <string name="history_guest">登录后可查看私人历史和管理账号。</string>
     <string name="history_restoring">正在核实登录状态…</string>
@@ -11,7 +11,10 @@
     <string name="history_refresh">刷新</string>
     <string name="history_empty">暂无记录</string>
     <string name="history_loading">正在处理…</string>
-    <string name="history_open">查看详情，%1$s，%2$s，%3$s</string>
+    <string name="history_open">查看%1$s详情，%2$s，%3$s，%4$s</string>
+    <string name="history_shared">已开启只读分享</string>
+    <string name="history_private">私人对比</string>
+    <string name="history_verification">核实账号状态</string>
     <string name="history_upgrade">此对比使用了无法识别的版本，请升级 GitStars 后再查看。</string>
     <string name="history_remove_conversation">删除会话</string>
     <string name="history_remove_comparison">删除对比</string>
@@ -21,7 +24,7 @@
     <string name="history_danger">危险操作</string>
     <string name="history_logout">退出登录</string>
     <string name="history_delete_account">删除账号</string>
-    <string name="history_warning">将永久删除 GitStars 账号及手机号、微信和 GitHub 绑定，并清除收藏、想法、会话、对比、画像和用量。\n\n删除对手机和网页同时生效，无法撤销。不会删除外部手机号、微信账号或 GitHub 账号。</string>
+    <string name="history_warning">将永久删除 GitStars 账号及邮箱和 GitHub 绑定，并清除收藏、想法、会话、对比、画像和用量。\n\n删除对手机和网页同时生效，无法撤销。不会删除邮箱或 GitHub 账号。</string>
     <string name="history_input">手动输入“删除”以确认</string>
     <string name="history_verify">手动核实旧会话</string>
     <style name="HistoryBody" parent="Body">
@@ -33,8 +36,16 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:paddingHorizontal">6dp</item>
-        <item name="android:backgroundTint">@color/muted</item>
-        <item name="android:textColor">@color/secondary</item>
-        <item name="android:layout_marginHorizontal">2dp</item>
+        <item name="android:background">@drawable/history_tab</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:textColor">@color/tab_color</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="HistoryDangerAction" parent="V2BtnLine">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:textColor">@color/gs_err</item>
+        <item name="backgroundTint">@color/gs_err_bg</item>
+        <item name="strokeColor">@color/gs_err_border</item>
     </style>
 </resources>

@@ -1,0 +1,30 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/EcoColumn" android:orientation="vertical" android:layout_height="match_parent">
+    <LinearLayout style="@style/EcoRow" android:paddingHorizontal="16dp" android:paddingVertical="6dp">
+        <ImageButton android:id="@+id/back" style="@style/V2IconCircle"
+            android:src="@drawable/ic_back" android:contentDescription="@string/detail_back" />
+        <TextView android:id="@+id/heading" style="@style/V3Title" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:fontFeatureSettings="tnum" />
+        <CheckBox android:id="@+id/savedOnly" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:textSize="12sp" android:text="@string/skill_saved_only" />
+    </LinearLayout>
+    <LinearLayout style="@style/EcoRow" android:layout_marginHorizontal="16dp" android:background="@drawable/explore_search">
+        <EditText android:id="@+id/search" style="@style/EcoSearch" android:importantForAutofill="no" android:hint="@string/skill_search" />
+        <ImageButton android:id="@+id/clearSearch" style="@style/V2IconCircle" android:visibility="gone"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_cross"
+            android:contentDescription="@string/eco_clear" />
+    </LinearLayout>
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none" android:layout_marginTop="6dp" android:paddingHorizontal="16dp" android:clipToPadding="false">
+        <LinearLayout android:id="@+id/kinds" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </HorizontalScrollView>
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none" android:paddingHorizontal="16dp" android:clipToPadding="false">
+        <LinearLayout android:id="@+id/hosts" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </HorizontalScrollView>
+    <TextView android:id="@+id/scope" style="@style/EcoBody" android:paddingHorizontal="16dp"
+        android:textSize="11sp" android:layout_marginTop="0dp" android:accessibilityLiveRegion="polite" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/results" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:paddingHorizontal="16dp"
+        android:clipToPadding="false" android:paddingBottom="18dp" />
+</LinearLayout>

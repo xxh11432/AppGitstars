@@ -22,8 +22,8 @@ import static org.junit.Assert.*;
 public final class AuthFixture implements AutoCloseable {
     public final MockWebServer server = new MockWebServer();
     public final String session = random(), token = random(), rotated = random(), next = random();
-    public final String challenge = random(), ticket = random(), state = random(), appId = random();
-    public final String phone = "13" + digits(9), code = "0" + digits(5);
+    public final String challenge = random(), ticket = random(), state = random(), clientId = random(), pkce = random();
+    public final String email = "dev+" + digits(9) + "@example.org", code = "0" + digits(5);
 
     public AuthFixture() throws IOException {
         server.start(InetAddress.getByName("127.0.0.1"), 0);
@@ -65,8 +65,9 @@ public final class AuthFixture implements AutoCloseable {
         return json(202, data);
     }
 
-    public void wechat(String id, String nonce) {
-        server.enqueue(json(200, Json.body("state", nonce, "appId", id, "expiresIn", "120")));
+    public void github(String redirect, String nonce) {
+        server.enqueue(json(200, Json.body("state", nonce, "clientId", clientId, "expiresIn", "120",
+                "codeChallenge", pkce, "redirectUri", redirect)));
     }
 
     public void newIdentity() {

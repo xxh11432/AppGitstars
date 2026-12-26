@@ -1,22 +1,31 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:layout_marginTop="18dp" android:importantForAccessibility="no" app:cardBackgroundColor="@color/paper"
-    app:cardCornerRadius="16dp" app:cardElevation="0dp" app:strokeColor="@color/line" app:strokeWidth="1dp">
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/V2Card"
+    android:layout_marginTop="12dp" android:importantForAccessibility="no">
     <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:padding="16dp">
-        <Button android:id="@+id/matchRepo" style="@style/Outline" android:gravity="start|center_vertical"
-            android:paddingHorizontal="12dp" android:singleLine="false" />
-        <TextView android:id="@+id/matchFit" style="@style/MatchLabel" android:textColor="@color/brand" />
-        <Button android:id="@+id/matchCompare" style="@style/Outline" android:visibility="gone" />
+        android:layout_height="wrap_content" android:padding="14dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <cn.gitstars.app.ui.widget.ScoreRingView android:id="@+id/fitRing"
+                android:layout_width="54dp" android:layout_height="54dp" android:importantForAccessibility="no" />
+            <Button android:id="@+id/matchRepo" style="@style/TextAction"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp"
+                android:gravity="start|center_vertical" android:minHeight="48dp" android:textColor="@color/gs_ink"
+                android:fontFamily="monospace" android:textStyle="bold" android:textSize="15sp"
+                android:paddingHorizontal="6dp" android:singleLine="false" android:letterSpacing="0" />
+        </LinearLayout>
+        <TextView android:id="@+id/matchFit" style="@style/V3TagSage" android:layout_marginVertical="6dp" />
+        <TextView android:id="@+id/matchDescription" style="@style/MatchText"
+            android:maxLines="3" android:ellipsize="end" android:visibility="gone" />
+        <TextView style="@style/MatchLabel" android:text="@string/match_checks" />
+        <TextView android:id="@+id/matchChecks" style="@style/MatchText" android:lineSpacingExtra="6dp" />
         <TextView style="@style/MatchLabel" android:text="@string/match_reasons" />
         <TextView android:id="@+id/matchReasons" style="@style/MatchText" />
         <TextView style="@style/MatchLabel" android:text="@string/match_risks" />
         <TextView android:id="@+id/matchRisks" style="@style/MatchText" />
-        <TextView style="@style/MatchLabel" android:text="@string/match_checks" />
-        <TextView android:id="@+id/matchChecks" style="@style/MatchText" />
         <TextView style="@style/MatchLabel" android:text="@string/match_evidence" />
         <LinearLayout android:id="@+id/matchEvidence" android:orientation="vertical"
             android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <Button android:id="@+id/matchCompare" style="@style/V2BtnLine" android:layout_gravity="end"
+            android:layout_marginTop="8dp" app:cornerRadius="24dp" android:visibility="gone" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

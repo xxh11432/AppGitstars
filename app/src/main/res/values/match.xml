@@ -1,5 +1,19 @@
 <resources>
-    <string name="match_title">AI 找项目</string>
+    <string name="match_no_fit">参考匹配度 —</string>
+    <string name="step_understand">理解需求</string>
+    <string name="step_retrieve">检索证据</string>
+    <string name="step_answer">生成建议</string>
+    <string name="step_label">%1$s %2$s</string>
+    <string-array name="match_suggestions">
+        <item>支持离线使用</item><item>优先 Java</item><item>可自托管</item><item>无需注册</item>
+    </string-array>
+    <string-array name="chat_suggestions">
+        <item>如何本地部署？</item><item>商用有哪些限制？</item><item>有哪些替代项目？</item>
+    </string-array>
+    <string name="match_title">智能找项目</string>
+    <string name="match_status">按需求选型</string>
+    <string name="match_expand">展开证据</string>
+    <string name="match_collapse">收起证据</string>
     <string name="match_back">返回</string>
     <string name="match_guest">登录后可描述需求，查看候选项目和匹配依据。</string>
     <string name="match_login">去登录</string>
@@ -27,7 +41,7 @@
     <string name="match_failed">匹配失败</string>
     <string name="match_exhausted">对话与匹配共用额度已用完，仍可请求已有结果。</string>
     <string name="match_reference">请求编号 %1$s</string>
-    <string name="match_goal">匹配目标</string>
+    <string name="match_goal">已解析你的选型条件</string>
     <string name="match_degraded">未能完整解析需求，请核实以下条件。</string>
     <string name="match_must">必要条件</string>
     <string name="match_should">偏好</string>
@@ -48,12 +62,37 @@
     <string name="match_missing">信息不足</string>
     <string name="match_no_browser">无法打开该链接</string>
 
+    <style name="MatchBriefOk" parent="V2PillOk">
+        <item name="android:drawableStart">@drawable/ic_check</item>
+        <item name="android:drawableTint">@color/gs_ok</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:maxLines">2147483647</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+    </style>
+    <style name="MatchBriefNeutral" parent="V2Pill">
+        <item name="android:maxLines">2147483647</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+    </style>
+    <style name="MatchBriefErr" parent="V2PillErr">
+        <item name="android:drawableStart">@drawable/ic_cross</item>
+        <item name="android:drawableTint">@color/gs_err</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:maxLines">2147483647</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+    </style>
     <style name="MatchText" parent="Body">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">4dp</item>
     </style>
     <style name="MatchLabel" parent="Section">
+        <item name="android:textSize">13sp</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">12dp</item>

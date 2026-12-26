@@ -1,12 +1,17 @@
 package cn.gitstars.app.ui.history;
 
 import android.app.Activity;
+import android.app.Dialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PersistableBundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -20,10 +25,13 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import cn.gitstars.app.R;
 import cn.gitstars.app.data.Accounts;
+import cn.gitstars.app.data.detail.SafeLinks;
 import cn.gitstars.app.data.history.AccountDeletion;
 import cn.gitstars.app.data.history.HistoryApi.Detail;
 import cn.gitstars.app.data.history.HistoryApi.Entry;
@@ -33,6 +41,7 @@ import cn.gitstars.app.data.history.HistoryRepository;
 import cn.gitstars.app.databinding.ActivityHistoryBinding;
 import cn.gitstars.app.databinding.DialogDeleteAccountBinding;
 import cn.gitstars.app.databinding.ItemHistoryEntryBinding;
+import cn.gitstars.app.databinding.SheetShareActionBinding;
 import cn.gitstars.app.ui.Views;
 import cn.gitstars.app.ui.login.LoginActivity;
 import cn.gitstars.app.ui.match.MatchActivity;
@@ -50,7 +59,8 @@ public final class HistoryActivity extends AppCompatActivity {
     private Page renderedPage;
     private Detail renderedDetail;
     private boolean managing;
-    private AlertDialog dialog;
+    private enum ShareAction { CREATE, COPY, REVOKE }
+    private Dialog dialog;
     private DialogDeleteAccountBinding draft;
 
     public static void open(Context context) {
@@ -91,8 +101,9 @@ public final class HistoryActivity extends AppCompatActivity {
         b.next.setOnClickListener(v -> store.move(1));
         b.refresh.setOnClickListener(v -> store.refresh());
         b.remove.setOnClickListener(v -> confirmRemoval());
-        b.createShare.setOnClickListener(v -> confirmSharing(false));
-        b.revokeShare.setOnClickListener(v -> confirmSharing(true));
+        b.createShare.setOnClickListener(v -> confirmSharing(ShareAction.CREATE));
+        b.copyShare.setOnClickListener(v -> confirmSharing(ShareAction.COPY));
+        b.revokeShare.setOnClickListener(v -> confirmSharing(ShareAction.REVOKE));
         b.previewShare.setOnClickListener(v -> {
             if (store.shareable() && !store.busy()) {
                 startActivity(new Intent(this, SharedCompareActivity.class)
@@ -150,30 +161,38 @@ public final class HistoryActivity extends AppCompatActivity {
         show(b.list, list);
         show(b.detail, member && !managing && store.detail() != null);
         show(b.account, member && managing);
-        show(b.logout, !deletion.active());
-        show(b.deleteAccount, !deletion.active());
+        show(b.accountActions, !deletion.active());
         b.deleteAccount.setEnabled(!store.busy());
+        b.deleteAccount.setAlpha(store.busy() ? 0.5f : 1f);
+        show(b.verification, deletion.active());
+        b.verificationStatus.setText(deletion.notice());
         show(b.verify, deletion.phase() == AccountDeletion.Phase.PENDING);
+        show(b.loading, account.restoring() || store.busy());
         String message = store.notice();
         if (!member) {
             message = account.notice().isEmpty() ? getString(account.restoring()
                     ? R.string.history_restoring : R.string.history_guest) : account.notice();
-        } else if (deletion.active()) message = deletion.notice();
+        } else if (deletion.active()) message = "";
         else if (store.busy() && message.isEmpty()) message = getString(R.string.history_loading);
         b.status.setText(message);
         show(b.status, !message.isEmpty());
         renderPage(store.page());
         renderDetail(store.detail());
-        if (!message.isEmpty()) b.scroll.scrollTo(0, 0);
+        if (!message.isEmpty() || deletion.active()) b.scroll.scrollTo(0, 0);
         if (getLifecycle().getCurrentState() == Lifecycle.State.RESUMED) sendIfReady();
     }
 
     private void tab(Button button, Kind kind) {
-        boolean selected = store.kind() == kind;
-        button.setSelected(selected);
+        button.setSelected(store.kind() == kind);
         button.setEnabled(!store.busy());
-        button.setTextColor(getColor(selected ? R.color.on_tint : R.color.secondary));
-        button.setBackgroundTintList(ColorStateList.valueOf(getColor(selected ? R.color.tint : R.color.muted)));
+    }
+
+    private int kindLabel() {
+        return switch (store.kind()) {
+            case IDEAS -> R.string.history_ideas;
+            case CONVERSATIONS -> R.string.history_conversations;
+            case COMPARISONS -> R.string.history_comparisons;
+        };
     }
 
     private void renderPage(Page page) {
@@ -181,6 +200,7 @@ public final class HistoryActivity extends AppCompatActivity {
         tab(b.conversations, Kind.CONVERSATIONS);
         tab(b.comparisons, Kind.COMPARISONS);
         b.refresh.setEnabled(!store.busy());
+        show(b.empty, page != null && page.items().isEmpty() && !store.busy());
         show(b.pages, page != null && (page.hasNext() || page.page() > 1));
         b.previous.setEnabled(!store.busy() && page != null && page.page() > 1);
         b.next.setEnabled(!store.busy() && page != null && page.hasNext());
@@ -188,15 +208,18 @@ public final class HistoryActivity extends AppCompatActivity {
             renderedPage = page;
             b.scroll.scrollTo(0, 0);
             b.rows.removeAllViews();
-            b.count.setText(page == null ? "" : page.items().isEmpty() ? getString(R.string.history_empty)
-                    : getString(R.string.history_page, page.page(), page.total()));
+            b.count.setText(page == null ? "" : getString(R.string.history_page, page.page(), page.total()));
             if (page != null) for (Entry item : page.items()) {
                 var row = ItemHistoryEntryBinding.inflate(getLayoutInflater(), b.rows, false);
+                row.typeBadge.setText(kindLabel());
+                HistoryBadges.category(row.typeBadge, store.kind());
                 row.title.setText(item.title());
                 row.summary.setText(item.summary());
+                show(row.summary, !item.summary().isEmpty());
                 row.time.setText(item.time());
+                show(row.time, !item.time().isEmpty());
                 row.getRoot().setContentDescription(getString(R.string.history_open,
-                        item.title(), item.summary(), item.time()));
+                        getString(kindLabel()), item.title(), item.summary(), item.time()));
                 row.getRoot().setOnClickListener(v -> store.open(item));
                 b.rows.addView(row.getRoot());
             }
@@ -206,18 +229,26 @@ public final class HistoryActivity extends AppCompatActivity {
 
     private void renderDetail(Detail detail) {
         show(b.sharing, store.shareable());
-        show(b.revokeShare, store.shared());
-        b.createShare.setText(store.shared() ? R.string.share_again : R.string.share_create);
-        b.previewShare.setText(store.shared() ? R.string.share_open : R.string.share_preview);
+        boolean shared = store.shared();
+        show(b.revokeShare, shared);
+        show(b.copyShare, shared);
+        b.copyShare.setEnabled(!store.busy());
+        HistoryBadges.visibility(b.shareStatus, store);
+        b.createShare.setText(shared ? R.string.share_again : R.string.share_create);
+        b.previewShare.setText(shared ? R.string.share_open : R.string.share_preview);
         b.createShare.setEnabled(!store.busy());
         b.previewShare.setEnabled(!store.busy());
         b.revokeShare.setEnabled(!store.busy());
+        b.revokeShare.setAlpha(store.busy() ? 0.5f : 1f);
         b.remove.setEnabled(!store.busy());
+        b.remove.setAlpha(store.busy() ? 0.5f : 1f);
         b.matchIdea.setEnabled(!store.busy());
         show(b.matchIdea, detail != null && store.kind() == Kind.IDEAS && detail.id() > 0);
         if (renderedDetail == detail) return;
         renderedDetail = detail;
         b.scroll.scrollTo(0, 0);
+        b.detailType.setText(kindLabel());
+        HistoryBadges.category(b.detailType, store.kind());
         b.title.setText(detail == null ? "" : detail.title());
         b.body.setText(detail == null ? "" : detail.upgradeRequired()
                 ? getString(R.string.history_upgrade) : detail.body());
@@ -226,22 +257,66 @@ public final class HistoryActivity extends AppCompatActivity {
                 ? R.string.history_remove_conversation : R.string.history_remove_comparison);
     }
 
-    private void confirmSharing(boolean revoke) {
-        if (!store.shareable() || store.busy() || dialog != null || revoke && !store.shared()) return;
+    private void confirmSharing(ShareAction action) {
+        if (!store.shareable() || store.busy() || dialog != null
+                || action != ShareAction.CREATE && !store.shared()) return;
         Detail target = store.detail();
-        dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(revoke ? R.string.share_revoke : R.string.share_warning)
-                .setMessage(revoke ? R.string.share_revoke_message : R.string.share_disclosure)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(revoke ? R.string.share_revoke_confirm : R.string.share_confirm, (d, which) -> {
-                    if (dialog != d) return;
-                    if (revoke) store.confirmRevoke(target);
-                    else store.confirmShare(target);
-                }).create();
-        showDialogSecurely();
-        int height = Math.round(48 * getResources().getDisplayMetrics().density);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setMinimumHeight(height);
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setMinimumHeight(height);
+        var sheet = new BottomSheetDialog(this);
+        dialog = sheet;
+        var content = SheetShareActionBinding.inflate(getLayoutInflater());
+        privateView(content.getRoot());
+        sheet.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        sheet.setContentView(content.getRoot());
+        sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        content.shareActionTitle.setText(switch (action) {
+            case CREATE -> R.string.share_warning;
+            case COPY -> R.string.share_copy;
+            case REVOKE -> R.string.share_revoke;
+        });
+        content.shareActionText.setText(switch (action) {
+            case CREATE -> R.string.share_disclosure;
+            case COPY -> R.string.share_copy_warning;
+            case REVOKE -> R.string.share_revoke_message;
+        });
+        Button confirm = content.getRoot().findViewById(android.R.id.button1);
+        confirm.setText(switch (action) {
+            case CREATE -> R.string.share_confirm;
+            case COPY -> R.string.share_copy;
+            case REVOKE -> R.string.share_revoke_confirm;
+        });
+        if (action == ShareAction.REVOKE) {
+            confirm.setTextColor(getColor(R.color.gs_err));
+            confirm.setBackgroundTintList(ColorStateList.valueOf(getColor(R.color.gs_err_bg)));
+        }
+        confirm.setOnClickListener(v -> {
+            if (dialog != sheet || store.detail() != target) return;
+            dismiss();
+            switch (action) {
+                case CREATE -> store.confirmShare(target);
+                case COPY -> store.confirmCopy(target, this::copyLink);
+                case REVOKE -> store.confirmRevoke(target);
+            }
+        });
+        content.getRoot().findViewById(android.R.id.button2).setOnClickListener(v -> sheet.dismiss());
+        sheet.setOnDismissListener(closed -> {
+            if (dialog == closed) dialog = null;
+        });
+        sheet.show();
+    }
+
+    private void copyLink(String url) {
+        if (!SafeLinks.isHttps(url) || isFinishing() || generation != store.generation()
+                || !session.accounts.state().signedIn() || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
+        var clip = ClipData.newPlainText(getString(R.string.share_readonly), url);
+        var options = new PersistableBundle();
+        options.putBoolean("android.content.extra.IS_SENSITIVE", true);
+        clip.getDescription().setExtras(options);
+        try {
+            getSystemService(ClipboardManager.class).setPrimaryClip(clip);
+            Toast.makeText(this, R.string.share_copied, Toast.LENGTH_SHORT).show();
+        } catch (SecurityException denied) {
+            Toast.makeText(this, R.string.detail_copy_failed, Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override protected void onPostResume() {
@@ -264,14 +339,14 @@ public final class HistoryActivity extends AppCompatActivity {
     private void confirmRemoval() {
         Detail target = store.detail();
         if (target == null || dialog != null || store.busy()) return;
-        dialog = new MaterialAlertDialogBuilder(this).setTitle(b.remove.getText())
+        dialog = new MaterialAlertDialogBuilder(this).setIcon(R.drawable.ic_alert).setTitle(b.remove.getText())
                 .setMessage(store.kind() == Kind.CONVERSATIONS
                         ? R.string.history_confirm_conversation : R.string.history_confirm_comparison)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.history_confirm, (d, which) -> {
                     if (dialog == d) store.confirmRemoval(target);
                 }).create();
-        showDialogSecurely();
+        showDestructiveDialog();
     }
 
     private void confirmAccount() {
@@ -282,8 +357,8 @@ public final class HistoryActivity extends AppCompatActivity {
         dialog = new MaterialAlertDialogBuilder(this).setTitle(R.string.history_delete_account)
                 .setView(draft.getRoot()).setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.history_confirm, null).create();
-        showDialogSecurely();
-        Button submit = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        showDestructiveDialog();
+        Button submit = ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_POSITIVE);
         submit.setEnabled(false);
         Views.watch(draft.confirmation, input -> submit.setEnabled(store.deletion().canSubmit(input)));
         submit.setOnClickListener(v -> {
@@ -294,18 +369,27 @@ public final class HistoryActivity extends AppCompatActivity {
         });
     }
 
-    private void showDialogSecurely() {
+    private void showDestructiveDialog() {
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.getWindow().setGravity(Gravity.BOTTOM);
+        dialog.getWindow().setBackgroundDrawableResource(R.drawable.bg_sheet);
         dialog.setOnDismissListener(closed -> {
             if (dialog == closed) dismiss();
         });
         dialog.show();
+        int height = Math.round(48 * getResources().getDisplayMetrics().density);
+        Button positive = ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_POSITIVE);
+        positive.setMinimumHeight(height);
+        positive.setTextColor(new ColorStateList(
+                new int[][]{{-android.R.attr.state_enabled}, {}},
+                new int[]{getColor(R.color.gs_muted), getColor(R.color.gs_err)}));
+        ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_NEGATIVE).setMinimumHeight(height);
     }
 
     private void dismiss() {
         if (draft != null) draft.confirmation.setText("");
         draft = null;
-        AlertDialog closing = dialog;
+        Dialog closing = dialog;
         dialog = null;
         if (closing != null) closing.dismiss();
     }

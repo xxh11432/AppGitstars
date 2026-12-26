@@ -13,6 +13,19 @@
     <string name="share_chooser">分享只读对比</string>
     <string name="share_unavailable">无法打开系统分享面板，请稍后再试</string>
     <string name="share_readonly">只读对比</string>
+    <string name="share_dimensions">逐项对比与原文证据</string>
+    <string name="share_evidence">查看原文证据</string>
     <string name="share_expired">分享链接已失效或不存在</string>
     <string name="share_unavailable_preview">预览已结束，请返回详情重新打开</string>
+    <string name="share_copy">复制只读链接</string>
+    <string name="share_copied">已复制只读链接</string>
+    <string name="share_copy_warning">任何获得链接的人都能匿名阅读对比结果。复制后，剪贴板可能被其他应用读取。撤销链接无法收回已复制的内容。</string>
+    <string name="share_management">只读分享管理</string>
+    <string name="share_preview_status">仅供预览 · 尚未发布</string>
+    <string name="share_public_status">匿名只读 · 已发布</string>
+    <string name="share_revoked">已撤销 · 旧链接已失效</string>
+    <string name="share_checking">撤销后正在核验</string>
+    <string name="share_uncertain">旧链接失效情况待核验</string>
+    <string name="share_accessible">警告 · 旧链接仍可访问</string>
+    <string name="share_anonymous">持有链接的任何人都能匿名查看对比结果。分享前请先预览。</string>
 </resources>

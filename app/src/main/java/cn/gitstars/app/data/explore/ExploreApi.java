@@ -59,7 +59,8 @@ final class ExploreApi {
     ExplorePage page(ExploreQuery query, int page) throws Problem {
         HttpUrl.Builder url = base().addPathSegment("repos");
         if (!query.keyword().isEmpty()) url.addQueryParameter("q", query.keyword());
-        query.filters().forEach((key, value) -> url.addQueryParameter(key.key, value));
+        // ExploreQuery removes blank values. Use only the enum's wire key (poolType is response-only).
+        query.filters().forEach((filter, value) -> url.addQueryParameter(filter.key, value));
         url.addQueryParameter("sort", query.sort().key)
                 .addQueryParameter("order", query.ascending() ? "asc" : "desc")
                 .addQueryParameter("page", Integer.toString(page))

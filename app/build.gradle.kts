@@ -1,12 +1,21 @@
 import java.net.URI
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
 }
 
-fun endpoint(key: String, local: Boolean = false): String {
-    val value = providers.gradleProperty(key).orElse(providers.environmentVariable(key))
-        .getOrElse("").trim()
+fun localDebugGateway(): String {
+    val file = rootProject.file("local.properties")
+    if (!file.isFile) return ""
+    val properties = Properties()
+    file.inputStream().use { properties.load(it) }
+    return properties.getProperty("GITSTARS_TEST_URL", "")
+}
+
+fun endpoint(key: String, local: Boolean = false, defaultUrl: String = ""): String {
+    val configured = providers.gradleProperty(key).orElse(providers.environmentVariable(key)).orNull
+    val value = (configured ?: if (local) localDebugGateway() else defaultUrl).trim()
     if (value.isEmpty()) return "\"\""
     val uri = runCatching { URI(value) }.getOrNull()
     require(uri != null && uri.host != null && uri.rawUserInfo == null &&
@@ -17,12 +26,6 @@ fun endpoint(key: String, local: Boolean = false): String {
         "$key 必须是 HTTPS 网关根地址，不能含凭据、路径、查询或片段"
     }
     return "\"${value.trimEnd('/')}/\""
-}
-
-fun mobileId(key: String): String {
-    val id = providers.gradleProperty(key).orElse(providers.environmentVariable(key)).getOrElse("").trim()
-    require(id.isEmpty() || id.matches(Regex("wx[A-Za-z0-9_-]{6,64}"))) { "Invalid WeChat AppID" }
-    return "\"${id}\""
 }
 
 android {
@@ -49,22 +52,20 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            buildConfigField("String", "WECHAT_APP_ID", mobileId("GITSTARS_TEST_WECHAT_APP_ID"))
             buildConfigField("String", "GATEWAY", endpoint("GITSTARS_TEST_URL", local = true))
         }
         create("staging") {
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
             matchingFallbacks += listOf("release")
-            buildConfigField("String", "WECHAT_APP_ID", mobileId("GITSTARS_STAGING_WECHAT_APP_ID"))
             buildConfigField("String", "GATEWAY", endpoint("GITSTARS_STAGING_URL"))
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            buildConfigField("String", "WECHAT_APP_ID", mobileId("GITSTARS_RELEASE_WECHAT_APP_ID"))
-            buildConfigField("String", "GATEWAY", endpoint("GITSTARS_RELEASE_URL"))
+            buildConfigField("String", "GATEWAY",
+                endpoint("GITSTARS_RELEASE_URL", defaultUrl = "https://www.gitstars.cn/"))
         }
     }
     compileOptions {
@@ -76,7 +77,6 @@ android {
 dependencies {
     implementation(libs.okhttp)
     implementation(libs.gson)
-    implementation(libs.wechat)
     implementation(libs.livedata)
     implementation(libs.viewmodel)
     testImplementation(libs.mockwebserver)

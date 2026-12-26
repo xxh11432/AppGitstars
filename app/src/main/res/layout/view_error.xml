@@ -1,10 +1,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:gravity="center" android:padding="20dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical" android:gravity="center"
+    android:background="@drawable/bg_dotted_empty" android:padding="20dp"
     android:layout_width="match_parent" android:layout_height="wrap_content">
-    <TextView android:id="@+id/message" android:text="@string/error_general"
+    <TextView android:id="@+id/message" android:text="@string/error_general" style="@style/Body"
         android:gravity="center" android:accessibilityLiveRegion="polite"
+        app:drawableTopCompat="@drawable/ic_alert" app:drawableTint="@color/gs_err"
+        android:drawablePadding="12dp" android:textIsSelectable="true"
         android:layout_width="wrap_content" android:layout_height="wrap_content" />
-    <Button android:id="@+id/retry" android:text="@string/retry"
-        android:layout_marginTop="12dp" android:minHeight="48dp"
-        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button android:id="@+id/retry" style="@style/V2BtnSolid"
+        android:text="@string/retry" android:layout_marginTop="12dp" />
 </LinearLayout>

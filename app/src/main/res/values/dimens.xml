@@ -1,0 +1,31 @@
+<resources>
+    <dimen name="gs_space_4">4dp</dimen>
+    <dimen name="gs_space_8">8dp</dimen>
+    <dimen name="gs_space_12">12dp</dimen>
+    <dimen name="gs_space_16">16dp</dimen>
+    <dimen name="gs_space_18">18dp</dimen>
+    <dimen name="gs_space_20">20dp</dimen>
+    <dimen name="gs_space_24">24dp</dimen>
+    <dimen name="gs_space_32">32dp</dimen>
+    <dimen name="gs_touch_min">48dp</dimen>
+
+    <dimen name="gs_text_display">27sp</dimen>
+    <dimen name="gs_text_title">19sp</dimen>
+    <dimen name="gs_text_section">14.5sp</dimen>
+    <dimen name="gs_text_card">14.5sp</dimen>
+    <dimen name="gs_text_body">13sp</dimen>
+    <dimen name="gs_text_meta">11sp</dimen>
+    <dimen name="gs_text_tag">10sp</dimen>
+
+    <dimen name="gs_radius_tag">6dp</dimen>
+    <dimen name="gs_radius_sm">10dp</dimen>
+    <dimen name="gs_radius_md">12dp</dimen>
+    <dimen name="gs_radius_card">18dp</dimen>
+    <dimen name="gs_radius_hero">22dp</dimen>
+    <dimen name="gs_radius_button">24dp</dimen>
+    <dimen name="gs_radius_sheet">26dp</dimen>
+    <dimen name="gs_radius_pill">9999dp</dimen>
+    <!-- 60dp navigation + 24dp gap. The host reserves 84dp for a 48dp dock plus breathing room. -->
+    <dimen name="gs_dock_bottom">84dp</dimen>
+    <dimen name="gs_dock_clearance">84dp</dimen>
+</resources>

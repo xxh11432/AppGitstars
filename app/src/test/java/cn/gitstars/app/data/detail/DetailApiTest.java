@@ -54,7 +54,7 @@ public class DetailApiTest {
         assertEquals(Integer.valueOf(0), repo.stars());
         assertEquals("Android", repo.displayPlatforms().get(0));
         assertEquals("2026-01-01T12:00:00", repo.latestReleaseAt());
-        assertEquals("https://github.com/" + path, encoded.readme().sourceUrl());
+        assertEquals("https://github.com/" + path + "#readme", encoded.readme().sourceUrl());
         assertEquals(1, encoded.similar().size());
         for (String expected : new String[]{"/api/repos/" + path, "/api/repos/" + path + "/readme",
                 "/api/repos/similar/" + path + "?limit=6"}) {
@@ -130,6 +130,13 @@ public class DetailApiTest {
         server.enqueue(json("{}"));
         assertThrows(Problem.class, api::similar);
         assertEquals(6, server.getRequestCount());
+    }
+
+    @Test public void keepsValidatedReadmeFileEvenWithoutASummary() throws Problem {
+        server.enqueue(json("""
+                {"fullName":"guest/project","sourceUrl":"https://github.com/guest/project/blob/main/README.md"}
+                """));
+        assertEquals("https://github.com/guest/project/blob/main/README.md", api.readme().sourceUrl());
     }
 
     @Test public void missingNullAndBlankSummariesAreEmptyAndMarkupStaysLiteral() throws Problem {

@@ -1,9 +1,28 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginHorizontal="20dp" android:layout_marginBottom="20dp"
     android:orientation="vertical" android:padding="16dp" android:gravity="center">
+    <LinearLayout android:id="@+id/exploreSkeleton" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:importantForAccessibility="noHideDescendants" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:layout_marginBottom="14dp">
+            <View android:layout_width="36dp" android:layout_height="36dp"
+                android:background="@drawable/bg_skeleton" />
+            <View android:layout_width="128dp" android:layout_height="16dp"
+                android:layout_marginStart="12dp" android:background="@drawable/bg_skeleton" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="12dp"
+            android:background="@drawable/bg_skeleton" />
+        <View android:layout_width="match_parent" android:layout_height="12dp"
+            android:layout_marginTop="6dp" android:layout_marginEnd="48dp" android:background="@drawable/bg_skeleton" />
+        <View android:layout_width="match_parent" android:layout_height="36dp"
+            android:layout_marginVertical="12dp" android:background="@drawable/bg_skeleton" />
+    </LinearLayout>
     <TextView android:id="@+id/exploreMessage" style="@style/Body"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center" android:accessibilityLiveRegion="polite" />
-    <Button android:id="@+id/exploreMore" style="@style/TextAction"
-        android:visibility="gone" />
+        android:gravity="center" android:drawablePadding="8dp" android:textIsSelectable="true"
+        android:saveEnabled="false" android:accessibilityLiveRegion="polite" />
+    <Button android:id="@+id/exploreMore" style="@style/V2BtnLine"
+        android:layout_marginTop="8dp" android:visibility="gone" />
 </LinearLayout>

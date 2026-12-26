@@ -14,7 +14,6 @@ lifecycle = "2.10.0"
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
 gson = { module = "com.google.code.gson:gson", version = "2.15.0" }
-wechat = { module = "com.tencent.mm.opensdk:wechat-sdk-android", version = "6.8.44" }
 livedata = { module = "androidx.lifecycle:lifecycle-livedata", version.ref = "lifecycle" }
 viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "lifecycle" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

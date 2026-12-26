@@ -1,6 +1,31 @@
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/repo" style="@style/Body" android:layout_width="match_parent"
-    android:layout_height="wrap_content" android:layout_marginTop="8dp"
-    android:background="@drawable/field" android:foreground="?attr/selectableItemBackground"
-    android:padding="12dp" android:minHeight="48dp" android:gravity="center_vertical"
-    android:clickable="true" android:focusable="true" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="8dp" android:orientation="vertical"
+    android:background="@drawable/bg_card_subtle" android:paddingHorizontal="12dp" android:paddingTop="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/chatAvatar" style="@style/V2Mono" android:textStyle="bold"
+            android:layout_width="36dp" android:layout_height="36dp" android:gravity="center"
+            android:importantForAccessibility="no" android:background="@drawable/bg_avatar_circle" />
+        <TextView android:id="@+id/repo" style="@style/V2Mono" android:textStyle="bold"
+            android:layout_marginStart="8dp" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <com.google.android.material.chip.ChipGroup android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp" app:chipSpacing="6dp">
+        <TextView android:id="@+id/chatLanguage" style="@style/V3TagSage" />
+        <TextView android:id="@+id/chatStars" style="@style/V3TagAmber" />
+    </com.google.android.material.chip.ChipGroup>
+    <TextView android:id="@+id/chatDescription" style="@style/Body" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:maxLines="3"
+        android:ellipsize="end" />
+    <com.google.android.material.chip.ChipGroup android:layout_width="match_parent"
+        android:layout_height="wrap_content" app:chipSpacingVertical="0dp" app:chipSpacingHorizontal="4dp">
+        <Button android:id="@+id/chatCompare" style="@style/V2BtnLine" android:paddingHorizontal="10dp"
+            android:textSize="12sp" app:cornerRadius="24dp" />
+        <Button android:id="@+id/chatDetails" style="@style/TextAction" android:paddingHorizontal="8dp"
+            android:textSize="12sp" android:text="@string/chat_details" app:icon="@drawable/ic_chevron_right"
+            app:iconGravity="textEnd" app:iconSize="16dp" app:iconPadding="2dp" />
+    </com.google.android.material.chip.ChipGroup>
+</LinearLayout>

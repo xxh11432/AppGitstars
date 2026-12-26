@@ -2,7 +2,7 @@ package cn.gitstars.app.ui.login;
 
 import android.app.Activity;
 import android.content.ComponentName;
-import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowManager;
@@ -30,7 +30,6 @@ import cn.gitstars.app.IsolatedRunner.TestApp;
 import cn.gitstars.app.R;
 import cn.gitstars.app.data.Accounts;
 import cn.gitstars.app.ui.MainActivity;
-import cn.gitstars.app.wxapi.CallbackActivity;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
@@ -84,7 +83,7 @@ public class LoginScreenTest {
         }
     }
 
-    @Test public void successfulLoginReturnsToProfileAndLogoutClearsIt() {
+    @Test public void successfulLoginReturnsToProfileAndLogoutClearsIt() throws java.util.concurrent.TimeoutException {
         f.anonymous();
         f.server.enqueue(f.sent(f.challenge));
         f.authenticated(false);
@@ -96,7 +95,7 @@ public class LoginScreenTest {
             resumed(a -> {
                 if (!(a instanceof LoginActivity)) return false;
                 a.findViewById(R.id.consent).performClick();
-                ((EditText) a.findViewById(R.id.phone)).setText(f.phone);
+                ((EditText) a.findViewById(R.id.email)).setText(f.email);
                 assertTrue(a.findViewById(R.id.send).isEnabled());
                 a.findViewById(R.id.send).performClick();
                 return true;
@@ -108,8 +107,16 @@ public class LoginScreenTest {
                 a.findViewById(R.id.primary).performClick();
                 return true;
             });
-            resumed(a -> onProfile(a) && a.findViewById(R.id.logout).isShown());
-            assertEquals(73, app.isolated.state().id());
+            resumed(a -> {
+                if (!onProfile(a) || !a.hasWindowFocus()) return false;
+                View logout = a.findViewById(R.id.logout);
+                if (!logout.isShown() || !logout.isLaidOut()) return false;
+                assertEquals(73, app.isolated.state().id());
+                assertTrue(logout.isEnabled());
+                return true;
+            });
+            // Window focus can return before the login exit transition accepts touch events.
+            InstrumentationRegistry.getInstrumentation().getUiAutomation().waitForIdle(600, 8000);
             onView(withId(R.id.logout)).perform(click());
             resumed(a -> onProfile(a) && a.findViewById(R.id.login).isShown());
             assertFalse(app.isolated.state().signedIn());
@@ -120,40 +127,57 @@ public class LoginScreenTest {
         try (var scenario = ActivityScenario.launch(LoginActivity.class)) {
             scenario.onActivity(a -> {
                 assertTrue((a.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
-                ((EditText) a.findViewById(R.id.phone)).setText(f.phone);
+                ((EditText) a.findViewById(R.id.email)).setText(f.email);
                 ((EditText) a.findViewById(R.id.code)).setText(f.code);
             });
             scenario.recreate();
             for (int mode : new int[]{AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.MODE_NIGHT_NO}) {
                 scenario.onActivity(a -> a.getDelegate().setLocalNightMode(mode));
-                InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+                // AppCompat may recreate the Activity before its first layout pass.
+                int expected = mode == AppCompatDelegate.MODE_NIGHT_YES
+                        ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO;
+                resumed(a -> a instanceof LoginActivity
+                        && (a.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == expected
+                        && a.findViewById(R.id.email).isLaidOut()
+                        && !a.getWindow().getDecorView().isLayoutRequested());
                 scenario.onActivity(a -> {
-                    for (int id : new int[]{R.id.phone, R.id.code, R.id.pairing, R.id.proof}) {
+                    for (int id : new int[]{R.id.email, R.id.code}) {
                         assertFalse(a.findViewById(id).isSaveEnabled());
                     }
                     assertTrue(f.code.contentEquals(((EditText) a.findViewById(R.id.code)).getText()));
                     float minimum = 48 * a.getResources().getDisplayMetrics().density;
-                    for (int id : new int[]{R.id.phone, R.id.code, R.id.send, R.id.primary, R.id.wechat,
-                            R.id.guest, R.id.link, R.id.consent, R.id.terms, R.id.privacy}) {
+                    for (int id : new int[]{R.id.email, R.id.code, R.id.send, R.id.primary, R.id.githubTab, R.id.emailTab,
+                            R.id.guest, R.id.consent, R.id.terms, R.id.privacy}) {
                         View v = a.findViewById(id);
-                        assertTrue(v.getHeight() >= minimum && v.getWidth() >= minimum);
+                        assertTrue(v.getResources().getResourceEntryName(id) + " " + v.getWidth() + "x" + v.getHeight(),
+                                v.getHeight() >= minimum && v.getWidth() >= minimum);
                     }
-                    ((EditText) a.findViewById(R.id.phone)).setText("");
+                    a.findViewById(R.id.githubTab).performClick();
+                });
+                resumed(a -> a instanceof LoginActivity && a.findViewById(R.id.github).isLaidOut());
+                scenario.onActivity(a -> {
+                    float minimum = 48 * a.getResources().getDisplayMetrics().density;
+                    View github = a.findViewById(R.id.github);
+                    assertTrue(github.isShown() && github.getHeight() >= minimum && github.getWidth() >= minimum);
+                    assertFalse(a.findViewById(R.id.emailForm).isShown());
+                    a.findViewById(R.id.emailTab).performClick();
+                    assertTrue(f.code.contentEquals(((EditText) a.findViewById(R.id.code)).getText()));
+                    ((EditText) a.findViewById(R.id.email)).setText("");
                     assertTrue(((EditText) a.findViewById(R.id.code)).length() == 0);
-                    ((EditText) a.findViewById(R.id.phone)).setText(f.phone);
+                    ((EditText) a.findViewById(R.id.email)).setText(f.email);
                     ((EditText) a.findViewById(R.id.code)).setText(f.code);
                 });
             }
         }
     }
 
-    @Test public void onlySdkAliasIsExportedForAuth() throws Exception {
+    @Test public void onlyGithubCallbackIsExportedForAuth() throws Exception {
         var pm = app.getPackageManager();
-        ComponentName alias = new ComponentName(app, app.getPackageName() + ".wxapi.WXEntryActivity");
-        ActivityInfo info = pm.getActivityInfo(alias, 0);
-        assertTrue(info.exported);
-        assertEquals(CallbackActivity.class.getName(), info.targetActivity);
-        assertFalse(pm.getActivityInfo(new ComponentName(app, CallbackActivity.class), 0).exported);
+        var callback = new ComponentName(app, GithubCallbackActivity.class);
+        assertTrue(pm.getActivityInfo(callback, 0).exported);
+        var view = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse(GithubCallbackActivity.REDIRECT)).setPackage(app.getPackageName());
+        assertEquals(callback, view.resolveActivity(pm));
         assertFalse(pm.getActivityInfo(new ComponentName(app, LoginActivity.class), 0).exported);
     }
 }

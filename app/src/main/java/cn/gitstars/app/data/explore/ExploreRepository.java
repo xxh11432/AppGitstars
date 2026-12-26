@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
+import cn.gitstars.app.BuildConfig;
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.data.repo.Repo;
 import cn.gitstars.app.network.Gateway;
@@ -46,9 +47,15 @@ public final class ExploreRepository implements AutoCloseable {
     private Runnable cancelMeta;
     private boolean closed;
 
+    /** An isolated instrumentation Application may opt into a local mock server, never a remote host. */
+    public interface Loopback { int explorePort(); }
+
     public static ExploreRepository create(Application app, Consumer<Results> results, Consumer<Filters> filters) {
         // The instrumentation runner substitutes an isolated application.
         URI origin = app.getClass() == GitStarsApp.class ? Gateway.configured() : null;
+        if (BuildConfig.DEBUG && app instanceof Loopback test && test.explorePort() > 0) {
+            origin = URI.create("http://127.0.0.1:" + test.explorePort() + "/");
+        }
         return new ExploreRepository(new Network(origin), SystemClock::elapsedRealtime, results, filters);
     }
 

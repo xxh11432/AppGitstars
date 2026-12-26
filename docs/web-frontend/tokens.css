@@ -1,0 +1,148 @@
+/*
+ * GitStars Web Design System — Warm Paper & Carbon Ink (V1)
+ * -------------------------------------------------------------------------
+ * Philosophy : Quiet editorial restraint. Archival warmth. Zero "AI template" noise.
+ * Dependencies: None. Standalone CSS Custom Properties.
+ * Contrast   : All foreground/surface pairs verified >= 4.9:1 via script.
+ * Mapping    : Mirrors D:\Documents\Java\GitStars\frontend\app\globals.css variables.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* === Surfaces (Warm Archival Paper) === */
+  --gs-canvas: #F8F6F1;            /* Page ground — calm warm paper */
+  --gs-surface: #FFFFFF;           /* Elevated sheet, popover, focal composer */
+  --gs-surface-muted: #F2EFE9;     /* Subtle tonal well, hover, code block */
+  --gs-surface-strong: #EAE6DC;    /* Active pill, pressed state */
+
+  /* === Typography / Ink === */
+  --gs-ink: #171614;               /* Primary carbon ink (17.0:1 on #FFFFFF) */
+  --gs-ink-secondary: #524E48;     /* Reading prose, subtitles (7.9:1 on #FFFFFF) */
+  --gs-ink-muted: #6C675E;         /* Timestamps, labels, meta (5.5:1 on #FFFFFF, 5.1:1 on #F8F6F1) */
+  --gs-ink-inverse: #FAF9F6;       /* Text on primary carbon button */
+
+  /* === Borders / Hairlines (Single-pixel precision, no nested box soup) === */
+  --gs-line: rgba(23, 22, 20, 0.085);
+  --gs-line-strong: rgba(23, 22, 20, 0.16);
+  --gs-line-focus: rgba(23, 22, 20, 0.48);
+
+  /* === Single Brand Accent: Restrained Star Gold (< 5% of viewport) === */
+  --gs-gold: #B07700;              /* Star icon / subtle highlight mark */
+  --gs-gold-text: #855600;         /* Accessible gold text (6.1:1 on #FCF5E3) */
+  --gs-gold-bg: #FCF5E3;           /* Subtle tint for diffs, featured dots, notes */
+  --gs-gold-line: rgba(176, 119, 0, 0.28);
+
+  /* === Primary Interactive Fill (Timeless Carbon Ink) === */
+  --gs-primary: #171614;
+  --gs-primary-hover: #2C2A26;
+  --gs-primary-ink: #FAF9F6;
+
+  /* === Semantic Status (Muted editorial tones — always icon + text) === */
+  --gs-ok: #135E46;                /* MIT / Hit / Verified (7.1:1 on #EAF3EE) */
+  --gs-ok-bg: #EAF3EE;
+  --gs-warn: #8A5400;              /* Caution / Estimated / Unverified (6.1:1 on #FAF2E0) */
+  --gs-warn-bg: #FAF2E0;
+  --gs-err: #9E2B2B;               /* Miss / Destructive / Error (6.3:1 on #FAEEEE) */
+  --gs-err-bg: #FAEEEE;
+
+  /* === Typography === */
+  --gs-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --gs-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono",
+    Menlo, Consolas, monospace;
+
+  --gs-text-display: clamp(2rem, 3.6vw, 2.75rem);
+  --gs-text-title: clamp(1.45rem, 2.2vw, 1.85rem);
+  --gs-text-section: 1.0625rem;
+  --gs-text-body: 0.9375rem;
+  --gs-text-sm: 0.84375rem;
+  --gs-text-xs: 0.78125rem;
+  --gs-text-2xs: 0.71875rem;
+
+  /* === Layout & Spacing (4px / 8px base rhythm) === */
+  --gs-container: 1180px;
+  --gs-header-h: 56px;
+  --gs-space-1: 4px;
+  --gs-space-2: 8px;
+  --gs-space-3: 12px;
+  --gs-space-4: 16px;
+  --gs-space-5: 20px;
+  --gs-space-6: 24px;
+  --gs-space-8: 32px;
+  --gs-space-10: 40px;
+  --gs-space-12: 48px;
+  --gs-space-16: 64px;
+
+  /* === Radii (Soft architectural curves, restrained) === */
+  --gs-r-xs: 4px;
+  --gs-r-sm: 7px;
+  --gs-r-md: 10px;
+  --gs-r-lg: 14px;
+  --gs-r-xl: 18px;
+  --gs-r-pill: 9999px;
+
+  /* === Subtle Elevation (Hairline + whisper shadow, never hard offset) === */
+  --gs-shadow-xs: 0 1px 2px rgba(23, 22, 20, 0.04);
+  --gs-shadow-sm: 0 4px 16px rgba(23, 22, 20, 0.055), 0 1px 2px rgba(23, 22, 20, 0.03);
+  --gs-shadow-float: 0 16px 40px rgba(23, 22, 20, 0.14), 0 2px 6px rgba(23, 22, 20, 0.06);
+
+  /* === Motion === */
+  --gs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gs-dur-fast: 140ms;
+  --gs-dur-base: 220ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* === Surfaces (Obsidian Observatory) === */
+  --gs-canvas: #0C0C0E;
+  --gs-surface: #141417;
+  --gs-surface-muted: #1B1B1F;
+  --gs-surface-strong: #26262C;
+
+  /* === Typography / Ink === */
+  --gs-ink: #F2F0EB;               /* 16.5:1 on #141417 */
+  --gs-ink-secondary: #ACA89F;     /* 7.6:1 on #141417 */
+  --gs-ink-muted: #8C8981;         /* 5.2:1 on #141417, 5.6:1 on #0C0C0E */
+  --gs-ink-inverse: #111113;
+
+  /* === Hairlines === */
+  --gs-line: rgba(255, 255, 255, 0.085);
+  --gs-line-strong: rgba(255, 255, 255, 0.16);
+  --gs-line-focus: rgba(255, 255, 255, 0.42);
+
+  /* === Star Gold === */
+  --gs-gold: #E5B043;
+  --gs-gold-text: #F2C96B;         /* 10.1:1 on #2A2110 */
+  --gs-gold-bg: #2A2110;
+  --gs-gold-line: rgba(229, 176, 67, 0.34);
+
+  /* === Primary Fill === */
+  --gs-primary: #F2F0EB;
+  --gs-primary-hover: #FFFFFF;
+  --gs-primary-ink: #111113;
+
+  /* === Semantic Status === */
+  --gs-ok: #5BD4A5;                /* 9.2:1 on #0F261E */
+  --gs-ok-bg: #0F261E;
+  --gs-warn: #F0C060;              /* 9.6:1 on #2B2110 */
+  --gs-warn-bg: #2B2110;
+  --gs-err: #F28B82;               /* 6.8:1 on #2E1717 */
+  --gs-err-bg: #2E1717;
+
+  /* === Subtle Elevation === */
+  --gs-shadow-xs: none;
+  --gs-shadow-sm: 0 6px 22px rgba(0, 0, 0, 0.42);
+  --gs-shadow-float: 0 20px 48px rgba(0, 0, 0, 0.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

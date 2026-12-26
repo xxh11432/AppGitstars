@@ -1,4 +1,26 @@
 <resources>
+    <string name="star_number">★ %1$s</string>
+    <string name="discover_pulse">本周语言脉动</string>
+    <string name="discover_pulse_source">当前目录 · 按主语言统计仓库数</string>
+    <string name="discover_edits">编辑专题合集</string>
+    <string name="discover_skills">热门 Agent Skill</string>
+    <string name="discover_all_skills">查看全部 →</string>
+    <string name="collection_agent">AI Agent 实战</string>
+    <string name="collection_backend">后端架构进阶</string>
+    <string name="collection_fullstack">全栈可二开</string>
+    <string name="collection_skill">Agent Skill 精选</string>
+    <string name="collection_open">打开专题 →</string>
+    <string name="collection_close">关闭</string>
+    <string name="card_learn">学习分 %1$d</string>
+    <string name="card_forks">Forks %1$s</string>
+    <string name="card_velocity">动能分 %1$d</string>
+    <string name="card_skill_pack">技能包</string>
+    <string name="card_single_skill">独立技能</string>
+    <string name="card_mcp">MCP 服务</string>
+    <string name="card_harness">编程工具框架</string>
+    <string name="card_beginner">入门</string>
+    <string name="card_intermediate">进阶</string>
+    <string name="card_advanced">高级</string>
     <item name="rankList" type="id" />
     <string name="rank_total">总榜</string>
     <string name="rank_weekly">周榜</string>
@@ -22,27 +44,76 @@
     <string name="repo_rank">第 %1$d 名</string>
     <string name="repo_stars_language">Star %1$s　·　%2$s</string>
     <string name="repo_platform">平台　%1$s</string>
-    <string name="repo_pushed">推送　%1$s</string>
     <string name="repo_missing">暂无数据</string>
     <string name="repo_no_language">语言未知</string>
     <string name="repo_no_summary">暂无简介</string>
 
-    <style name="RankTab" parent="Widget.Material3.Button.OutlinedButton">
+    <string name="discover_eyebrow">开源观察</string>
+    <string name="discover_date">%1$d 月 %2$d 日 · 开源观察</string>
+    <string name="discover_account">打开库与账号</string>
+    <string name="discover_section">热度榜单</string>
+    <string name="discover_all">全部</string>
+    <string name="discover_android">Android</string>
+    <string name="discover_self_hosted">自托管</string>
+    <string name="discover_cli">CLI</string>
+    <string name="discover_no_matches">当前榜单暂无符合此场景的项目</string>
+    <string name="discover_reset">查看全部</string>
+    <string name="discover_license_unknown">! 许可待核</string>
+    <string name="discover_subtitle">%1$s · %2$s 推送</string>
+    <string name="discover_select">+ 对比</string>
+    <string name="discover_selected">✓ 已选</string>
+    <string name="discover_remove">移出对比篮</string>
+    <string name="discover_detail">详情</string>
+    <string name="discover_slide">焦点仓库，第 %1$d 项，共 %2$d 项，%3$s</string>
+    <string name="discover_jump">切换到%1$s</string>
+    <string name="discover_kicker">编辑精选 · %1$s</string>
+    <string name="discover_heat">热度 %1$s</string>
+    <string name="discover_meta">★ %1$s · %2$s</string>
+    <color name="discover_ice">#7DB2FF</color>
+    <color name="discover_mint">#5EEAD4</color>
+    <color name="discover_amber">#FBBF24</color>
+
+    <style name="RankTab" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:minWidth">48dp</item>
-        <item name="android:paddingHorizontal">9dp</item>
-        <item name="android:insetLeft">0dp</item>
-        <item name="android:insetRight">0dp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/tab_color</item>
+        <item name="android:background">@drawable/discover_tab</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:focusable">true</item>
         <item name="android:textSize">14sp</item>
         <item name="android:saveEnabled">false</item>
+    </style>
+    <style name="DiscoverFilter" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:paddingVertical">10dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/discover_filter</item>
+        <item name="android:foreground">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:textColor">@color/gs_sub</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="DiscoverTag" parent="V2Pill">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:maxLines">2147483647</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:letterSpacing">0</item>
     </style>
     <style name="RepoMeta" parent="Body">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">4dp</item>
-        <item name="android:textColor">@color/secondary</item>
+        <item name="android:textColor">@color/gs_sub</item>
         <item name="android:textSize">13sp</item>
     </style>
 </resources>

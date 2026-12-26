@@ -10,10 +10,14 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import java.text.DateFormat;
+import java.util.Date;
+
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
 import cn.gitstars.app.data.Accounts;
 import cn.gitstars.app.data.explore.ExploreRepository;
+import cn.gitstars.app.data.explore.Meta;
 
 public final class ExploreViewModel extends AndroidViewModel {
     final MutableLiveData<ExploreRepository.Results> results = new MutableLiveData<>();
@@ -21,6 +25,8 @@ public final class ExploreViewModel extends AndroidViewModel {
     final ExploreRepository repository;
     private final Accounts accounts;
     private final Observer<Accounts.State> accountObserver;
+    private Meta lastMeta;
+    private String updatedAt;
     private long generation = -1;
 
     // Navigation retains the graph's ViewModel across tab switches without saving search text to a Bundle.
@@ -31,7 +37,7 @@ public final class ExploreViewModel extends AndroidViewModel {
 
     public ExploreViewModel(@NonNull Application app) {
         super(app);
-        repository = ExploreRepository.create(app, results::setValue, filters::setValue);
+        repository = ExploreRepository.create(app, results::setValue, this::updateFilters);
         accounts = GitStarsApp.from(app).accounts();
         accountObserver = state -> {
             if (state.generation() != generation) {
@@ -40,6 +46,20 @@ public final class ExploreViewModel extends AndroidViewModel {
             }
         };
         accounts.changes().observeForever(accountObserver);
+    }
+
+    // Keep only public facet labels in memory if the ten-minute refresh fails.
+    private void updateFilters(ExploreRepository.Filters next) {
+        if (next.meta() != null) {
+            lastMeta = next.meta();
+            updatedAt = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date());
+        }
+        String warning = next.error();
+        if (!warning.isEmpty()) {
+            warning = lastMeta == null ? getApplication().getString(R.string.explore_meta_failed)
+                    : getApplication().getString(R.string.explore_cached, updatedAt);
+        }
+        filters.setValue(new ExploreRepository.Filters(lastMeta, next.loading(), warning));
     }
 
     @Override protected void onCleared() {

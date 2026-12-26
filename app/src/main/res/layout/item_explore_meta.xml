@@ -1,9 +1,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
-    <TextView style="@style/Body" android:layout_width="0dp" android:layout_weight="1"
-        android:layout_height="wrap_content" android:text="@string/explore_meta_failed"
-        android:accessibilityLiveRegion="polite" />
+    android:layout_marginVertical="6dp" android:gravity="center_vertical"
+    android:background="@drawable/bg_pill_gold" android:paddingHorizontal="10dp" android:visibility="gone">
+    <TextView android:id="@+id/exploreMetaMessage" style="@style/Body" android:layout_width="0dp"
+        android:layout_weight="1" android:layout_height="wrap_content" android:paddingVertical="8dp"
+        android:textColor="@color/gs_gold_text" app:drawableStartCompat="@drawable/ic_alert"
+        app:drawableTint="@color/gs_gold_text" android:drawablePadding="8dp"
+        android:gravity="center_vertical" android:accessibilityLiveRegion="polite" />
     <Button android:id="@+id/exploreMetaRetry" style="@style/TextAction"
-        android:text="@string/explore_meta_retry" />
+        android:textColor="@color/gs_gold_text" android:text="@string/explore_meta_retry" />
 </LinearLayout>

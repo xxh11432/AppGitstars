@@ -1,0 +1,91 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/EcoColumn" android:orientation="vertical" android:layout_height="match_parent">
+    <LinearLayout style="@style/EcoRow" android:paddingHorizontal="16dp" android:paddingVertical="6dp">
+        <ImageButton android:id="@+id/back" style="@style/V2IconCircle"
+            android:src="@drawable/ic_back" android:contentDescription="@string/detail_back" />
+        <TextView android:id="@+id/heading" style="@style/V3Title" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:fontFeatureSettings="tnum" />
+        <Space android:layout_width="48dp" android:layout_height="1dp" />
+    </LinearLayout>
+    <ScrollView android:id="@+id/scroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false">
+        <LinearLayout style="@style/EcoColumn" android:paddingHorizontal="16dp" android:paddingBottom="20dp">
+            <TextView android:id="@+id/title" style="@style/EcoTitle" android:textSize="20sp" android:layout_marginTop="8dp"
+                android:lineSpacingExtra="4dp" android:accessibilityLiveRegion="polite" />
+            <LinearLayout style="@style/EcoRow" android:layout_marginTop="12dp">
+                <TextView android:id="@+id/level" style="@style/IqLabel" />
+                <TextView android:id="@+id/topic" style="@style/IqLabel" android:layout_marginStart="8dp" />
+                <TextView android:id="@+id/featured" style="@style/V3TagAmber"
+                    android:layout_marginStart="8dp" android:text="@string/iq_feature" />
+            </LinearLayout>
+            <LinearLayout style="@style/EcoRow" android:layout_marginTop="10dp">
+                <Button android:id="@+id/saveQuestion" style="@style/EcoSmall" />
+                <Button android:id="@+id/markQuestion" style="@style/EcoSmall" android:layout_marginStart="8dp" />
+            </LinearLayout>
+            <LinearLayout style="@style/EcoRow" android:layout_marginTop="12dp" android:padding="3dp"
+                android:background="@drawable/bg_card_subtle">
+            <androidx.appcompat.widget.AppCompatButton style="@style/HistoryTab" android:id="@+id/solutionTab"
+                android:singleLine="false" android:textSize="12sp" android:text="@string/iq_solution" />
+            <androidx.appcompat.widget.AppCompatButton style="@style/HistoryTab" android:id="@+id/testTab"
+                android:singleLine="false" android:textSize="12sp" android:text="@string/iq_test" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/spoiler" style="@style/EcoPanel" android:gravity="center_horizontal"
+                android:paddingVertical="26dp">
+                <TextView style="@style/EcoBody" android:gravity="center" android:text="@string/iq_think"
+                    app:drawableTopCompat="@drawable/ic_lock" app:drawableTint="@color/gs_gold_text" android:drawablePadding="12dp" />
+                <Button android:id="@+id/reveal" style="@style/EcoGold" android:text="@string/iq_reveal"
+                    android:layout_marginTop="16dp" android:paddingHorizontal="22dp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/solution" style="@style/EcoColumn" android:visibility="gone">
+                <LinearLayout style="@style/EcoPanel" android:background="@drawable/compare_warning">
+                    <LinearLayout style="@style/EcoRow">
+                        <TextView style="@style/EcoTitle" android:layout_width="0dp" android:layout_weight="1"
+                            android:textColor="@color/gs_gold_text" android:text="@string/iq_short" />
+                        <Button android:id="@+id/hideAnswer" style="@style/TextAction"
+                            android:text="@string/iq_hide" android:textSize="12sp" android:textColor="@color/gs_gold_text" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/answer" style="@style/EcoBody" android:layout_marginTop="0dp"
+                        android:textColor="@color/gs_ink" />
+                </LinearLayout>
+                <LinearLayout style="@style/EcoPanel">
+                    <TextView style="@style/EcoTitle" android:text="@string/iq_points" />
+                    <TextView android:id="@+id/points" style="@style/EcoBody" />
+                </LinearLayout>
+                <HorizontalScrollView android:id="@+id/codePanel" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/compare_verdict">
+                    <TextView android:id="@+id/code" style="@style/V3Mono" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:padding="14dp" android:textColor="@color/gs_hero_ink" />
+                </HorizontalScrollView>
+                <LinearLayout style="@style/EcoPanel">
+                    <TextView style="@style/EcoTitle" android:textColor="@color/gs_gold_text" android:text="@string/iq_followup" />
+                    <TextView android:id="@+id/followUp" style="@style/EcoBody" />
+                </LinearLayout>
+                <Button android:id="@+id/source" style="@style/EcoAction" android:layout_width="match_parent"
+                    android:layout_marginTop="12dp" android:paddingHorizontal="16dp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/selfTest" style="@style/EcoColumn" android:visibility="gone">
+                <TextView android:id="@+id/checkTitle" style="@style/EcoSection" android:fontFeatureSettings="tnum" />
+                <LinearLayout android:id="@+id/checks" style="@style/EcoColumn" />
+                <TextView style="@style/EcoSection" android:text="@string/iq_assess" />
+                <LinearLayout android:id="@+id/ratings" style="@style/EcoRow" android:layout_marginTop="6dp">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/forgot" style="@style/EcoSmall" android:layout_marginEnd="4dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/unsure" style="@style/EcoSmall" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/mastered" style="@style/EcoSmall" android:layout_marginStart="4dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout style="@style/EcoColumn" android:background="@color/gs_surface">
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gs_hair" />
+        <Button android:id="@+id/directory" style="@style/TextAction" android:layout_width="match_parent"
+            android:fontFeatureSettings="tnum" android:singleLine="false" android:textSize="13sp" />
+        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="16dp"
+            app:indicatorColor="@color/gs_gold" app:trackColor="@color/gs_subtle" app:trackCornerRadius="2dp" />
+        <LinearLayout style="@style/EcoRow" android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+            <Button android:id="@+id/previous" style="@style/EcoSmall" android:textSize="14sp" android:text="@string/iq_prev" />
+            <Button android:id="@+id/next" style="@style/EcoGold" android:layout_width="0dp" android:layout_weight="1.4"
+                android:layout_marginStart="10dp" android:text="@string/iq_next" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

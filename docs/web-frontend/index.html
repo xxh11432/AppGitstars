@@ -1,0 +1,4213 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GitStars — 找到能直接用上的开源项目</title>
+<style>
+  /* ==========================================================================
+   * GitStars Web Design System — Warm Paper & Carbon Ink (V1)
+   * Self-contained high-fidelity interactive prototype (zero external CDNs).
+   * ========================================================================== */
+  :root {
+    color-scheme: light;
+    --canvas: #F8F6F1;
+    --surface: #FFFFFF;
+    --surface-muted: #F2EFE9;
+    --surface-strong: #E9E5DB;
+    --ink: #171614;
+    --ink-2: #524E48;
+    --ink-3: #6C675E;
+    --ink-inv: #FAF9F6;
+    --line: rgba(23, 22, 20, 0.085);
+    --line-strong: rgba(23, 22, 20, 0.16);
+    --line-focus: rgba(23, 22, 20, 0.48);
+    --gold: #B07700;
+    --gold-text: #855600;
+    --gold-bg: #FCF5E3;
+    --gold-line: rgba(176, 119, 0, 0.28);
+    --primary: #171614;
+    --primary-hover: #2C2A26;
+    --primary-ink: #FAF9F6;
+    --ok: #135E46;
+    --ok-bg: #EAF3EE;
+    --warn: #8A5400;
+    --warn-bg: #FAF2E0;
+    --err: #9E2B2B;
+    --err-bg: #FAEEEE;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+      "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --container: 1180px;
+    --header-h: 56px;
+    --r-xs: 4px;
+    --r-sm: 7px;
+    --r-md: 10px;
+    --r-lg: 14px;
+    --r-xl: 18px;
+    --r-pill: 9999px;
+    --shadow-xs: 0 1px 2px rgba(23, 22, 20, 0.04);
+    --shadow-sm: 0 4px 18px rgba(23, 22, 20, 0.055), 0 1px 2px rgba(23, 22, 20, 0.03);
+    --shadow-float: 0 16px 42px rgba(23, 22, 20, 0.14), 0 2px 6px rgba(23, 22, 20, 0.06);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #0C0C0E;
+    --surface: #141417;
+    --surface-muted: #1B1B1F;
+    --surface-strong: #26262C;
+    --ink: #F2F0EB;
+    --ink-2: #ACA89F;
+    --ink-3: #8C8981;
+    --ink-inv: #111113;
+    --line: rgba(255, 255, 255, 0.085);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --line-focus: rgba(255, 255, 255, 0.42);
+    --gold: #E5B043;
+    --gold-text: #F2C96B;
+    --gold-bg: #2A2110;
+    --gold-line: rgba(229, 176, 67, 0.34);
+    --primary: #F2F0EB;
+    --primary-hover: #FFFFFF;
+    --primary-ink: #111113;
+    --ok: #5BD4A5;
+    --ok-bg: #0F261E;
+    --warn: #F0C060;
+    --warn-bg: #2B2110;
+    --err: #F28B82;
+    --err-bg: #2E1717;
+    --shadow-xs: none;
+    --shadow-sm: 0 6px 22px rgba(0, 0, 0, 0.42);
+    --shadow-float: 0 20px 48px rgba(0, 0, 0, 0.62);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body.vp-constrained {
+    background: color-mix(in srgb, var(--canvas) 90%, var(--ink) 10%);
+    padding: 20px 16px 88px;
+  }
+  .frame-wrap {
+    margin: 0 auto;
+    width: 100%;
+    min-height: 640px;
+    background: var(--canvas);
+    transition: width 220ms var(--ease);
+  }
+  body.vp-constrained .frame-wrap {
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    box-shadow: var(--shadow-float);
+    overflow-x: clip;
+  }
+  .frame-wrap[data-vp="1440"] { width: min(1440px, 100%); }
+  .frame-wrap[data-vp="1280"] { width: min(1280px, 100%); }
+  .frame-wrap[data-vp="900"]  { width: min(900px, 100%); }
+  .frame-wrap[data-vp="390"]  { width: min(390px, 100%); }
+
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+  button { cursor: pointer; background: none; border: none; padding: 0; }
+  :focus-visible {
+    outline: 2px solid var(--line-focus);
+    outline-offset: 2px;
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  .mono { font-family: var(--font-mono); }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--ink-3); }
+  .secondary { color: var(--ink-2); }
+
+  /* Icons */
+  .ic {
+    width: 15px; height: 15px; display: inline-block; flex: 0 0 auto;
+    stroke: currentColor; fill: none; stroke-width: 1.65;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .ic-sm { width: 13px; height: 13px; }
+  .ic-lg { width: 18px; height: 18px; }
+  .ic-fill { fill: currentColor; stroke: none; }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--header-h);
+    background: color-mix(in srgb, var(--canvas) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    max-width: var(--container);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+    font-weight: 650;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .brand-mark {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--primary); color: var(--primary-ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-mark svg { width: 12px; height: 12px; fill: currentColor; }
+
+  .top-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+  }
+  .nav-link {
+    position: relative;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 13.5px;
+    font-weight: 450;
+    color: var(--ink-3);
+    transition: color 140ms var(--ease);
+    white-space: nowrap;
+  }
+  .nav-link:hover { color: var(--ink); }
+  .nav-link.active { color: var(--ink); font-weight: 600; }
+  .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: 12px; right: 12px; bottom: -1px;
+    height: 1.5px;
+    background: var(--ink);
+    border-radius: 2px;
+  }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cmd-trigger {
+    height: 32px;
+    padding: 0 10px 0 10px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    transition: border-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .cmd-trigger:hover { border-color: var(--line-strong); color: var(--ink-2); }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface-muted);
+    color: var(--ink-3);
+    letter-spacing: 0.02em;
+  }
+  .icon-btn {
+    width: 32px; height: 32px;
+    border-radius: var(--r-md);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--ink-2);
+    transition: background 140ms var(--ease), color 140ms var(--ease);
+  }
+  .icon-btn:hover { background: var(--surface-muted); color: var(--ink); }
+  .avatar-btn {
+    height: 32px;
+    padding: 0 10px 0 5px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: border-color 140ms var(--ease);
+  }
+  .avatar-btn:hover { border-color: var(--line-strong); }
+  .avatar-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--surface-strong); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+  }
+  .mobile-menu-btn { display: none; }
+
+  /* Buttons */
+  .btn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--r-md);
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), opacity 140ms;
+  }
+  .btn-sm { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: var(--r-sm); }
+  .btn-xs { height: 26px; padding: 0 9px; font-size: 12px; border-radius: var(--r-sm); }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-ink);
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-outline {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-outline:hover { background: var(--surface-muted); }
+  .btn-ghost {
+    color: var(--ink-2);
+  }
+  .btn-ghost:hover { background: var(--surface-muted); color: var(--ink); }
+  .btn-danger {
+    background: var(--err);
+    color: #fff;
+  }
+  .btn-danger:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-active-gold {
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-line);
+    color: var(--gold-text);
+  }
+  .btn-active-ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid transparent;
+  }
+
+  /* Main container */
+  .main {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 40px 28px 80px;
+  }
+  .main-chat {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* Common typography & section headers */
+  .page-head {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .page-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 620;
+    letter-spacing: -0.028em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .page-desc {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--ink-2);
+    max-width: 600px;
+    line-height: 1.6;
+  }
+  .section-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .section-sub {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-left: 8px;
+    font-weight: 400;
+  }
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    transition: color 140ms var(--ease);
+    white-space: nowrap;
+  }
+  .text-link:hover { color: var(--ink); }
+
+  /* Subtle Repo Avatar Monogram */
+  .repo-av {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--surface-muted);
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .repo-av-sm { width: 26px; height: 26px; border-radius: 6px; font-size: 11px; }
+  .repo-av-lg { width: 42px; height: 42px; border-radius: 10px; font-size: 16px; }
+
+  /* Subtle tags */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: var(--r-pill);
+    background: var(--surface-muted);
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 450;
+    white-space: nowrap;
+  }
+  .tag-plain {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-3);
+  }
+  .tag-ok { background: var(--ok-bg); color: var(--ok); }
+  .tag-warn { background: var(--warn-bg); color: var(--warn); }
+  .tag-err { background: var(--err-bg); color: var(--err); }
+  .tag-gold { background: var(--gold-bg); color: var(--gold-text); }
+  .lang-dot {
+    width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  /* ==========================================================================
+   * HOME (发现)
+   * ========================================================================== */
+  .hero {
+    padding: 48px 0 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 264px;
+    gap: 56px;
+    align-items: end;
+  }
+  .hero-main { max-width: 720px; min-width: 0; }
+  .hero-aside {
+    padding-bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .hero-stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .hero-stat:first-child { border-top: 1px solid var(--line-strong); }
+  .hero-stat-lbl { color: var(--ink-3); }
+  .hero-stat-val { font-weight: 550; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hero-aside-link {
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 140ms var(--ease);
+  }
+  .hero-aside-link:hover { color: var(--ink); }
+  .hero-title {
+    margin: 0;
+    font-size: clamp(2.1rem, 3.9vw, 2.85rem);
+    font-weight: 640;
+    letter-spacing: -0.036em;
+    line-height: 1.12;
+    color: var(--ink);
+  }
+  .hero-sub {
+    margin: 14px 0 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    max-width: 640px;
+  }
+  .composer-box {
+    margin-top: 28px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-sm);
+    padding: 12px 14px 12px 16px;
+    transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  .composer-box:focus-within {
+    border-color: var(--line-focus);
+  }
+  .composer-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--r-sm);
+    background: var(--surface-muted);
+    margin-bottom: 8px;
+  }
+  .composer-mode button {
+    padding: 3px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    color: var(--ink-3);
+    font-weight: 500;
+    transition: background 140ms var(--ease), color 140ms var(--ease);
+  }
+  .composer-mode button.on {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-xs);
+  }
+  .composer-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .composer-input {
+    display: block;
+    width: 100%;
+    flex: 1;
+    border: none;
+    background: transparent;
+    resize: none;
+    outline: none;
+    font-size: 14.5px;
+    line-height: 1.55;
+    min-height: 36px;
+    max-height: 132px;
+    color: var(--ink);
+    padding: 4px 0 2px;
+  }
+  .composer-input::placeholder { color: var(--ink-3); }
+  .composer-submit {
+    width: 34px; height: 34px;
+    border-radius: var(--r-md);
+    background: var(--primary);
+    color: var(--primary-ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 140ms var(--ease), opacity 140ms;
+  }
+  .composer-submit:hover { background: var(--primary-hover); }
+  .hero-prompts {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .prompt-link {
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 1px;
+    transition: color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .prompt-link:hover { color: var(--ink); border-color: var(--ink); }
+
+  .home-stack { display: flex; flex-direction: column; gap: 56px; }
+
+  /* 3-col editorial tracks (no outer card borders!) */
+  .track-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .track-col-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 4px;
+  }
+  .track-col-head h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .mini-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: opacity 140ms var(--ease);
+  }
+  .mini-row:last-child { border-bottom: none; }
+  .mini-row:hover .mini-name { text-decoration: underline; text-underline-offset: 3px; }
+  .mini-rank {
+    width: 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-3);
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+  .mini-rank.top { color: var(--gold-text); font-weight: 650; }
+  .mini-body { min-width: 0; flex: 1; }
+  .mini-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mini-name {
+    font-size: 13.5px;
+    font-weight: 550;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mini-name .owner { color: var(--ink-3); font-weight: 400; }
+  .mini-stars {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+  .mini-desc {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .mini-meta {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  /* Quiet card grid (Skill & Repos) */
+  .card-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .repo-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    min-width: 0;
+  }
+  .repo-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-xs);
+  }
+  .rc-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+  }
+  .rc-title-wrap { min-width: 0; flex: 1; }
+  .rc-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rc-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .rc-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rc-name .owner { color: var(--ink-3); font-weight: 400; }
+  .rc-star {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--ink-2);
+    flex-shrink: 0;
+  }
+  .rc-star .ic { color: var(--gold); width: 12px; height: 12px; }
+  .rc-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.95em;
+  }
+  .rc-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .rc-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .rc-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .act-icon {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--ink-3);
+    transition: background 130ms, color 130ms;
+  }
+  .act-icon:hover { background: var(--surface-muted); color: var(--ink); }
+  .act-icon.on { color: var(--gold-text); background: var(--gold-bg); }
+  .act-icon.in-basket { color: var(--ok); background: var(--ok-bg); }
+
+  /* Archival Table (Trending & Rank) */
+  .ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .ledger-table th {
+    padding: 0 12px 10px 0;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+  .ledger-table th:last-child, .ledger-table td:last-child { padding-right: 0; text-align: right; }
+  .ledger-table td {
+    padding: 15px 12px 15px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  .ledger-table tr.data-row {
+    cursor: pointer;
+    transition: background 130ms var(--ease);
+  }
+  .ledger-table tr.data-row:hover td {
+    background: color-mix(in srgb, var(--surface-muted) 65%, transparent);
+  }
+  .ledger-table tr.data-row td:first-child { padding-left: 8px; border-radius: 8px 0 0 8px; }
+  .ledger-table tr.data-row td:last-child { padding-right: 8px; border-radius: 0 8px 8px 0; }
+  .table-wrap { overflow-x: auto; }
+  .delta-pos { color: var(--gold-text); font-weight: 550; }
+  .spark { width: 64px; height: 20px; display: block; }
+
+  /* Category Index */
+  .cat-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+  }
+  .cat-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    padding: 3px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 130ms, border-color 130ms;
+  }
+  .cat-item:hover { color: var(--ink); border-color: var(--line-strong); }
+  .cat-count { font-size: 11.5px; color: var(--ink-3); }
+
+  /* ==========================================================================
+   * REPOS (仓库档案)
+   * ========================================================================== */
+  .repos-layout {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+  }
+  .filter-rail {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .filter-group {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .filter-group:last-child { border-bottom: none; }
+  .fg-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .fg-options {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fg-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    margin: 0 -8px;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    color: var(--ink-2);
+    transition: background 120ms, color 120ms;
+    text-align: left;
+  }
+  .fg-opt:hover { background: var(--surface-muted); color: var(--ink); }
+  .fg-opt.on {
+    background: var(--surface-strong);
+    color: var(--ink);
+    font-weight: 550;
+  }
+  .fg-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 120ms, border-color 120ms, color 120ms;
+  }
+  .chip:hover { border-color: var(--line-strong); color: var(--ink); }
+  .chip.on {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .repos-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .search-inline {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 180px;
+  }
+  .search-inline .ic {
+    position: absolute;
+    left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+  .input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13.5px;
+    transition: border-color 140ms var(--ease);
+  }
+  .input:focus { border-color: var(--line-focus); outline: none; }
+  .search-inline .input { padding-left: 34px; }
+  .select {
+    height: 36px;
+    padding: 0 28px 0 11px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: var(--r-md);
+    background: var(--surface-muted);
+    border: 1px solid var(--line);
+  }
+  .seg button {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-weight: 500;
+    transition: background 130ms, color 130ms;
+  }
+  .seg button.on {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-xs);
+  }
+  .active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: var(--r-pill);
+    background: var(--surface-muted);
+    color: var(--ink);
+    font-size: 12px;
+  }
+  .filter-pill button { color: var(--ink-3); display: inline-flex; }
+  .filter-pill button:hover { color: var(--ink); }
+  .mobile-filter-btn { display: none; }
+
+  .repo-cards-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* Switch */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .switch {
+    position: relative;
+    width: 34px; height: 20px;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    transition: background 160ms var(--ease);
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    left: 2px; top: 2px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    transition: transform 160ms var(--ease);
+  }
+  .switch.on { background: var(--primary); }
+  .switch.on::after { transform: translateX(14px); background: var(--primary-ink); }
+
+  /* Tabs (Underline) */
+  .tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    position: relative;
+    padding: 0 0 11px;
+    font-size: 13.5px;
+    font-weight: 450;
+    color: var(--ink-3);
+    white-space: nowrap;
+    transition: color 130ms;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.on { color: var(--ink); font-weight: 600; }
+  .tab-btn.on::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 1.5px;
+    background: var(--ink);
+  }
+
+  /* ==========================================================================
+   * CHAT & MATCH (对话 / 需求匹配)
+   * ========================================================================== */
+  .chat-shell {
+    display: grid;
+    grid-template-columns: 244px minmax(0, 1fr);
+    min-height: 700px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chat-rail {
+    background: color-mix(in srgb, var(--surface-muted) 60%, var(--canvas));
+    border-right: 1px solid var(--line);
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .conv-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 120ms, color 120ms;
+  }
+  .conv-item:hover { background: var(--surface-strong); color: var(--ink); }
+  .conv-item.on { background: var(--surface); color: var(--ink); font-weight: 550; box-shadow: var(--shadow-xs); }
+  .chat-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .workspace-bar {
+    height: 52px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .chat-stream {
+    flex: 1;
+    padding: 32px 24px 28px;
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .msg-user {
+    align-self: flex-end;
+    max-width: 82%;
+    background: var(--surface-muted);
+    color: var(--ink);
+    padding: 10px 15px;
+    border-radius: 16px 16px 4px 16px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .msg-assistant {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--ink);
+  }
+  .msg-assistant p { margin: 0; }
+  .msg-assistant ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .msg-repos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .msg-repo-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .msg-repo-card:hover { border-color: var(--line-strong); }
+  .chat-composer-wrap {
+    padding: 14px 24px 20px;
+    border-top: 1px solid var(--line);
+    background: var(--canvas);
+  }
+  .chat-composer-inner {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .chat-composer {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-xl);
+    padding: 10px 12px 10px 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    box-shadow: var(--shadow-xs);
+  }
+  .chat-composer:focus-within { border-color: var(--line-focus); }
+  .chat-composer textarea {
+    flex: 1;
+    border: none;
+    background: transparent;
+    resize: none;
+    outline: none;
+    min-height: 24px;
+    max-height: 132px;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 4px 0;
+  }
+
+  /* Match view inside workspace */
+  .match-body {
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .cond-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .cand-item {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 168px;
+    gap: 24px;
+    align-items: start;
+  }
+  .cand-score-num {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .meter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 6px;
+  }
+  .meter-track {
+    flex: 1;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: var(--ink);
+    border-radius: 999px;
+  }
+  .quote-block {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-left: 2px solid var(--gold);
+    background: var(--surface-muted);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  /* ==========================================================================
+   * COMPARE (深度对比)
+   * ========================================================================== */
+  .compare-setup {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .repo-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .selected-repo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 8px 0 11px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .selected-repo button {
+    color: var(--ink-3);
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .selected-repo button:hover { background: var(--surface-muted); color: var(--err); }
+
+  .matrix-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+  .matrix-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .matrix-table th, .matrix-table td {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .matrix-table th:last-child, .matrix-table td:last-child { border-right: none; }
+  .matrix-table tbody tr:last-child th, .matrix-table tbody tr:last-child td { border-bottom: none; }
+  .matrix-table thead th {
+    background: var(--surface-muted);
+    font-weight: 600;
+    font-size: 13.5px;
+    position: sticky;
+    top: 0;
+  }
+  .matrix-table tbody th {
+    width: 128px;
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .matrix-table tr.has-diff tbody th, .matrix-table tr.has-diff th {
+    border-left: 2px solid var(--gold);
+  }
+  .matrix-table tr.has-diff td {
+    background: color-mix(in srgb, var(--gold-bg) 42%, var(--surface));
+  }
+  .cell-val {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 0;
+  }
+  .cell-val.insuff { color: var(--ink-3); }
+  .cell-meta {
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .ev-btn {
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--line-strong);
+    font-size: 11.5px;
+    transition: color 130ms, border-color 130ms;
+  }
+  .ev-btn:hover { color: var(--ink); border-color: var(--ink); }
+
+  .verdict-panel {
+    margin-top: 24px;
+    padding: 24px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .verdict-top {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* ==========================================================================
+   * DETAIL (仓库详情)
+   * ========================================================================== */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 292px;
+    gap: 44px;
+    align-items: start;
+  }
+  .detail-ledger {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .kpi-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
+  }
+  .kpi-cell {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .kpi-cell:nth-last-child(-n+2) { border-bottom: none; }
+  .kpi-num {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .kpi-lbl {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+  .kv-list { display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+  .kv-row { display: flex; justify-content: space-between; gap: 12px; }
+  .kv-row dt { color: var(--ink-3); }
+  .kv-row dd { margin: 0; color: var(--ink); text-align: right; font-weight: 450; }
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 28px;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+
+  /* ==========================================================================
+   * ME / PROFILE & OPS
+   * ========================================================================== */
+  .me-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+  }
+  .quota-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .quota-box { min-width: 170px; }
+  .quota-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 6px;
+  }
+  .asset-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    padding: 20px 0 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .asset-cell { cursor: pointer; }
+  .asset-cell:hover .asset-num { color: var(--gold-text); }
+  .asset-num {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    transition: color 130ms;
+  }
+  .asset-lbl { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+  .asset-hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Skeleton & Empty States */
+  .skel {
+    background: linear-gradient(90deg, var(--surface-muted) 25%, var(--surface-strong) 50%, var(--surface-muted) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    border-radius: 6px;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .state-empty {
+    padding: 56px 24px;
+    text-align: center;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-lg);
+    background: color-mix(in srgb, var(--surface) 60%, transparent);
+  }
+  .state-empty h3 { margin: 0; font-size: 15.5px; font-weight: 600; }
+  .state-empty p { margin: 8px auto 18px; font-size: 13.5px; color: var(--ink-2); max-width: 400px; }
+
+  .banner {
+    padding: 12px 16px;
+    border-radius: var(--r-md);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .banner-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--gold-line); }
+  .banner-err { background: var(--err-bg); color: var(--err); }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--line);
+    margin-top: 24px;
+  }
+  .footer-inner {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 26px 28px 34px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+  .footer-links button:hover, .footer-links a:hover { color: var(--ink); }
+
+  /* Floating Compare Basket Dock */
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 45;
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-radius: var(--r-pill);
+    padding: 7px 8px 7px 16px;
+    box-shadow: var(--shadow-float);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    max-width: calc(100% - 32px);
+  }
+  .dock-names {
+    color: color-mix(in srgb, var(--primary-ink) 78%, transparent);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 340px;
+  }
+  .dock .btn-dock {
+    height: 30px;
+    padding: 0 13px;
+    border-radius: var(--r-pill);
+    background: var(--primary-ink);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .dock .btn-dock:disabled { opacity: 0.45; cursor: not-allowed; }
+  .dock .btn-dock-clear {
+    color: color-mix(in srgb, var(--primary-ink) 70%, transparent);
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .dock .btn-dock-clear:hover { color: var(--primary-ink); }
+
+  /* Modals & Drawers */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(15, 14, 12, 0.36);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .overlay.align-right {
+    justify-content: flex-end;
+    align-items: stretch;
+    padding: 0;
+  }
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-float);
+    padding: 24px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .modal-cmd { max-width: 560px; padding: 0; overflow: hidden; }
+  .drawer {
+    width: min(460px, 100%);
+    background: var(--surface);
+    border-left: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 24px;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .ev-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ev-item:last-child { border-bottom: none; }
+  .cmd-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    padding: 15px 18px;
+    font-size: 14.5px;
+    outline: none;
+  }
+  .cmd-list { padding: 8px; max-height: 360px; overflow-y: auto; }
+  .cmd-group-lbl {
+    font-size: 11px;
+    color: var(--ink-3);
+    padding: 8px 10px 4px;
+    font-weight: 500;
+  }
+  .cmd-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--r-sm);
+    text-align: left;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .cmd-row:hover { background: var(--surface-muted); }
+
+  /* Subtle Dropdown Menu */
+  .menu-wrap { position: relative; }
+  .menu-pop {
+    position: absolute;
+    right: 0; top: calc(100% + 6px);
+    min-width: 180px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-float);
+    padding: 5px;
+    z-index: 50;
+  }
+  .menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+    text-align: left;
+  }
+  .menu-item:hover { background: var(--surface-muted); color: var(--ink); }
+  .menu-sep { height: 1px; background: var(--line); margin: 4px 0; }
+
+  /* Unobtrusive Prototype Inspector Pill (bottom-right) */
+  .proto-fab {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 55;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-xs);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .proto-fab:hover { color: var(--ink); border-color: var(--line-focus); }
+  .proto-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+  .proto-pop {
+    position: fixed;
+    right: 18px;
+    bottom: 56px;
+    z-index: 56;
+    width: 300px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-float);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pp-row { display: flex; flex-direction: column; gap: 6px; }
+  .pp-lbl { font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+  .pp-opts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pp-btn {
+    height: 26px; padding: 0 9px; border-radius: 6px;
+    border: 1px solid var(--line); font-size: 12px; color: var(--ink-2);
+  }
+  .pp-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+  .pp-btn.on { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 70;
+    background: var(--primary);
+    color: var(--primary-ink);
+    padding: 8px 16px;
+    border-radius: var(--r-pill);
+    font-size: 12.5px;
+    box-shadow: var(--shadow-float);
+    pointer-events: none;
+  }
+
+  /* Login screen */
+  .login-wrap {
+    max-width: 400px;
+    margin: 56px auto 64px;
+    padding: 32px 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .divider-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .divider-or::before, .divider-or::after {
+    content: ""; flex: 1; height: 1px; background: var(--line);
+  }
+
+  /* Spec / Before-After notes table */
+  .diff-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .diff-table th { text-align: left; color: var(--ink-3); font-weight: 500; padding: 6px 8px 8px 0; border-bottom: 1px solid var(--line-strong); }
+  .diff-table td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); line-height: 1.5; }
+  .diff-table td:first-child { color: var(--ink-3); width: 42%; }
+  .diff-table td:last-child { color: var(--ink); }
+
+  /* Responsive */
+  .hide-narrow { }
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; gap: 28px; }
+    .hero-aside { padding-bottom: 0; max-width: 420px; }
+    .track-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+    .card-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .detail-grid { grid-template-columns: 1fr; gap: 28px; }
+    .detail-ledger { position: static; }
+    .asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chat-shell { grid-template-columns: 200px minmax(0, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .header-inner { padding: 0 16px; gap: 10px; }
+    .top-nav, .cmd-text, .kbd, .avatar-name { display: none; }
+    .cmd-trigger { width: 32px; padding: 0; justify-content: center; border-color: transparent; background: transparent; }
+    .avatar-btn { width: 32px; padding: 0; justify-content: center; border-color: transparent; background: transparent; }
+    .section-sub { display: block; margin-left: 0; margin-top: 3px; }
+    .mobile-menu-btn { display: inline-flex; }
+    .main { padding: 24px 16px 68px; }
+    .hero { padding: 24px 0 32px; }
+    .track-grid, .card-grid-3, .repo-cards-2, .msg-repos, .verdict-panel, .checklist-grid { grid-template-columns: 1fr; }
+    .repos-layout { grid-template-columns: 1fr; gap: 16px; }
+    .filter-rail { display: none; position: static; }
+    .mobile-filter-btn { display: inline-flex; }
+    .chat-shell { grid-template-columns: 1fr; }
+    .chat-rail { display: none; }
+    .cand-item { grid-template-columns: 1fr; gap: 14px; }
+    .footer-inner { padding: 20px 16px 28px; }
+    .dock-names { display: none; }
+    .hide-narrow { display: none; }
+  }
+  /* Forced preview width rules (for 900 / 390 viewport switch) */
+  .frame-wrap[data-vp="900"] .hero { grid-template-columns: 1fr; gap: 24px; }
+  .frame-wrap[data-vp="900"] .hero-aside { padding-bottom: 0; max-width: 420px; }
+  .frame-wrap[data-vp="900"] .track-grid { grid-template-columns: 1fr 1fr; }
+  .frame-wrap[data-vp="900"] .card-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .frame-wrap[data-vp="900"] .detail-grid { grid-template-columns: 1fr; }
+  .frame-wrap[data-vp="900"] .detail-ledger { position: static; }
+  .frame-wrap[data-vp="900"] .repos-layout { grid-template-columns: 196px minmax(0, 1fr); gap: 24px; }
+  .frame-wrap[data-vp="900"] .repo-cards-2 { grid-template-columns: 1fr; }
+  .frame-wrap[data-vp="390"] .header-inner { padding: 0 16px; gap: 10px; }
+  .frame-wrap[data-vp="390"] .top-nav,
+  .frame-wrap[data-vp="390"] .cmd-text,
+  .frame-wrap[data-vp="390"] .kbd,
+  .frame-wrap[data-vp="390"] .hide-narrow,
+  .frame-wrap[data-vp="390"] .avatar-name { display: none; }
+  .frame-wrap[data-vp="390"] .cmd-trigger { width: 32px; padding: 0; justify-content: center; border-color: transparent; background: transparent; }
+  .frame-wrap[data-vp="390"] .avatar-btn { width: 32px; padding: 0; justify-content: center; border-color: transparent; background: transparent; }
+  .frame-wrap[data-vp="390"] .section-sub { display: block; margin-left: 0; margin-top: 3px; }
+  .frame-wrap[data-vp="390"] .mobile-menu-btn { display: inline-flex; }
+  .frame-wrap[data-vp="390"] .main { padding: 22px 16px 64px; }
+  .frame-wrap[data-vp="390"] .hero { padding: 18px 0 28px; grid-template-columns: 1fr; gap: 20px; }
+  .frame-wrap[data-vp="390"] .hero-aside { padding-bottom: 0; }
+  .frame-wrap[data-vp="390"] .hero-title { font-size: 1.85rem; }
+  .frame-wrap[data-vp="390"] .track-grid,
+  .frame-wrap[data-vp="390"] .card-grid-3,
+  .frame-wrap[data-vp="390"] .repo-cards-2,
+  .frame-wrap[data-vp="390"] .msg-repos,
+  .frame-wrap[data-vp="390"] .verdict-panel,
+  .frame-wrap[data-vp="390"] .checklist-grid,
+  .frame-wrap[data-vp="390"] .asset-grid { grid-template-columns: 1fr; }
+  .frame-wrap[data-vp="390"] .repos-layout { grid-template-columns: 1fr; gap: 16px; }
+  .frame-wrap[data-vp="390"] .filter-rail { display: none; }
+  .frame-wrap[data-vp="390"] .mobile-filter-btn { display: inline-flex; }
+  .frame-wrap[data-vp="390"] .chat-shell { grid-template-columns: 1fr; }
+  .frame-wrap[data-vp="390"] .chat-rail { display: none; }
+  .frame-wrap[data-vp="390"] .cand-item { grid-template-columns: 1fr; }
+  .frame-wrap[data-vp="390"] .footer-inner { padding: 20px 16px 28px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="frame-wrap" id="frameWrap" data-vp="auto">
+  <div id="app"></div>
+</div>
+<div id="overlays"></div>
+<div id="protoRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // =========================================================================
+  // 1. Minimal crisp inline SVG icons (1.65px stroke, zero glows/emojis)
+  // =========================================================================
+  const ICONS = {
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-17.07 7.07 1.41-1.41m11.32-11.32 1.41-1.41"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+    arrowUp: '<path d="m5 12 7-7 7 7M12 19V5"/>',
+    arrowRight: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    arrowLeft: '<path d="M19 12H5m6 6-6-6 6-6"/>',
+    arrowUpRight: '<path d="M7 17 17 7M8 7h9v9"/>',
+    star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
+    bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    compare: '<path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2"/>',
+    ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+    alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/>',
+    chevronDown: '<path d="m6 9 6 6 6-6"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+    github: '<path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.7c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.3 9.3 0 0 1 5 0c1.9-1.32 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/>',
+    minus: '<path d="M5 12h14"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'
+  };
+  function ic(name, cls = '') {
+    const fill = name === 'github' ? ' ic-fill' : '';
+    return `<svg class="ic${fill} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+  }
+
+  // Crisp clean four-point star logo mark (zero glow, sharp at 16–32px)
+  const BRAND_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 14.3 9.7 21.5 12l-7.2 2.3L12 21.5l-2.3-7.2L2.5 12l7.2-2.3L12 2.5Z"/></svg>';
+
+  const LANG_COLORS = {
+    TypeScript: '#3178C6',
+    Python: '#3572A5',
+    Go: '#00ADD8',
+    Rust: '#B87654',
+    Java: '#A06A18',
+    JavaScript: '#C7A928'
+  };
+
+  const POOL_LABEL = { learnable: '可学习项目', skill: 'Skill 与 MCP', trending: '热榜' };
+  const TRACK_LABEL = { agent: 'Agent', backend: '后端', fullstack: '全栈' };
+  const SKILL_LABEL = { mcp_server: 'MCP', skill_pack: '技能包', coding_harness: '工作流', single_skill: '单技能' };
+  const DIFF_LABEL = { beginner: '入门', intermediate: '进阶', advanced: '深入' };
+  const DEPLOY_LABEL = { 'docker-compose': 'Docker Compose', docker: 'Docker', 'local-dev': '本地运行', 'local-cli': '本地命令行' };
+
+  // =========================================================================
+  // 2. Realistic Catalog V2 Sample Dataset
+  // =========================================================================
+  const REPOS = [
+    {
+      id: 1, owner: 'langgenius', name: 'dify', fullName: 'langgenius/dify',
+      descriptionZh: '可自托管的 LLM 应用开发与 Agent 编排平台，内置知识库、RAG 流水线与可视化工作流。',
+      description: 'An open-source LLM app development platform with workflows, RAG pipeline, and agent capabilities.',
+      poolType: 'learnable', track: 'agent', difficulty: 'intermediate', deployMode: 'docker-compose',
+      category: '人工智能', language: 'TypeScript', license: 'Apache-2.0', platform: 'Linux',
+      stars: 86400, forks: 12900, watchers: 1020, openIssues: 412,
+      starDelta7d: 1420, starDelta30d: 5840, deltaSource: 'snapshot',
+      pushedAt: '2026-12-24', latestReleaseTag: 'v1.4.2', defaultBranch: 'main',
+      topics: ['agent', 'rag', 'llm', 'workflow', 'docker'],
+      spark: [42, 48, 51, 59, 64, 71, 80, 86],
+      localSignals: { hasDockerCompose: true, hasDockerfile: true, hasEnvExample: true, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '提供完整的 Docker Compose 一键启动脚本，涵盖 Web 控制台、API 服务、异步 Worker 与向量库配置。架构上将模型接入、Prompt 编排与知识库切块解耦，适合作为理解生产级 RAG 与 Agent 工作流落地的参考工程。'
+    },
+    {
+      id: 2, owner: 'infiniflow', name: 'ragflow', fullName: 'infiniflow/ragflow',
+      descriptionZh: '面向深度文档理解的开源 RAG 引擎，支持 PDF 版面解析、混合检索与引用溯源。',
+      description: 'RAGFlow is an open-source RAG engine based on deep document understanding.',
+      poolType: 'learnable', track: 'agent', difficulty: 'advanced', deployMode: 'docker-compose',
+      category: '人工智能', language: 'Python', license: 'Apache-2.0', platform: 'Linux',
+      stars: 49200, forks: 4680, watchers: 490, openIssues: 298,
+      starDelta7d: 980, starDelta30d: 3910, deltaSource: 'snapshot',
+      pushedAt: '2026-12-25', latestReleaseTag: 'v0.18.0', defaultBranch: 'main',
+      topics: ['rag', 'document-parsing', 'knowledge-base', 'python'],
+      spark: [38, 41, 45, 50, 56, 61, 68, 76],
+      localSignals: { hasDockerCompose: true, hasDockerfile: true, hasEnvExample: true, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '核心优势在复杂版面（表格、双栏 PDF、扫描件）切块与可追溯引用高亮。默认依赖 Elasticsearch / Infinity 与 MinIO，通过 Docker Compose 可在本地 16GB 内存机器启动。'
+    },
+    {
+      id: 3, owner: 'langchain-ai', name: 'langgraph', fullName: 'langchain-ai/langgraph',
+      descriptionZh: '用于构建有状态、多智能体与可恢复工作流的底层编排框架，支持检查点与人机协同。',
+      description: 'Build resilient language agents as graphs.',
+      poolType: 'learnable', track: 'agent', difficulty: 'beginner', deployMode: 'local-dev',
+      category: '人工智能', language: 'Python', license: 'MIT', platform: 'macOS',
+      stars: 14800, forks: 2450, watchers: 210, openIssues: 145,
+      starDelta7d: 510, starDelta30d: 1920, deltaSource: 'snapshot',
+      pushedAt: '2026-12-23', latestReleaseTag: 'v0.4.1', defaultBranch: 'main',
+      topics: ['agent', 'langgraph', 'python', 'state-machine'],
+      spark: [22, 26, 30, 34, 39, 43, 49, 55],
+      localSignals: { hasDockerCompose: false, hasDockerfile: false, hasEnvExample: true, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '相比重平台更适合学习：只需 Python 环境即可运行最小示例，清晰演示状态图、工具循环、流式事件与断点续跑，测试用例覆盖完整。'
+    },
+    {
+      id: 4, owner: 'usememos', name: 'memos', fullName: 'usememos/memos',
+      descriptionZh: '轻量级自托管笔记与备忘录服务，Go + React 单二进制部署，支持 SQLite 零配置启动。',
+      description: 'An open-source, lightweight note-taking solution. The pain-less way to create your meaningful notes.',
+      poolType: 'learnable', track: 'backend', difficulty: 'beginner', deployMode: 'docker',
+      category: '后端', language: 'Go', license: 'MIT', platform: 'Linux',
+      stars: 41300, forks: 2980, watchers: 340, openIssues: 112,
+      starDelta7d: 460, starDelta30d: 1680, deltaSource: 'snapshot',
+      pushedAt: '2026-12-24', latestReleaseTag: 'v0.24.2', defaultBranch: 'main',
+      topics: ['notes', 'self-hosted', 'go', 'sqlite'],
+      spark: [50, 52, 55, 57, 61, 63, 66, 70],
+      localSignals: { hasDockerCompose: true, hasDockerfile: true, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '代码结构克制清晰，涵盖会话鉴权、REST/gRPC 接口设计、SQLite/MySQL 存储抽象与资源上传，非常适合学习 Go Web 服务分层实践。'
+    },
+    {
+      id: 5, owner: 'pocketbase', name: 'pocketbase', fullName: 'pocketbase/pocketbase',
+      descriptionZh: '单文件 Go 后端框架，内置 SQLite 数据库、实时订阅、文件存储与可视化管理后台。',
+      description: 'Open Source realtime backend in 1 file.',
+      poolType: 'learnable', track: 'backend', difficulty: 'beginner', deployMode: 'local-cli',
+      category: '后端', language: 'Go', license: 'MIT', platform: 'Windows',
+      stars: 46900, forks: 2340, watchers: 410, openIssues: 38,
+      starDelta7d: 390, starDelta30d: 1490, deltaSource: 'snapshot',
+      pushedAt: '2026-12-22', latestReleaseTag: 'v0.26.4', defaultBranch: 'master',
+      topics: ['backend', 'baas', 'sqlite', 'go', 'realtime'],
+      spark: [44, 46, 49, 51, 53, 56, 59, 63],
+      localSignals: { hasDockerCompose: false, hasDockerfile: false, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '零外部依赖即可在本地运行，内置用户认证、权限规则表达式与事件钩子，阅读核心包即可掌握认证与实时 SSE 推送的实现细节。'
+    },
+    {
+      id: 6, owner: 'meilisearch', name: 'meilisearch', fullName: 'meilisearch/meilisearch',
+      descriptionZh: '开箱即用的轻量全文搜索引擎，支持容错拼写、中文分词、分面过滤与毫秒级响应。',
+      description: 'A lightning-fast search engine API bringing AI-powered hybrid search to your sites and applications.',
+      poolType: 'learnable', track: 'backend', difficulty: 'intermediate', deployMode: 'docker',
+      category: '数据库', language: 'Rust', license: 'MIT', platform: 'Linux',
+      stars: 50400, forks: 2010, watchers: 390, openIssues: 184,
+      starDelta7d: 340, starDelta30d: 1210, deltaSource: 'snapshot',
+      pushedAt: '2026-12-25', latestReleaseTag: 'v1.13.1', defaultBranch: 'main',
+      topics: ['search', 'rust', 'full-text', 'hybrid-search'],
+      spark: [52, 54, 55, 58, 60, 62, 65, 68],
+      localSignals: { hasDockerCompose: true, hasDockerfile: true, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '单容器启动即可提供 REST 检索接口与内置测试界面，支持关键字 + 向量混合检索，适合替代重量级搜索方案嵌入中小型应用。'
+    },
+    {
+      id: 7, owner: 'docmost', name: 'docmost', fullName: 'docmost/docmost',
+      descriptionZh: '开源团队协作 Wiki 与知识库，支持多人实时编辑、空间权限管理与全文搜索。',
+      description: 'Open-source collaborative wiki and documentation software. It is an open-source alternative to Confluence and Notion.',
+      poolType: 'learnable', track: 'fullstack', difficulty: 'intermediate', deployMode: 'docker-compose',
+      category: '前端', language: 'TypeScript', license: 'AGPL-3.0', platform: 'Linux',
+      stars: 15600, forks: 820, watchers: 145, openIssues: 96,
+      starDelta7d: 610, starDelta30d: 2140, deltaSource: 'snapshot',
+      pushedAt: '2026-12-24', latestReleaseTag: 'v0.20.1', defaultBranch: 'main',
+      topics: ['wiki', 'knowledge-base', 'realtime', 'docker'],
+      spark: [20, 24, 29, 34, 41, 47, 56, 66],
+      localSignals: { hasDockerCompose: true, hasDockerfile: true, hasEnvExample: true, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '前后端统一使用 TypeScript（NestJS + React），协作编辑基于 Yjs/TipTap，数据库使用 PostgreSQL + Redis。部署链路简洁，需要注意 AGPL-3.0 协议对闭源分发的要求。'
+    },
+    {
+      id: 8, owner: 'louislam', name: 'uptime-kuma', fullName: 'louislam/uptime-kuma',
+      descriptionZh: '界面精致的自托管服务状态监控面板，支持 HTTP/TCP 探测、多渠道告警与公开状态页。',
+      description: 'A fancy self-hosted monitoring tool.',
+      poolType: 'learnable', track: 'fullstack', difficulty: 'beginner', deployMode: 'docker-compose',
+      category: 'devops', language: 'JavaScript', license: 'MIT', platform: 'Linux',
+      stars: 68200, forks: 6010, watchers: 740, openIssues: 820,
+      starDelta7d: 480, starDelta30d: 1790, deltaSource: 'snapshot',
+      pushedAt: '2026-12-21', latestReleaseTag: 'v1.23.16', defaultBranch: 'master',
+      topics: ['monitoring', 'self-hosted', 'docker', 'status-page'],
+      spark: [58, 60, 61, 63, 65, 67, 69, 72],
+      localSignals: { hasDockerCompose: true, hasDockerfile: true, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '经典的单容器全栈架构，采用 SQLite 存储监控记录，WebSocket 推送实时状态，非常适合作课程设计或个人运维面板参考。'
+    },
+    {
+      id: 9, owner: 'outline', name: 'outline', fullName: 'outline/outline',
+      descriptionZh: '设计克制的团队知识库与文档系统，支持 Markdown、OIDC 单点登录与快速全文检索。',
+      description: 'The fastest knowledge base for growing teams. Beautiful, realtime collaborative, feature packed.',
+      poolType: 'learnable', track: 'fullstack', difficulty: 'advanced', deployMode: 'docker-compose',
+      category: '前端', language: 'TypeScript', license: 'BSL-1.1', platform: 'Linux',
+      stars: 31900, forks: 2620, watchers: 280, openIssues: 142,
+      starDelta7d: 260, starDelta30d: 930, deltaSource: 'snapshot',
+      pushedAt: '2026-12-25', latestReleaseTag: 'v0.83.0', defaultBranch: 'main',
+      topics: ['wiki', 'markdown', 'knowledge-base', 'collaboration'],
+      spark: [45, 46, 48, 49, 51, 52, 54, 56],
+      localSignals: { hasDockerCompose: true, hasDockerfile: true, hasEnvExample: true, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '信息层级与阅读排版极为出色的文档产品。需要 PostgreSQL、Redis 与外部 OIDC 认证服务配合，且采用 BSL-1.1 协议，商用前须核对授权条款。'
+    },
+    {
+      id: 10, owner: 'modelcontextprotocol', name: 'servers', fullName: 'modelcontextprotocol/servers',
+      descriptionZh: '官方维护的 MCP Server 参考实现合集，涵盖文件系统、Git、数据库与记忆检索。',
+      description: 'Model Context Protocol Servers.',
+      poolType: 'skill', skillKind: 'mcp_server', difficulty: 'beginner', deployMode: 'local-cli',
+      category: '开发工具', language: 'TypeScript', license: 'MIT', platform: 'macOS',
+      stars: 46800, forks: 5210, watchers: 520, openIssues: 215,
+      starDelta7d: 1860, starDelta30d: 7240, deltaSource: 'snapshot',
+      pushedAt: '2026-12-25', latestReleaseTag: '2026.12.1', defaultBranch: 'main',
+      topics: ['mcp', 'agent', 'tools', 'claude'],
+      spark: [20, 29, 39, 50, 62, 74, 86, 98],
+      localSignals: { hasDockerCompose: false, hasDockerfile: true, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '以 monorepo 形式收录参考级 MCP Server，开箱演示资源暴露、工具调用与安全边界校验，支持 npx / uvx 直接本地接入宿主。'
+    },
+    {
+      id: 11, owner: 'github', name: 'github-mcp-server', fullName: 'github/github-mcp-server',
+      descriptionZh: 'GitHub 官方 MCP Server，让编码助手安全读取仓库、PR、Issue 与代码检索结果。',
+      description: "GitHub's official MCP Server.",
+      poolType: 'skill', skillKind: 'mcp_server', difficulty: 'beginner', deployMode: 'docker',
+      category: '开发工具', language: 'Go', license: 'MIT', platform: 'Linux',
+      stars: 16400, forks: 1180, watchers: 190, openIssues: 74,
+      starDelta7d: 1140, starDelta30d: 4220, deltaSource: 'snapshot',
+      pushedAt: '2026-12-24', latestReleaseTag: 'v0.6.0', defaultBranch: 'main',
+      topics: ['mcp', 'github', 'go', 'developer-tools'],
+      spark: [16, 25, 34, 42, 53, 64, 75, 84],
+      localSignals: { hasDockerCompose: false, hasDockerfile: true, hasEnvExample: true, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '提供只读模式与细粒度工具开关，适合在团队协作中严格控制 AI 访问 GitHub 仓库的权限范围。'
+    },
+    {
+      id: 12, owner: 'upstash', name: 'context7', fullName: 'upstash/context7',
+      descriptionZh: '面向最新框架文档的实时检索 MCP，减少模型调用过期 API 造成的幻觉。',
+      description: 'Context7 MCP Server -- Up-to-date code documentation for LLMs and AI code editors.',
+      poolType: 'skill', skillKind: 'mcp_server', difficulty: 'beginner', deployMode: 'local-cli',
+      category: '开发工具', language: 'TypeScript', license: 'MIT', platform: 'macOS',
+      stars: 21300, forks: 1090, watchers: 160, openIssues: 52,
+      starDelta7d: 920, starDelta30d: 3410, deltaSource: 'snapshot',
+      pushedAt: '2026-12-23', latestReleaseTag: 'v1.0.9', defaultBranch: 'master',
+      topics: ['mcp', 'docs', 'typescript', 'coding'],
+      spark: [18, 28, 36, 46, 55, 65, 74, 82],
+      localSignals: { hasDockerCompose: false, hasDockerfile: false, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '配置单条 npx 命令即可在 Cursor、Claude Code 等宿主中按版本拉取官方文档与代码片段，轻量无额外数据库依赖。'
+    },
+    {
+      id: 13, owner: 'anthropics', name: 'claude-code', fullName: 'anthropics/claude-code',
+      descriptionZh: '终端内运行的智能编程工作流工具，支持代码库理解、编辑、测试执行与 Git 协作。',
+      description: 'Claude Code is an agentic coding tool that lives in your terminal.',
+      poolType: 'skill', skillKind: 'coding_harness', difficulty: 'intermediate', deployMode: 'local-cli',
+      category: '开发工具', language: 'TypeScript', license: 'Other', platform: 'macOS',
+      stars: 34800, forks: 2490, watchers: 420, openIssues: 310,
+      starDelta7d: 1610, starDelta30d: 6180, deltaSource: 'estimated',
+      pushedAt: '2026-12-25', latestReleaseTag: 'v1.1.8', defaultBranch: 'main',
+      topics: ['cli', 'coding-agent', 'workflow'],
+      spark: [30, 38, 47, 56, 65, 74, 83, 94],
+      localSignals: { hasDockerCompose: false, hasDockerfile: false, hasEnvExample: false, hasManifest: false, hasTests: false, hasReadmeSetup: true },
+      readmeSummary: '提供完整的终端工具调用与 hooks 扩展规范，文档中收录常见权限配置与团队工作流范式。'
+    },
+    {
+      id: 14, owner: 'obra', name: 'superpowers', fullName: 'obra/superpowers',
+      descriptionZh: '可组合的软件工程技能包，规范化计划拆解、TDD、代码审查与调试流程。',
+      description: 'Agentic skills framework & software development methodology.',
+      poolType: 'skill', skillKind: 'skill_pack', difficulty: 'beginner', deployMode: 'local-cli',
+      category: '开发工具', language: 'JavaScript', license: 'MIT', platform: 'macOS',
+      stars: 12900, forks: 960, watchers: 132, openIssues: 41,
+      starDelta7d: 780, starDelta30d: 2640, deltaSource: 'estimated',
+      pushedAt: '2026-12-22', latestReleaseTag: 'v2.2.0', defaultBranch: 'main',
+      topics: ['skills', 'tdd', 'workflow', 'claude'],
+      spark: [12, 19, 28, 36, 44, 53, 62, 71],
+      localSignals: { hasDockerCompose: false, hasDockerfile: false, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '全部技能以纯 Markdown 规范定义，无可执行黑盒脚本，可按项目需要挑选单个工作流引入。'
+    },
+    {
+      id: 15, owner: 'microsoft', name: 'playwright-mcp', fullName: 'microsoft/playwright-mcp',
+      descriptionZh: '基于 Playwright 可访问性树的浏览器自动化 MCP，无需截图即可稳定驱动页面交互。',
+      description: 'Playwright MCP server.',
+      poolType: 'skill', skillKind: 'mcp_server', difficulty: 'beginner', deployMode: 'local-cli',
+      category: '开发工具', language: 'TypeScript', license: 'Apache-2.0', platform: 'Windows',
+      stars: 14200, forks: 870, watchers: 118, openIssues: 63,
+      starDelta7d: 690, starDelta30d: 2310, deltaSource: 'snapshot',
+      pushedAt: '2026-12-24', latestReleaseTag: 'v0.0.28', defaultBranch: 'main',
+      topics: ['mcp', 'playwright', 'browser', 'testing'],
+      spark: [20, 26, 33, 41, 49, 57, 65, 73],
+      localSignals: { hasDockerCompose: false, hasDockerfile: true, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '相比纯视觉点击更稳定高效，适合回归验证、页面结构检查与表单端到端调试。'
+    },
+    {
+      id: 16, owner: 'astral-sh', name: 'uv', fullName: 'astral-sh/uv',
+      descriptionZh: 'Rust 编写的极速 Python 包与环境管理工具，一站式替代 pip、virtualenv 与 poetry。',
+      description: 'An extremely fast Python package and project manager, written in Rust.',
+      poolType: 'trending', track: 'backend', difficulty: 'beginner', deployMode: 'local-cli',
+      category: '开发工具', language: 'Rust', license: 'MIT', platform: 'Linux',
+      stars: 54700, forks: 1520, watchers: 310, openIssues: 1090,
+      starDelta7d: 1290, starDelta30d: 4820, deltaSource: 'snapshot',
+      pushedAt: '2026-12-25', latestReleaseTag: 'v0.7.2', defaultBranch: 'main',
+      topics: ['python', 'rust', 'cli', 'package-manager'],
+      spark: [40, 46, 54, 62, 70, 77, 85, 92],
+      localSignals: { hasDockerCompose: false, hasDockerfile: true, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '单二进制分发，依赖解析速度较传统工具提升数量级，已成新 Python 服务工程默认工具链。'
+    },
+    {
+      id: 17, owner: 'ollama', name: 'ollama', fullName: 'ollama/ollama',
+      descriptionZh: '在本地一键拉取与运行开源大模型的轻量运行时，提供兼容 OpenAI 的本地 API。',
+      description: 'Get up and running with Llama, DeepSeek, Qwen, and other large language models locally.',
+      poolType: 'trending', track: 'agent', difficulty: 'beginner', deployMode: 'local-cli',
+      category: '人工智能', language: 'Go', license: 'MIT', platform: 'macOS',
+      stars: 138000, forks: 11200, watchers: 1450, openIssues: 1840,
+      starDelta7d: 1540, starDelta30d: 6010, deltaSource: 'snapshot',
+      pushedAt: '2026-12-25', latestReleaseTag: 'v0.6.5', defaultBranch: 'main',
+      topics: ['llm', 'local-ai', 'go', 'inference'],
+      spark: [55, 60, 66, 72, 77, 83, 89, 95],
+      localSignals: { hasDockerCompose: false, hasDockerfile: true, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '跨平台支持 macOS/Windows/Linux 与常见 GPU，一行命令即可在本地暴露模型接口供开发与学习项目联调。'
+    },
+    {
+      id: 18, owner: 'zed-industries', name: 'zed', fullName: 'zed-industries/zed',
+      descriptionZh: '采用 Rust 打造的高性能多人协作代码编辑器，专注低延迟渲染与克制的原生体验。',
+      description: 'Code at the speed of thought – Zed is a high-performance, multiplayer code editor.',
+      poolType: 'trending', track: 'fullstack', difficulty: 'advanced', deployMode: 'local-dev',
+      category: '开发工具', language: 'Rust', license: 'GPL-3.0', platform: 'macOS',
+      stars: 59800, forks: 4320, watchers: 390, openIssues: 2150,
+      starDelta7d: 740, starDelta30d: 2680, deltaSource: 'snapshot',
+      pushedAt: '2026-12-25', latestReleaseTag: 'v0.184.0', defaultBranch: 'main',
+      topics: ['editor', 'rust', 'gpui', 'collaboration'],
+      spark: [44, 48, 52, 57, 61, 66, 71, 76],
+      localSignals: { hasDockerCompose: false, hasDockerfile: false, hasEnvExample: false, hasManifest: true, hasTests: true, hasReadmeSetup: true },
+      readmeSummary: '自研 GPU 渲染框架 GPUI 与 CRDT 协同算法，是研究高性能桌面客户端设计的绝佳开源范本。'
+    }
+  ];
+
+  const CATEGORIES = [
+    { name: '人工智能', count: 412 },
+    { name: '后端', count: 328 },
+    { name: '开发工具', count: 294 },
+    { name: '前端', count: 256 },
+    { name: '数据库', count: 148 },
+    { name: 'devops', count: 192 }
+  ];
+
+  const MATCH_CANDIDATES = [
+    {
+      fullName: 'infiniflow/ragflow',
+      fit: 0.91,
+      breakdown: { semantic: 0.94, coverage: 0.88, maintenance: 0.90 },
+      conditions: [
+        { label: 'Docker 部署', status: 'hit' },
+        { label: '中文文档解析', status: 'hit' },
+        { label: 'MIT 许可', status: 'miss' }
+      ],
+      reasons: ['原生支持复杂 PDF 版面切块与中文检索', '提供完整 docker-compose.yml 与引用高亮'],
+      risks: ['许可为 Apache-2.0（允许商用，需保留声明）', '本地推荐至少 16GB 内存'],
+      evidence: {
+        section: 'Deployment & Parsing',
+        snippet: 'RAGFlow provides an out-of-the-box Docker Compose stack and deep document understanding models supporting Chinese and English PDFs with grounded citations.',
+        sourceUrl: 'https://github.com/infiniflow/ragflow#get-started'
+      }
+    },
+    {
+      fullName: 'docmost/docmost',
+      fit: 0.82,
+      breakdown: { semantic: 0.80, coverage: 0.84, maintenance: 0.82 },
+      conditions: [
+        { label: 'Docker 部署', status: 'hit' },
+        { label: '中文全文检索', status: 'unknown' },
+        { label: 'MIT 许可', status: 'miss' }
+      ],
+      reasons: ['团队协作体验成熟，支持空间权限与实时编辑', '容器依赖精简（Postgres + Redis）'],
+      risks: ['AGPL-3.0 协议对网络分发改造有开源要求', '中文分词细节需按 README 人工确认'],
+      evidence: {
+        section: 'License & Self-hosting',
+        snippet: 'Self-host Docmost easily using Docker Compose. The core edition is licensed under AGPL-3.0; enterprise features are located in separate directories.',
+        sourceUrl: 'https://github.com/docmost/docmost#readme'
+      }
+    },
+    {
+      fullName: 'usememos/memos',
+      fit: 0.74,
+      breakdown: { semantic: 0.69, coverage: 0.76, maintenance: 0.86 },
+      conditions: [
+        { label: 'Docker 部署', status: 'hit' },
+        { label: '中文全文检索', status: 'unknown' },
+        { label: 'MIT 许可', status: 'hit' }
+      ],
+      reasons: ['MIT 协议友好，单二进制极轻占用', '近期维护稳定，适合二次开发'],
+      risks: ['更偏个人备忘录，缺少团队级权限与知识库切块'],
+      evidence: {
+        section: 'Quick Start',
+        snippet: 'Run memos in seconds with a single Docker command using SQLite persistence. Licensed under MIT.',
+        sourceUrl: 'https://github.com/usememos/memos#deploy-with-docker'
+      }
+    }
+  ];
+
+  const COMPARE_DATA = {
+    dimensions: [
+      { key: 'positioning', label: '定位' },
+      { key: 'stack', label: '技术栈' },
+      { key: 'deploy', label: '部署复杂度' },
+      { key: 'coverage', label: '检索与知识库' },
+      { key: 'license', label: '许可证' },
+      { key: 'activity', label: '活跃度' },
+      { key: 'extensibility', label: '扩展性' },
+      { key: 'risk', label: '主要风险' }
+    ],
+    cells: {
+      'positioning::langgenius/dify': {
+        value: 'LLM 应用与 Agent 工作流编排平台，知识库是核心模块之一。',
+        conf: 0.94,
+        evidence: [{ section: 'Overview', chunkType: 'README', snippet: 'Dify is an open-source LLM app development platform combining Backend-as-Service and LLMOps with built-in RAG pipelines.', url: 'https://github.com/langgenius/dify' }]
+      },
+      'positioning::infiniflow/ragflow': {
+        value: '专注深度文档理解的 RAG 引擎，强调复杂版面解析与引用溯源。',
+        conf: 0.92,
+        evidence: [{ section: 'Introduction', chunkType: 'README', snippet: 'RAGFlow is an open-source Retrieval-Augmented Generation engine based on deep document understanding.', url: 'https://github.com/infiniflow/ragflow' }]
+      },
+      'positioning::docmost/docmost': {
+        value: '面向团队的协作 Wiki 与文档平台，定位类似自托管 Notion/Confluence。',
+        conf: 0.90,
+        evidence: [{ section: 'About', chunkType: 'README', snippet: 'Docmost is an open-source collaborative wiki and documentation software for teams.', url: 'https://github.com/docmost/docmost' }]
+      },
+      'stack::langgenius/dify': {
+        value: 'Next.js (TypeScript) + Flask (Python) + PostgreSQL + Redis + 向量库。',
+        conf: 0.95,
+        evidence: [{ section: 'docker-compose.yaml', chunkType: 'manifest', snippet: 'services: api (python), web (next.js), worker (celery), db (postgres:15), redis, weaviate/qdrant.', url: 'https://github.com/langgenius/dify/blob/main/docker/docker-compose.yaml' }]
+      },
+      'stack::infiniflow/ragflow': {
+        value: 'React + Python + Elasticsearch/Infinity + MySQL + MinIO + Redis。',
+        conf: 0.93,
+        evidence: [{ section: 'docker-compose.yml', chunkType: 'manifest', snippet: 'services: ragflow, es01 (elasticsearch), mysql, minio, redis.', url: 'https://github.com/infiniflow/ragflow/blob/main/docker/docker-compose.yml' }]
+      },
+      'stack::docmost/docmost': {
+        value: 'React + NestJS (TypeScript) + PostgreSQL + Redis + Yjs 协作引擎。',
+        conf: 0.91,
+        evidence: [{ section: 'package.json', chunkType: 'manifest', snippet: 'monorepo: apps/client (React + TipTap), apps/server (NestJS + TypeORM).', url: 'https://github.com/docmost/docmost/blob/main/package.json' }]
+      },
+      'deploy::langgenius/dify': {
+        value: 'Docker Compose 一键启动，组件较多，建议 4C 8GB 起。',
+        conf: 0.88,
+        evidence: [{ section: 'Prerequisites', chunkType: 'README', snippet: 'CPU >= 2 Core, RAM >= 4 GiB recommended for minimal Compose deployment.', url: 'https://github.com/langgenius/dify#quick-start' }]
+      },
+      'deploy::infiniflow/ragflow': {
+        value: 'Docker Compose 启动，含解析模型与搜索依赖，建议 4C 16GB 起。',
+        conf: 0.89,
+        evidence: [{ section: 'Prerequisites', chunkType: 'README', snippet: 'Ensure vm.max_map_count >= 262144 and at least 16 GB RAM for Elasticsearch + parser models.', url: 'https://github.com/infiniflow/ragflow#prerequisites' }]
+      },
+      'deploy::docmost/docmost': {
+        value: '依赖最精简，仅需应用容器、PostgreSQL 与 Redis。',
+        conf: 0.90,
+        evidence: [{ section: 'Docker Deployment', chunkType: 'README', snippet: 'Only PostgreSQL and Redis are required alongside the Docmost container.', url: 'https://github.com/docmost/docmost#getting-started' }]
+      },
+      'coverage::langgenius/dify': {
+        value: '支持多文档格式、混合检索与模型切换；复杂 PDF 表格解析能力一般。',
+        conf: 0.84,
+        evidence: [{ section: 'RAG Pipeline', chunkType: 'README', snippet: 'Supports PDF, TXT, Markdown, DOCX ingestion with configurable chunking and rerank models.', url: 'https://github.com/langgenius/dify' }]
+      },
+      'coverage::infiniflow/ragflow': {
+        value: '强项为扫描件、表格、双栏 PDF 切块与句级来源引用高亮。',
+        conf: 0.93,
+        evidence: [{ section: 'Key Features', chunkType: 'README', snippet: 'Template-based intelligent chunking with grounded citations and reduced hallucinations.', url: 'https://github.com/infiniflow/ragflow' }]
+      },
+      'coverage::docmost/docmost': {
+        value: '信息不足',
+        conf: 0.35,
+        evidence: []
+      },
+      'license::langgenius/dify': {
+        value: 'Apache-2.0（含额外多租户/Logo 商用附加限制条款）。',
+        conf: 0.92,
+        evidence: [{ section: 'LICENSE', chunkType: 'manifest', snippet: 'Based on Apache License 2.0 with additional conditions restricting multi-tenant SaaS branding removal.', url: 'https://github.com/langgenius/dify/blob/main/LICENSE' }]
+      },
+      'license::infiniflow/ragflow': {
+        value: 'Apache-2.0，商用友好，须保留版权与许可声明。',
+        conf: 0.95,
+        evidence: [{ section: 'LICENSE', chunkType: 'manifest', snippet: 'Licensed under the Apache License, Version 2.0.', url: 'https://github.com/infiniflow/ragflow/blob/main/LICENSE' }]
+      },
+      'license::docmost/docmost': {
+        value: 'AGPL-3.0，若基于修改版本对外提供网络服务须公开源码。',
+        conf: 0.95,
+        evidence: [{ section: 'LICENSE', chunkType: 'manifest', snippet: 'Core code is licensed under GNU Affero General Public License v3.0.', url: 'https://github.com/docmost/docmost/blob/main/LICENSE' }]
+      },
+      'activity::langgenius/dify': {
+        value: '近 7 天 +1,420 Star，持续高频发版。',
+        conf: 0.96,
+        evidence: [{ section: 'Release History', chunkType: 'manifest', snippet: 'Latest release v1.4.2 pushed 2026-12-24.', url: 'https://github.com/langgenius/dify/releases' }]
+      },
+      'activity::infiniflow/ragflow': {
+        value: '近 7 天 +980 Star，持续维护更新。',
+        conf: 0.95,
+        evidence: [{ section: 'Release History', chunkType: 'manifest', snippet: 'Latest release v0.18.0 pushed 2026-12-25.', url: 'https://github.com/infiniflow/ragflow/releases' }]
+      },
+      'activity::docmost/docmost': {
+        value: '近 7 天 +610 Star，迭代节奏稳健。',
+        conf: 0.92,
+        evidence: [{ section: 'Release History', chunkType: 'manifest', snippet: 'Latest release v0.20.1 pushed 2026-12-24.', url: 'https://github.com/docmost/docmost/releases' }]
+      },
+      'extensibility::langgenius/dify': {
+        value: '内置插件体系与 OpenAPI / Workflow API，易于集成外部模型与工具。',
+        conf: 0.89,
+        evidence: [{ section: 'API & Plugins', chunkType: 'README', snippet: 'Every application can be exposed via REST API and extended with custom tool plugins.', url: 'https://github.com/langgenius/dify' }]
+      },
+      'extensibility::infiniflow/ragflow': {
+        value: '提供 Python SDK 与 HTTP API 供外部调用检索与会话。',
+        conf: 0.85,
+        evidence: [{ section: 'HTTP API', chunkType: 'README', snippet: 'Comprehensive RESTful API and Python SDK for dataset ingestion and chat orchestration.', url: 'https://github.com/infiniflow/ragflow' }]
+      },
+      'extensibility::docmost/docmost': {
+        value: '偏成品协作系统，插件生态仍在早期。',
+        conf: 0.72,
+        evidence: [{ section: 'Roadmap', chunkType: 'README', snippet: 'Public plugin API is planned on the future roadmap.', url: 'https://github.com/docmost/docmost' }]
+      },
+      'risk::langgenius/dify': {
+        value: '多租户对外运营前需核对其自定义附加许可条款。',
+        conf: 0.87,
+        evidence: [{ section: 'LICENSE', chunkType: 'manifest', snippet: 'Additional terms apply to commercial multi-tenant SaaS offerings.', url: 'https://github.com/langgenius/dify/blob/main/LICENSE' }]
+      },
+      'risk::infiniflow/ragflow': {
+        value: '本地内存与磁盘占用明显高于前两者。',
+        conf: 0.86,
+        evidence: [{ section: 'Prerequisites', chunkType: 'README', snippet: 'Requires >= 16 GB RAM and >= 50 GB disk for image and index data.', url: 'https://github.com/infiniflow/ragflow' }]
+      },
+      'risk::docmost/docmost': {
+        value: 'AGPL-3.0 传染性条款 + 缺乏内置中文 RAG 证据检索。',
+        conf: 0.84,
+        evidence: [{ section: 'LICENSE', chunkType: 'manifest', snippet: 'GNU AGPL-3.0 applies to the core repository.', url: 'https://github.com/docmost/docmost' }]
+      }
+    }
+  };
+
+  // =========================================================================
+  // 3. App State
+  // =========================================================================
+  const state = {
+    page: 'home', // home | repos | rank | chat | compare | detail | me | ops | login
+    wsMode: 'chat', // chat | match
+    theme: 'light',
+    vp: 'auto', // auto | 1440 | 1280 | 900 | 390
+    viewState: 'normal', // normal | empty | loading | quota
+    authed: true,
+    homeMode: 'ai', // ai | search
+    detailKey: 'langgenius/dify',
+    favorites: {
+      'langgenius/dify': { note: '先确认多租户附加许可条款，再评估接入团队内部知识库。' },
+      'usememos/memos': { note: 'SQLite 单文件部署体验很轻，适合参考 Go 鉴权结构。' },
+      'modelcontextprotocol/servers': { note: '' }
+    },
+    basket: [],
+    filters: { q: '', category: '', pool: 'all', track: '', difficulty: '', deployMode: '', language: '', license: '', dockerOnly: false, sort: 'stars', view: 'grid' },
+    rankTab: 'learn_agent',
+    rankLang: '',
+    compareOnlyDiff: false,
+    compareShared: false,
+    chatActiveId: 1,
+    chatMessages: [
+      { role: 'user', content: '我想在本地跑一个支持中文文档的知识库项目，最好能用 Docker Compose 启动，而且以后可能接 Agent 工作流。' },
+      {
+        role: 'assistant',
+        content: '按你的条件（本地 Docker Compose、中文文档、后续可扩展 Agent），站内索引里有两类比较稳妥的起点：',
+        bullets: [
+          '如果你优先考虑 **可视化编排和模型切换**，可以先看 **langgenius/dify**。Compose 脚手架完整，但对外多租户运营前须核对其 LICENSE 附加条款。',
+          '如果你的核心痛点是 **复杂 PDF / 表格解析和句级引用溯源**，**infiniflow/ragflow** 的切块质量更扎实，代价是本地建议预留至少 16GB 内存。'
+        ],
+        repos: ['langgenius/dify', 'infiniflow/ragflow']
+      }
+    ],
+    conversations: [
+      { id: 1, title: 'Docker 自托管中文知识库', count: 4, updated: '12-25 14:20' },
+      { id: 2, title: 'Go 轻量后端与鉴权参考', count: 6, updated: '12-23 09:45' },
+      { id: 3, title: 'Claude Code 常用 MCP 筛选', count: 2, updated: '12-20 21:10' }
+    ],
+    ideas: [
+      { id: 12, title: 'Docker 私有化中文知识库', raw: '想要一个可 Docker 自托管、支持中文全文检索的团队知识库，优先 Apache/MIT 许可。', created: '2026-12-25' },
+      { id: 11, title: '单文件 Go 后端学习项目', raw: '想看带登录鉴权、SQLite 和简洁接口设计的 Go 后端开源项目。', created: '2026-12-22' }
+    ],
+    comparisons: [
+      { id: 108, repoKeys: ['langgenius/dify', 'infiniflow/ragflow', 'docmost/docmost'], shared: false, created: '2026-12-25 15:10' },
+      { id: 104, repoKeys: ['usememos/memos', 'pocketbase/pocketbase'], shared: true, created: '2026-12-21 19:02' }
+    ],
+    meTab: 'overview',
+    profile: { skills: ['TypeScript', 'Go', 'Docker'], interests: ['Agent / RAG', '自托管工具'], prefs: ['MIT / Apache-2.0', '活跃维护'] },
+    emailBound: false,
+    userMenuOpen: false,
+    mobileNavOpen: false,
+    mobileFilterOpen: false,
+    protoOpen: false,
+    modal: null, // { type: 'cmd' | 'evidence' | 'share' | 'note' | 'delete' | 'spec', payload }
+    cmdQuery: '',
+    toast: null,
+    matchRemoved: {},
+    matchSelected: ['infiniflow/ragflow', 'docmost/docmost'],
+    matchEvidenceOpen: { 'infiniflow/ragflow': true }
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    state.toast = msg;
+    renderToast();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { state.toast = null; renderToast(); }, 2200);
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmtNum(n) {
+    if (!n && n !== 0) return '—';
+    return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
+  }
+  function fmtDelta(r, monthly) {
+    const v = monthly ? r.starDelta30d : r.starDelta7d;
+    if (v == null) return null;
+    return `${v >= 0 ? '+' : ''}${fmtNum(v)}/${monthly ? '月' : '周'}${r.deltaSource === 'estimated' ? ' 估' : ''}`;
+  }
+  function getRepo(fullName) {
+    return REPOS.find((r) => r.fullName === fullName) || REPOS[0];
+  }
+  function sparkSvg(vals) {
+    if (!vals || vals.length < 2) return '';
+    const min = Math.min(...vals), max = Math.max(...vals);
+    const span = Math.max(1, max - min);
+    const pts = vals.map((v, i) => {
+      const x = (i / (vals.length - 1)) * 62 + 1;
+      const y = 18 - ((v - min) / span) * 14 - 1;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    return `<svg class="spark" viewBox="0 0 64 20" aria-hidden="true"><polyline fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+  }
+
+  // Navigation helper
+  function go(page, opts = {}) {
+    state.page = page;
+    state.userMenuOpen = false;
+    state.mobileNavOpen = false;
+    if (opts.wsMode) state.wsMode = opts.wsMode;
+    if (opts.detailKey) state.detailKey = opts.detailKey;
+    if (opts.meTab) state.meTab = opts.meTab;
+    if (opts.rankTab) state.rankTab = opts.rankTab;
+    if (opts.filters) state.filters = Object.assign({ q: '', category: '', pool: 'all', track: '', difficulty: '', deployMode: '', language: '', license: '', dockerOnly: false, sort: 'stars', view: state.filters.view }, opts.filters);
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function toggleFav(fullName) {
+    if (!state.authed) { go('login'); return; }
+    if (state.favorites[fullName]) {
+      delete state.favorites[fullName];
+      showToast(`已取消收藏 ${fullName}`);
+    } else {
+      state.favorites[fullName] = { note: '' };
+      showToast(`已收藏 ${fullName}`);
+    }
+    render();
+  }
+
+  function toggleBasket(fullName) {
+    const idx = state.basket.indexOf(fullName);
+    if (idx >= 0) {
+      state.basket.splice(idx, 1);
+      showToast(`已从对比中移除`);
+    } else {
+      if (state.basket.length >= 4) {
+        showToast('对比最多选择 4 个仓库');
+        return;
+      }
+      state.basket.push(fullName);
+      showToast(`已加入对比（${state.basket.length}/4）`);
+    }
+    render();
+  }
+
+  // =========================================================================
+  // 4. Shared Components
+  // =========================================================================
+  function repoCardHtml(r, opts = {}) {
+    const fav = Boolean(state.favorites[r.fullName]);
+    const inB = state.basket.includes(r.fullName);
+    const delta = fmtDelta(r, opts.monthly);
+    const dot = LANG_COLORS[r.language] || '#8C8981';
+    const subTag = r.skillKind ? SKILL_LABEL[r.skillKind] : (r.deployMode ? DEPLOY_LABEL[r.deployMode] : r.difficulty ? DIFF_LABEL[r.difficulty] : '');
+    return `
+      <article class="repo-card">
+        <div class="rc-head">
+          <span class="repo-av">${esc(r.owner.slice(0, 1))}</span>
+          <div class="rc-title-wrap">
+            <div class="rc-title-row">
+              <a class="rc-name" data-action="detail" data-repo="${esc(r.fullName)}" tabindex="0"><span class="owner">${esc(r.owner)}/</span>${esc(r.name)}</a>
+              <span class="rc-star tabular">${ic('star', 'ic-fill')} ${fmtNum(r.stars)}</span>
+            </div>
+            <div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              ${r.language ? `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-3)"><span class="lang-dot" style="background:${dot}"></span>${esc(r.language)}</span>` : ''}
+              ${subTag ? `<span class="tag">${esc(subTag)}</span>` : ''}
+              ${delta ? `<span class="tabular" style="font-size:11.5px;color:var(--gold-text);font-weight:500">${esc(delta)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <p class="rc-desc">${esc(r.descriptionZh)}</p>
+        <div class="rc-foot">
+          <div class="rc-meta">
+            ${r.license ? `<span class="mono" style="font-size:11px">${esc(r.license)}</span>` : ''}
+            <span>· 更新于 ${esc(r.pushedAt.slice(5))}</span>
+          </div>
+          <div class="rc-actions">
+            <button type="button" class="act-icon ${fav ? 'on' : ''}" data-action="fav" data-repo="${esc(r.fullName)}" title="${fav ? '取消收藏' : '收藏'}" aria-label="${fav ? '取消收藏' : '收藏'} ${esc(r.fullName)}">${ic('bookmark', fav ? 'ic-fill' : '')}</button>
+            <button type="button" class="act-icon ${inB ? 'in-basket' : ''}" data-action="basket" data-repo="${esc(r.fullName)}" title="${inB ? '已加入对比' : '加入对比'}" aria-label="${inB ? '移出对比' : '加入对比'} ${esc(r.fullName)}">${ic(inB ? 'check' : 'plus', 'ic-sm')}</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function skeletonCards(n = 6, cols = 'card-grid-3') {
+    return `<div class="${cols}">${Array.from({ length: n }).map(() => `
+      <div class="repo-card" style="gap:14px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="skel" style="width:32px;height:32px;border-radius:8px"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+            <div class="skel" style="height:13px;width:62%"></div>
+            <div class="skel" style="height:11px;width:36%"></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div class="skel" style="height:12px;width:96%"></div>
+          <div class="skel" style="height:12px;width:72%"></div>
+        </div>
+        <div class="skel" style="height:10px;width:44%;margin-top:8px"></div>
+      </div>`).join('')}</div>`;
+  }
+
+  function quotaBanner() {
+    if (state.viewState !== 'quota') return '';
+    return `<div class="banner banner-warn">
+      <span>今日 AI 对话与匹配额度已用完（30/30），将于明日 00:00 重置。历史记录与命中缓存的结果仍可查看。</span>
+      <button type="button" class="btn btn-xs btn-outline" data-action="set-state" data-val="normal">恢复示例</button>
+    </div>`;
+  }
+
+  // =========================================================================
+  // 5. Header & Footer
+  // =========================================================================
+  function headerHtml() {
+    const navItems = [
+      { id: 'home', label: '发现' },
+      { id: 'repos', label: '仓库' },
+      { id: 'rank', label: '榜单' },
+      { id: 'chat', label: '对话' },
+      { id: 'compare', label: '对比' }
+    ];
+    const isActive = (id) => state.page === id || (id === 'repos' && state.page === 'detail');
+    return `
+      <header class="site-header">
+        <div class="header-inner">
+          <button type="button" class="brand" data-nav="home" aria-label="GitStars 首页">
+            <span class="brand-mark">${BRAND_STAR}</span>
+            <span>GitStars</span>
+          </button>
+
+          <nav class="top-nav" aria-label="主导航">
+            ${navItems.map((n) => `
+              <button type="button" class="nav-link ${isActive(n.id) ? 'active' : ''}" data-nav="${n.id}" ${isActive(n.id) ? 'aria-current="page"' : ''}>${n.label}</button>
+            `).join('')}
+          </nav>
+
+          <div class="header-right">
+            <button type="button" class="cmd-trigger" data-action="open-cmd" aria-label="搜索或跳转">
+              ${ic('search', 'ic-sm')}
+              <span class="cmd-text">搜索仓库</span>
+              <span class="kbd">⌘K</span>
+            </button>
+            <button type="button" class="icon-btn" data-action="toggle-theme" aria-label="切换浅深色主题" title="切换浅深色">
+              ${ic(state.theme === 'dark' ? 'sun' : 'moon')}
+            </button>
+            ${state.authed ? `
+              <div class="menu-wrap">
+                <button type="button" class="avatar-btn" data-action="toggle-user-menu" aria-label="账户菜单">
+                  <span class="avatar-dot">林</span>
+                  <span class="avatar-name">林知</span>
+                </button>
+                ${state.userMenuOpen ? `
+                  <div class="menu-pop" role="menu">
+                    <button type="button" class="menu-item" data-nav="me" data-metab="overview">个人中心</button>
+                    <button type="button" class="menu-item" data-nav="me" data-metab="favorites">我的收藏 <span class="muted tabular">${Object.keys(state.favorites).length}</span></button>
+                    <button type="button" class="menu-item" data-nav="me" data-metab="settings">账号设置</button>
+                    <div class="menu-sep"></div>
+                    <button type="button" class="menu-item" data-nav="ops">成本看板</button>
+                    <div class="menu-sep"></div>
+                    <button type="button" class="menu-item" data-action="logout" style="color:var(--err)">退出登录</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : `<button type="button" class="btn btn-sm btn-primary" data-nav="login">登录</button>`}
+            <button type="button" class="icon-btn mobile-menu-btn" data-action="toggle-mobile-nav" aria-label="打开导航">${ic('menu')}</button>
+          </div>
+        </div>
+      </header>
+    `;
+  }
+
+  function footerHtml() {
+    if (state.page === 'chat') return '';
+    return `
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="brand-mark" style="width:18px;height:18px;border-radius:5px">${BRAND_STAR}</span>
+            <span style="color:var(--ink);font-weight:550">GitStars</span>
+            <span>· 公开仓库数据来源 GitHub，许可与部署以原仓为准</span>
+          </div>
+          <nav class="footer-links" aria-label="页脚导航">
+            <button type="button" data-nav="repos">仓库</button>
+            <button type="button" data-nav="rank">榜单</button>
+            <button type="button" data-action="go-match">需求匹配</button>
+            <button type="button" data-nav="compare">对比</button>
+            <button type="button" data-nav="me">个人中心</button>
+          </nav>
+        </div>
+      </footer>
+    `;
+  }
+
+  // =========================================================================
+  // 6. Page Views
+  // =========================================================================
+  function homeView() {
+    const byTrack = (t) => REPOS.filter((r) => r.poolType === 'learnable' && r.track === t).slice(0, 3);
+    const skills = REPOS.filter((r) => r.poolType === 'skill').slice(0, 6);
+    const weekly = [...REPOS].sort((a, b) => (b.starDelta7d || 0) - (a.starDelta7d || 0)).slice(0, 5);
+    const isAi = state.homeMode === 'ai';
+
+    return `
+      <main class="main">
+        ${quotaBanner()}
+        <section class="hero">
+          <div class="hero-main">
+            <h1 class="hero-title">找到能直接用上的开源项目</h1>
+            <p class="hero-sub">描述场景、语言或部署要求，检索 README 证据并横向比较候选。</p>
+
+            <form class="composer-box" id="homeForm">
+              <div class="composer-mode" role="tablist" aria-label="输入模式">
+                <button type="button" class="${isAi ? 'on' : ''}" data-action="home-mode" data-val="ai">问 AI</button>
+                <button type="button" class="${!isAi ? 'on' : ''}" data-action="home-mode" data-val="search">搜仓库</button>
+              </div>
+              <div class="composer-row">
+                <textarea class="composer-input" id="homeInput" rows="2" placeholder="${isAi ? '例如：可 Docker 自托管、支持中文全文检索的知识库，优先 Apache-2.0 或 MIT' : '输入仓库名、语言或关键词，例如 ragflow、Go、SQLite'}"></textarea>
+                <button type="submit" class="composer-submit" aria-label="${isAi ? '开始对话' : '搜索仓库'}">${ic('arrowUp')}</button>
+              </div>
+            </form>
+
+            <div class="hero-prompts">
+              <button type="button" class="prompt-link" data-action="quick-ask" data-q="推荐能在本地跑起来的 Agent 或 RAG 小项目，应该先读哪部分代码？">本地可跑的 Agent 项目</button>
+              <button type="button" class="prompt-link" data-action="quick-ask" data-q="想练习登录鉴权和缓存，有哪些适合学生的 Go 后端项目？">Go 鉴权与后端实践</button>
+              <button type="button" class="prompt-link" data-action="quick-ask" data-q="帮我找能用 Docker Compose 启动的全栈知识库项目">Docker 全栈知识库</button>
+              <button type="button" class="prompt-link" data-action="quick-ask" data-q="有哪些辅助读代码的实用 MCP Server？">实用 MCP Server</button>
+            </div>
+          </div>
+
+          <aside class="hero-aside" aria-label="本周索引概览">
+            <div class="hero-stat"><span class="hero-stat-lbl">收录仓库</span><span class="hero-stat-val">2,486</span></div>
+            <div class="hero-stat"><span class="hero-stat-lbl">近 7 天活跃</span><span class="hero-stat-val">612</span></div>
+            <div class="hero-stat"><span class="hero-stat-lbl">对比维度</span><span class="hero-stat-val">8 维附证据</span></div>
+            <button type="button" class="hero-aside-link" data-nav="compare">示例对比：dify · ragflow · docmost ${ic('arrowRight', 'ic-sm')}</button>
+          </aside>
+        </section>
+
+        <div class="home-stack">
+          <section>
+            <div class="section-bar">
+              <h2 class="section-title">可学习项目精选<span class="section-sub">按本地运行条件、文档与测试筛选</span></h2>
+              <button type="button" class="text-link" data-nav="rank" data-rank="learn_agent">全部榜单 ${ic('arrowRight', 'ic-sm')}</button>
+            </div>
+            ${state.viewState === 'loading' ? skeletonCards(3, 'track-grid') : `
+              <div class="track-grid">
+                ${[['agent', 'Agent'], ['backend', '后端'], ['fullstack', '全栈']].map(([key, lbl]) => `
+                  <div>
+                    <div class="track-col-head">
+                      <h3>${lbl}</h3>
+                      <button type="button" class="text-link" data-nav="rank" data-rank="learn_${key}">更多</button>
+                    </div>
+                    ${byTrack(key).map((r, i) => `
+                      <div class="mini-row" data-action="detail" data-repo="${esc(r.fullName)}" tabindex="0" role="button">
+                        <span class="mini-rank tabular ${i === 0 ? 'top' : ''}">${i + 1}</span>
+                        <div class="mini-body">
+                          <div class="mini-top">
+                            <span class="mini-name"><span class="owner">${esc(r.owner)}/</span>${esc(r.name)}</span>
+                            <span class="mini-stars tabular">${fmtNum(r.stars)}</span>
+                          </div>
+                          <p class="mini-desc">${esc(r.descriptionZh)}</p>
+                          <div class="mini-meta">
+                            <span>${esc(DIFF_LABEL[r.difficulty])}</span>
+                            <span>·</span>
+                            <span>${esc(r.language)}</span>
+                            ${r.deployMode ? `<span>· ${esc(DEPLOY_LABEL[r.deployMode])}</span>` : ''}
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <section>
+            <div class="section-bar">
+              <h2 class="section-title">热门 Skill 与 MCP</h2>
+              <button type="button" class="text-link" data-nav="rank" data-rank="skill_hot">查看榜单 ${ic('arrowRight', 'ic-sm')}</button>
+            </div>
+            ${state.viewState === 'loading' ? skeletonCards(6) : `<div class="card-grid-3">${skills.map((r) => repoCardHtml(r)).join('')}</div>`}
+          </section>
+
+          <section>
+            <div class="section-bar">
+              <h2 class="section-title">本周增速风向标<span class="section-sub">近 7 天 Star 净增量 · 快照日期 2026-12-25</span></h2>
+              <button type="button" class="text-link" data-nav="rank" data-rank="trending_weekly">完整热榜 ${ic('arrowRight', 'ic-sm')}</button>
+            </div>
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px">#</th>
+                    <th style="min-width:210px">项目</th>
+                    <th class="hide-narrow">说明</th>
+                    <th>语言</th>
+                    <th style="text-align:right">Star</th>
+                    <th style="text-align:right">7 日增量</th>
+                    <th class="hide-narrow" style="width:80px;text-align:right">趋势</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${weekly.map((r, i) => `
+                    <tr class="data-row" data-action="detail" data-repo="${esc(r.fullName)}">
+                      <td class="tabular muted" style="font-size:12.5px">${i + 1}</td>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px">
+                          <span class="repo-av repo-av-sm">${esc(r.owner.slice(0, 1))}</span>
+                          <span style="font-weight:550;color:var(--ink)"><span style="color:var(--ink-3);font-weight:400">${esc(r.owner)}/</span>${esc(r.name)}</span>
+                        </div>
+                      </td>
+                      <td class="hide-narrow secondary" style="font-size:13px;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.descriptionZh)}</td>
+                      <td style="font-size:12.5px;color:var(--ink-2);white-space:nowrap">
+                        <span class="lang-dot" style="background:${LANG_COLORS[r.language] || '#8C8981'};margin-right:6px"></span>${esc(r.language)}
+                      </td>
+                      <td class="tabular" style="text-align:right;font-size:13px;color:var(--ink)">${fmtNum(r.stars)}</td>
+                      <td class="tabular delta-pos" style="text-align:right;font-size:13px;white-space:nowrap">+${fmtNum(r.starDelta7d)}${r.deltaSource === 'estimated' ? ' <span class="muted" style="font-weight:400">估</span>' : ''}</td>
+                      <td class="hide-narrow" style="text-align:right">${sparkSvg(r.spark)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section style="padding-top:4px">
+            <div class="section-bar">
+              <h2 class="section-title">按分类浏览</h2>
+              <button type="button" class="text-link" data-nav="repos">全部档案 ${ic('arrowRight', 'ic-sm')}</button>
+            </div>
+            <div class="cat-list">
+              ${CATEGORIES.map((c) => `
+                <button type="button" class="cat-item" data-action="filter-cat" data-val="${esc(c.name)}">
+                  <span>${esc(c.name)}</span>
+                  <span class="cat-count tabular">${c.count}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      </main>
+    `;
+  }
+
+  function filteredRepos() {
+    const f = state.filters;
+    let list = REPOS.slice();
+    if (f.q.trim()) {
+      const q = f.q.trim().toLowerCase();
+      list = list.filter((r) => `${r.fullName} ${r.descriptionZh} ${r.description} ${r.topics.join(' ')} ${r.language}`.toLowerCase().includes(q));
+    }
+    if (f.category) list = list.filter((r) => r.category === f.category);
+    if (f.pool && f.pool !== 'all') list = list.filter((r) => r.poolType === f.pool);
+    if (f.track) list = list.filter((r) => r.track === f.track);
+    if (f.difficulty) list = list.filter((r) => r.difficulty === f.difficulty);
+    if (f.deployMode) list = list.filter((r) => r.deployMode === f.deployMode);
+    if (f.language) list = list.filter((r) => r.language === f.language);
+    if (f.license) list = list.filter((r) => r.license === f.license);
+    if (f.dockerOnly) list = list.filter((r) => r.localSignals && r.localSignals.hasDockerCompose);
+    if (f.sort === 'starDelta7d') list.sort((a, b) => (b.starDelta7d || 0) - (a.starDelta7d || 0));
+    else if (f.sort === 'starDelta30d') list.sort((a, b) => (b.starDelta30d || 0) - (a.starDelta30d || 0));
+    else if (f.sort === 'pushedAt') list.sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
+    else list.sort((a, b) => b.stars - a.stars);
+    return list;
+  }
+
+  function filterControlsHtml() {
+    const f = state.filters;
+    const langs = ['TypeScript', 'Python', 'Go', 'Rust', 'JavaScript'];
+    const lics = ['MIT', 'Apache-2.0', 'AGPL-3.0', 'GPL-3.0'];
+    return `
+      <div class="filter-group">
+        <span class="fg-label">项目类型</span>
+        <div class="fg-options">
+          ${[['all', '全部'], ['learnable', '可学习项目'], ['skill', 'Skill 与 MCP'], ['trending', '热榜项目']].map(([v, l]) => `
+            <button type="button" class="fg-opt ${f.pool === v ? 'on' : ''}" data-filter="pool" data-val="${v}">${l}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="fg-label">学习方向</span>
+        <div class="fg-chips">
+          ${[['agent', 'Agent'], ['backend', '后端'], ['fullstack', '全栈']].map(([v, l]) => `
+            <button type="button" class="chip ${f.track === v ? 'on' : ''}" data-filter="track" data-val="${f.track === v ? '' : v}">${l}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="fg-label">难度</span>
+        <div class="fg-chips">
+          ${[['beginner', '入门'], ['intermediate', '进阶'], ['advanced', '深入']].map(([v, l]) => `
+            <button type="button" class="chip ${f.difficulty === v ? 'on' : ''}" data-filter="difficulty" data-val="${f.difficulty === v ? '' : v}">${l}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="fg-label">语言</span>
+        <div class="fg-chips">
+          ${langs.map((l) => `<button type="button" class="chip ${f.language === l ? 'on' : ''}" data-filter="language" data-val="${f.language === l ? '' : l}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="fg-label">许可证</span>
+        <div class="fg-chips">
+          ${lics.map((l) => `<button type="button" class="chip ${f.license === l ? 'on' : ''}" data-filter="license" data-val="${f.license === l ? '' : l}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="filter-group">
+        <label class="switch-row" data-action="toggle-docker">
+          <span>仅看 Docker Compose</span>
+          <span class="switch ${f.dockerOnly ? 'on' : ''}" role="switch" aria-checked="${f.dockerOnly}"></span>
+        </label>
+      </div>
+    `;
+  }
+
+  function reposView() {
+    const f = state.filters;
+    const list = state.viewState === 'empty' ? [] : filteredRepos();
+    const activePills = [];
+    if (f.category) activePills.push(['category', f.category]);
+    if (f.pool !== 'all') activePills.push(['pool', POOL_LABEL[f.pool] || f.pool]);
+    if (f.track) activePills.push(['track', TRACK_LABEL[f.track]]);
+    if (f.difficulty) activePills.push(['difficulty', DIFF_LABEL[f.difficulty]]);
+    if (f.language) activePills.push(['language', f.language]);
+    if (f.license) activePills.push(['license', f.license]);
+    if (f.dockerOnly) activePills.push(['dockerOnly', 'Docker Compose']);
+
+    return `
+      <main class="main">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">仓库档案</h1>
+            <p class="page-desc">共收录 ${REPOS.length} 个示例项目（线上约 2,400+），支持按学习方向、部署方式与许可组合筛选。</p>
+          </div>
+          <button type="button" class="btn btn-outline" data-action="go-match">用需求匹配 ${ic('arrowUpRight', 'ic-sm')}</button>
+        </div>
+
+        <div class="repos-layout">
+          <aside class="filter-rail" aria-label="筛选条件">${filterControlsHtml()}</aside>
+
+          <div style="min-width:0">
+            <div class="repos-toolbar">
+              <div class="search-inline">
+                ${ic('search', 'ic-sm')}
+                <input class="input" id="reposSearch" value="${esc(f.q)}" placeholder="筛选仓库名、简介或标签…" />
+              </div>
+              <button type="button" class="btn btn-outline mobile-filter-btn" data-action="toggle-mobile-filter">${ic('sliders', 'ic-sm')} 筛选</button>
+              <select class="select" id="reposSort" aria-label="排序方式">
+                <option value="stars" ${f.sort === 'stars' ? 'selected' : ''}>按 Star 数</option>
+                <option value="starDelta7d" ${f.sort === 'starDelta7d' ? 'selected' : ''}>按周增量</option>
+                <option value="starDelta30d" ${f.sort === 'starDelta30d' ? 'selected' : ''}>按月增量</option>
+                <option value="pushedAt" ${f.sort === 'pushedAt' ? 'selected' : ''}>按最近更新</option>
+              </select>
+              <div class="seg" role="group" aria-label="视图模式">
+                <button type="button" class="${f.view === 'grid' ? 'on' : ''}" data-filter="view" data-val="grid">卡片</button>
+                <button type="button" class="${f.view === 'list' ? 'on' : ''}" data-filter="view" data-val="list">列表</button>
+              </div>
+            </div>
+
+            ${activePills.length ? `
+              <div class="active-filters">
+                <span>当前 ${list.length} 项</span>
+                ${activePills.map(([k, lbl]) => `
+                  <span class="filter-pill">${esc(lbl)}<button type="button" data-action="clear-filter" data-key="${k}" aria-label="移除 ${esc(lbl)}">${ic('x', 'ic-sm')}</button></span>
+                `).join('')}
+                <button type="button" class="text-link" data-action="reset-filters">重置全部</button>
+              </div>
+            ` : `<div class="active-filters"><span>显示 ${list.length} 个结果</span></div>`}
+
+            ${state.viewState === 'loading' ? skeletonCards(6, 'repo-cards-2') :
+              list.length === 0 ? `
+                <div class="state-empty">
+                  <h3>没有找到匹配的仓库</h3>
+                  <p>试着放宽许可或语言筛选，或者切换到「需求匹配」直接描述你的使用场景。</p>
+                  <button type="button" class="btn btn-outline" data-action="reset-filters">清除筛选条件</button>
+                </div>
+              ` : f.view === 'grid' ? `
+                <div class="repo-cards-2">${list.map((r) => repoCardHtml(r, { monthly: f.sort === 'starDelta30d' })).join('')}</div>
+              ` : `
+                <div class="table-wrap">
+                  <table class="ledger-table">
+                    <thead><tr><th>项目</th><th class="hide-narrow">说明</th><th>语言 / 许可</th><th style="text-align:right">Star</th><th style="text-align:right">操作</th></tr></thead>
+                    <tbody>
+                      ${list.map((r) => {
+                        const fav = Boolean(state.favorites[r.fullName]);
+                        const inB = state.basket.includes(r.fullName);
+                        return `<tr class="data-row" data-action="detail" data-repo="${esc(r.fullName)}">
+                          <td style="font-weight:550;white-space:nowrap"><span class="muted" style="font-weight:400">${esc(r.owner)}/</span>${esc(r.name)}</td>
+                          <td class="hide-narrow secondary" style="font-size:12.5px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.descriptionZh)}</td>
+                          <td style="font-size:12px;color:var(--ink-3);white-space:nowrap">${esc(r.language)} · ${esc(r.license || '—')}</td>
+                          <td class="tabular" style="text-align:right;font-size:13px">${fmtNum(r.stars)}</td>
+                          <td style="text-align:right;white-space:nowrap">
+                            <button type="button" class="act-icon ${fav ? 'on' : ''}" data-action="fav" data-repo="${esc(r.fullName)}" aria-label="收藏">${ic('bookmark', fav ? 'ic-fill' : '')}</button>
+                            <button type="button" class="act-icon ${inB ? 'in-basket' : ''}" data-action="basket" data-repo="${esc(r.fullName)}" aria-label="对比">${ic(inB ? 'check' : 'plus', 'ic-sm')}</button>
+                          </td>
+                        </tr>`;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+          </div>
+        </div>
+      </main>
+    `;
+  }
+
+  function rankView() {
+    const tabs = [
+      { k: 'learn_agent', l: 'Agent 可学', hint: '从 Agent、工具调用与 RAG 实战入手，按可学习度与文档完整度排序。' },
+      { k: 'learn_backend', l: '后端可学', hint: '优先展示本地可运行、鉴权与接口分层清晰的后端工程。' },
+      { k: 'learn_fullstack', l: '全栈可学', hint: '覆盖前后端完整链路，详情页可查看本地运行准备清单。' },
+      { k: 'skill_hot', l: '热门 Skill', hint: '技能包、MCP Server 与编程工作流按综合增速排序。' },
+      { k: 'trending_weekly', l: '本周热榜', hint: '近 7 天 Star 净增量榜单 · 标有「估」的增量按仓龄估算。' },
+      { k: 'trending_monthly', l: '本月热榜', hint: '近 30 天 Star 净增量榜单 · 最多展示 30 项。' }
+    ];
+    const cur = tabs.find((t) => t.k === state.rankTab) || tabs[0];
+    let items = REPOS.slice();
+    if (cur.k === 'learn_agent') items = items.filter((r) => r.track === 'agent');
+    else if (cur.k === 'learn_backend') items = items.filter((r) => r.track === 'backend');
+    else if (cur.k === 'learn_fullstack') items = items.filter((r) => r.track === 'fullstack');
+    else if (cur.k === 'skill_hot') items = items.filter((r) => r.poolType === 'skill');
+    else if (cur.k === 'trending_monthly') items.sort((a, b) => (b.starDelta30d || 0) - (a.starDelta30d || 0));
+    else items.sort((a, b) => (b.starDelta7d || 0) - (a.starDelta7d || 0));
+    if (state.rankLang) items = items.filter((r) => r.language === state.rankLang);
+    const monthly = cur.k === 'trending_monthly';
+
+    return `
+      <main class="main">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">排行榜</h1>
+            <p class="page-desc">挑选适合本地实战的项目，发现热门 Skill 与 MCP。</p>
+          </div>
+          <button type="button" class="btn btn-outline" data-nav="repos">浏览全部档案</button>
+        </div>
+
+        <div class="tabs-bar" role="tablist">
+          ${tabs.map((t) => `<button type="button" class="tab-btn ${t.k === cur.k ? 'on' : ''}" data-action="rank-tab" data-val="${t.k}">${t.l}</button>`).join('')}
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px">
+          <p style="margin:0;font-size:12.5px;color:var(--ink-3)">${cur.hint}</p>
+          <div class="fg-chips">
+            ${['', 'TypeScript', 'Python', 'Go', 'Rust'].map((l) => `
+              <button type="button" class="chip ${state.rankLang === l ? 'on' : ''}" data-action="rank-lang" data-val="${l}">${l || '全部语言'}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${state.viewState === 'empty' || items.length === 0 ? `
+          <div class="state-empty">
+            <h3>该条件下暂无榜单数据</h3>
+            <p>可以切回全部语言查看完整排序。</p>
+            <button type="button" class="btn btn-outline" data-action="rank-lang" data-val="">全部语言</button>
+          </div>
+        ` : `
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th style="width:40px">#</th>
+                  <th style="min-width:220px">项目</th>
+                  <th class="hide-narrow">一句话说明</th>
+                  <th>语言</th>
+                  <th style="text-align:right">Star</th>
+                  <th style="text-align:right">${monthly ? '30 日增量' : '7 日增量'}</th>
+                  <th class="hide-narrow" style="text-align:right">更新</th>
+                  <th style="text-align:right;width:76px">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map((r, i) => {
+                  const fav = Boolean(state.favorites[r.fullName]);
+                  const inB = state.basket.includes(r.fullName);
+                  const d = monthly ? r.starDelta30d : r.starDelta7d;
+                  return `<tr class="data-row" data-action="detail" data-repo="${esc(r.fullName)}">
+                    <td class="tabular ${i < 3 ? '' : 'muted'}" style="font-size:13px;font-weight:${i < 3 ? 650 : 400};color:${i < 3 ? 'var(--gold-text)' : 'var(--ink-3)'}">${i + 1}</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <span class="repo-av repo-av-sm">${esc(r.owner.slice(0, 1))}</span>
+                        <div>
+                          <div style="font-weight:550;color:var(--ink)"><span class="muted" style="font-weight:400">${esc(r.owner)}/</span>${esc(r.name)}</div>
+                          <div style="font-size:11.5px;color:var(--ink-3);margin-top:2px">${esc(r.license || '')}${r.deployMode ? ' · ' + esc(DEPLOY_LABEL[r.deployMode]) : ''}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="hide-narrow secondary" style="font-size:13px;max-width:340px">${esc(r.descriptionZh)}</td>
+                    <td style="font-size:12.5px;color:var(--ink-2);white-space:nowrap"><span class="lang-dot" style="background:${LANG_COLORS[r.language] || '#8C8981'};margin-right:6px"></span>${esc(r.language)}</td>
+                    <td class="tabular" style="text-align:right;font-size:13px">${fmtNum(r.stars)}</td>
+                    <td class="tabular delta-pos" style="text-align:right;font-size:13px;white-space:nowrap">+${fmtNum(d)}${r.deltaSource === 'estimated' ? ' <span class="muted" style="font-weight:400">估</span>' : ''}</td>
+                    <td class="hide-narrow tabular muted" style="text-align:right;font-size:12px;white-space:nowrap">${esc(r.pushedAt.slice(5))}</td>
+                    <td style="text-align:right;white-space:nowrap">
+                      <button type="button" class="act-icon ${fav ? 'on' : ''}" data-action="fav" data-repo="${esc(r.fullName)}" aria-label="收藏">${ic('bookmark', fav ? 'ic-fill' : '')}</button>
+                      <button type="button" class="act-icon ${inB ? 'in-basket' : ''}" data-action="basket" data-repo="${esc(r.fullName)}" aria-label="加入对比">${ic(inB ? 'check' : 'plus', 'ic-sm')}</button>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </main>
+    `;
+  }
+
+  function chatAndMatchView() {
+    const isChat = state.wsMode === 'chat';
+    return `
+      <main class="main main-chat">
+        <div class="chat-shell">
+          <aside class="chat-rail" aria-label="历史会话">
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;justify-content:flex-start" data-action="new-chat">${ic('plus', 'ic-sm')} 新对话</button>
+            <div style="margin-top:8px;font-size:11.5px;color:var(--ink-3);padding:0 10px">最近会话</div>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              ${state.conversations.map((c) => `
+                <button type="button" class="conv-item ${isChat && c.id === state.chatActiveId ? 'on' : ''}" data-action="open-conv" data-id="${c.id}">${esc(c.title)}</button>
+              `).join('')}
+            </div>
+            <div style="margin-top:auto;padding:12px 10px 4px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3)">
+              今日余 <strong class="tabular" style="color:var(--ink)">${state.viewState === 'quota' ? 0 : 26}</strong> / 30 次
+            </div>
+          </aside>
+
+          <section class="chat-main">
+            <div class="workspace-bar">
+              <div class="seg" role="tablist" aria-label="工作模式">
+                <button type="button" class="${isChat ? 'on' : ''}" data-action="ws-mode" data-val="chat">对话</button>
+                <button type="button" class="${!isChat ? 'on' : ''}" data-action="ws-mode" data-val="match">需求匹配</button>
+              </div>
+              <span style="font-size:12px;color:var(--ink-3)" class="hide-narrow">
+                ${isChat ? '回答附带仓库证据 · 缺少依据时标明「信息不足」' : '只抽取你明确说过的条件，不臆造许可或部署方式'}
+              </span>
+            </div>
+
+            ${isChat ? `
+              <div class="chat-stream" id="chatStream">
+                ${quotaBanner()}
+                ${state.chatMessages.length === 0 ? `
+                  <div style="padding:56px 0">
+                    <h1 style="margin:0;font-size:24px;font-weight:620;letter-spacing:-0.025em">描述你想找的开源项目</h1>
+                    <p style="margin:10px 0 22px;color:var(--ink-2);max-width:520px">说明使用场景、语言偏好或部署限制，我会检索站内 README 与元信息并给出候选取舍。</p>
+                    <div class="hero-prompts">
+                      <button type="button" class="prompt-link" data-action="send-preset" data-q="推荐轻量级的 Go 后端学习项目">轻量级 Go 后端学习项目</button>
+                      <button type="button" class="prompt-link" data-action="send-preset" data-q="适合读代码的 MCP Server 有哪些？">适合读代码的 MCP Server</button>
+                    </div>
+                  </div>
+                ` : state.chatMessages.map((m) => {
+                  if (m.role === 'user') return `<div class="msg-user">${esc(m.content)}</div>`;
+                  return `<article class="msg-assistant">
+                    <p>${esc(m.content)}</p>
+                    ${m.bullets ? `<ul>${m.bullets.map((b) => `<li>${esc(b).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</li>`).join('')}</ul>` : ''}
+                    ${m.repos && m.repos.length ? `
+                      <div class="msg-repos">
+                        ${m.repos.map((fn) => {
+                          const r = getRepo(fn);
+                          const inB = state.basket.includes(fn);
+                          return `<div class="msg-repo-card">
+                            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+                              <a style="font-size:13.5px;font-weight:600;cursor:pointer" data-action="detail" data-repo="${esc(fn)}">${esc(fn)}</a>
+                              <span class="tabular muted" style="font-size:11.5px">${fmtNum(r.stars)}</span>
+                            </div>
+                            <p style="margin:0;font-size:12px;color:var(--ink-2);line-height:1.5">${esc(r.descriptionZh)}</p>
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;font-size:11.5px;color:var(--ink-3)">
+                              <span>${esc(r.language)} · ${esc(r.license || '—')}</span>
+                              <button type="button" class="ev-btn" data-action="basket" data-repo="${esc(fn)}">${inB ? '已入对比' : '+ 对比'}</button>
+                            </div>
+                          </div>`;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+                    <div>
+                      <button type="button" class="btn btn-xs btn-ghost" data-action="copy-text" data-text="${esc(m.content)}">${ic('copy', 'ic-sm')} 复制</button>
+                      <button type="button" class="btn btn-xs btn-ghost" data-action="ws-mode" data-val="match">转为结构化匹配</button>
+                    </div>
+                  </article>`;
+                }).join('')}
+              </div>
+
+              <div class="chat-composer-wrap">
+                <div class="chat-composer-inner">
+                  <form class="chat-composer" id="chatForm">
+                    <textarea id="chatInput" rows="1" placeholder="继续追问，或输入新的选型条件…"></textarea>
+                    <button type="submit" class="composer-submit" aria-label="发送" ${state.viewState === 'quota' ? 'disabled' : ''}>${ic('arrowUp')}</button>
+                  </form>
+                  <p style="margin:8px 4px 0;font-size:11.5px;color:var(--ink-3);text-align:center">Enter 发送 · Shift + Enter 换行 · 许可与部署信息请以仓库原文为准</p>
+                </div>
+              </div>
+            ` : matchBodyHtml()}
+          </section>
+        </div>
+      </main>
+    `;
+  }
+
+  function matchBodyHtml() {
+    const conds = [
+      { k: 'goal', lbl: '目标：中文团队知识库', type: '目标' },
+      { k: 'docker', lbl: '必须：Docker 部署', type: 'hard' },
+      { k: 'mit', lbl: '偏好：MIT / Apache-2.0', type: 'soft' },
+      { k: 'saas', lbl: '排除：仅闭源 SaaS', type: 'excl' }
+    ].filter((c) => !state.matchRemoved[c.k]);
+
+    return `
+      <div class="match-body">
+        ${quotaBanner()}
+        <div>
+          <h1 style="margin:0;font-size:22px;font-weight:620;letter-spacing:-0.025em">需求匹配</h1>
+          <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink-2)">输入自然语言需求，系统拆解条件后从 README 索引召回并逐项核对。</p>
+        </div>
+
+        <form id="matchForm" class="composer-box" style="margin-top:0">
+          <textarea class="composer-input" id="matchInput" rows="3">我们想私有部署一个中文全文检索知识库，必须支持 Docker，优先 MIT 或 Apache-2.0 许可，排除必须注册云端的服务。</textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)">
+            <span style="font-size:12px;color:var(--ink-3)">相同需求 10 分钟内复用缓存</span>
+            <button type="submit" class="btn btn-sm btn-primary" ${state.viewState === 'quota' ? 'disabled' : ''}>重新匹配</button>
+          </div>
+        </form>
+
+        <div>
+          <div class="cond-strip">
+            <span style="font-size:12px;color:var(--ink-3);margin-right:4px">已识别条件</span>
+            ${conds.map((c) => `
+              <span class="filter-pill" style="${c.type === 'hard' ? 'background:var(--gold-bg);color:var(--gold-text)' : c.type === 'excl' ? 'background:var(--err-bg);color:var(--err)' : ''}">
+                ${esc(c.lbl)}
+                <button type="button" data-action="rm-cond" data-key="${c.k}" aria-label="移除条件">${ic('x', 'ic-sm')}</button>
+              </span>
+            `).join('')}
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:16px">
+            <span style="font-size:12.5px;color:var(--ink-3)">3 个候选 · 已选 ${state.matchSelected.length} 项用于对比</span>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn btn-sm btn-primary" data-action="match-to-compare" ${state.matchSelected.length < 2 ? 'disabled' : ''}>将所选加入对比 ${ic('arrowRight', 'ic-sm')}</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          ${MATCH_CANDIDATES.map((c) => {
+            const r = getRepo(c.fullName);
+            const checked = state.matchSelected.includes(c.fullName);
+            const evOpen = Boolean(state.matchEvidenceOpen[c.fullName]);
+            return `
+              <article class="cand-item">
+                <div style="min-width:0">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <label style="display:inline-flex;align-items:center;cursor:pointer">
+                      <input type="checkbox" ${checked ? 'checked' : ''} data-action="match-check" data-repo="${esc(c.fullName)}" aria-label="选择 ${esc(c.fullName)}" style="accent-color:var(--primary);width:15px;height:15px" />
+                    </label>
+                    <a style="font-size:15px;font-weight:600;cursor:pointer" data-action="detail" data-repo="${esc(c.fullName)}">${esc(c.fullName)}</a>
+                    <span class="tabular muted" style="font-size:12px">${fmtNum(r.stars)} stars · ${esc(r.license)}</span>
+                  </div>
+                  <p style="margin:8px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.6">${esc(r.descriptionZh)}</p>
+
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
+                    ${c.conditions.map((cd) => {
+                      const cls = cd.status === 'hit' ? 'tag-ok' : cd.status === 'miss' ? 'tag-err' : '';
+                      const ico = cd.status === 'hit' ? 'check' : cd.status === 'miss' ? 'x' : 'help';
+                      const txt = cd.status === 'hit' ? '满足' : cd.status === 'miss' ? '未满足' : '待确认';
+                      return `<span class="tag ${cls}">${ic(ico, 'ic-sm')} ${esc(cd.label)} · ${txt}</span>`;
+                    }).join('')}
+                  </div>
+
+                  <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:12px;font-size:12.5px;color:var(--ink-2)">
+                    <div><strong style="color:var(--ink);font-weight:550">契合：</strong>${esc(c.reasons[0])}</div>
+                    <div><strong style="color:var(--ink);font-weight:550">风险：</strong>${esc(c.risks[0])}</div>
+                  </div>
+
+                  <div style="margin-top:10px">
+                    <button type="button" class="ev-btn" data-action="toggle-ev" data-repo="${esc(c.fullName)}">${evOpen ? '收起 README 依据' : '查看 README 依据'}</button>
+                  </div>
+                  ${evOpen ? `
+                    <div class="quote-block">
+                      <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:4px">§ ${esc(c.evidence.section)} · <a href="${esc(c.evidence.sourceUrl)}" target="_blank" rel="noreferrer" style="text-decoration:underline">原文</a></div>
+                      “${esc(c.evidence.snippet)}”
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div style="text-align:right">
+                  <div class="cand-score-num tabular">${Math.round(c.fit * 100)}</div>
+                  <div style="font-size:11.5px;color:var(--ink-3);margin-top:3px">综合契合参考</div>
+                  <div style="margin-top:12px">
+                    ${[['语义', c.breakdown.semantic], ['覆盖', c.breakdown.coverage], ['维护', c.breakdown.maintenance]].map(([lbl, v]) => `
+                      <div class="meter-row">
+                        <span style="width:26px;text-align:left">${lbl}</span>
+                        <span class="meter-track"><span class="meter-fill" style="width:${Math.round(v * 100)}%;display:block"></span></span>
+                        <span class="tabular" style="width:24px;text-align:right">${Math.round(v * 100)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function compareView() {
+    const isDemo = state.basket.length === 0;
+    const repos = (isDemo ? ['langgenius/dify', 'infiniflow/ragflow', 'docmost/docmost'] : state.basket).slice(0, 4);
+    const rows = COMPARE_DATA.dimensions.filter((d) => {
+      if (!state.compareOnlyDiff || repos.length < 2) return true;
+      const vals = new Set(repos.map((k) => (COMPARE_DATA.cells[`${d.key}::${k}`]?.value || '信息不足').trim()));
+      return vals.size > 1;
+    });
+
+    return `
+      <main class="main">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">深度对比</h1>
+            <p class="page-desc">基于 README 与 manifest 证据展开 8 维横向对照，缺少依据处显式标明「信息不足」。</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline btn-sm" data-action="export-md">${ic('download', 'ic-sm')} 导出 Markdown</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="open-share">${ic('share', 'ic-sm')} 分享只读链接</button>
+          </div>
+        </div>
+
+        <section class="compare-setup">
+          <div class="repo-chips">
+            <span style="font-size:12.5px;color:var(--ink-3);margin-right:4px">${isDemo ? '示例对比' : `对比对象（${repos.length}/4）`}</span>
+            ${repos.map((k) => `
+              <span class="selected-repo">${esc(k)}<button type="button" data-action="remove-compare" data-repo="${esc(k)}" aria-label="移除 ${esc(k)}">${ic('x', 'ic-sm')}</button></span>
+            `).join('')}
+            ${repos.length < 4 ? `<button type="button" class="chip" data-action="add-compare-sample">${ic('plus', 'ic-sm')} 添加示例仓库</button>` : ''}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+            <p style="margin:0;font-size:13px;color:var(--ink-2)">选型需求：私有部署中文知识库，优先 Apache-2.0 / MIT 许可，兼顾部署成本与扩展性。</p>
+            <div style="display:flex;align-items:center;gap:16px">
+              <label class="switch-row" data-action="toggle-diff" style="font-size:12.5px">
+                <span>只看差异</span>
+                <span class="switch ${state.compareOnlyDiff ? 'on' : ''}"></span>
+              </label>
+              <button type="button" class="btn btn-sm btn-primary" data-action="rerun-compare">重新生成</button>
+            </div>
+          </div>
+        </section>
+
+        ${repos.length < 2 ? `
+          <div class="state-empty">
+            <h3>至少选择 2 个仓库才能生成对比矩阵</h3>
+            <p>可以从仓库档案、排行榜或需求匹配结果中加入项目。</p>
+            <button type="button" class="btn btn-outline" data-nav="repos">去挑选仓库</button>
+          </div>
+        ` : `
+          <div class="matrix-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th style="width:128px">维度</th>
+                  ${repos.map((k) => {
+                    const r = getRepo(k);
+                    const rec = k === 'infiniflow/ragflow';
+                    return `<th>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                        <a style="cursor:pointer" data-action="detail" data-repo="${esc(k)}">${esc(k)}</a>
+                        ${rec ? '<span class="tag tag-gold">推荐</span>' : ''}
+                      </div>
+                      <div style="margin-top:4px;font-size:11.5px;font-weight:400;color:var(--ink-3)">${esc(r.language)} · ${esc(r.license || '—')} · ${fmtNum(r.stars)}</div>
+                    </th>`;
+                  }).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((d) => {
+                  const rowCells = repos.map((k) => COMPARE_DATA.cells[`${d.key}::${k}`] || { value: '信息不足', conf: 0.3, evidence: [] });
+                  const distinct = new Set(rowCells.map((c) => c.value)).size > 1;
+                  return `<tr class="${distinct ? 'has-diff' : ''}">
+                    <th>${esc(d.label)}</th>
+                    ${rowCells.map((c, idx) => {
+                      const insuff = c.value === '信息不足';
+                      return `<td>
+                        <p class="cell-val ${insuff ? 'insuff' : ''}">${esc(c.value)}</p>
+                        <div class="cell-meta">
+                          <span class="tabular">置信 ${Math.round(c.conf * 100)}%</span>
+                          ${c.evidence && c.evidence.length ? `<button type="button" class="ev-btn" data-action="open-ev" data-dim="${esc(d.label)}" data-repo="${esc(repos[idx])}" data-key="${d.key}">${c.evidence.length} 条证据</button>` : '<span>无证据</span>'}
+                        </div>
+                      </td>`;
+                    }).join('')}
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <section class="verdict-panel">
+            <div class="verdict-top">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <h2 style="margin:0;font-size:15.5px;font-weight:600">结论建议</h2>
+                <span class="tag tag-gold">优先评估 infiniflow/ragflow</span>
+              </div>
+              <span style="font-size:12px;color:var(--ink-3)">命中 7 天缓存 · 未扣减今日对比额度</span>
+            </div>
+            <div>
+              <div style="font-size:12.5px;font-weight:600;margin-bottom:8px">推荐理由</div>
+              <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.7">
+                <li>标准 Apache-2.0 协议，没有多租户附加限制或 AGPL 传染风险。</li>
+                <li>针对复杂 PDF、表格与中文检索的切块引用能力证据最充分。</li>
+              </ul>
+            </div>
+            <div>
+              <div style="font-size:12.5px;font-weight:600;margin-bottom:8px">待人工确认</div>
+              <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.7">
+                <li>如服务器内存低于 16GB，可改为对比 langgenius/dify 的精简部署。</li>
+                <li>涉及企业内网权限对接前，建议核对原仓最新 Release 文档。</li>
+              </ul>
+            </div>
+          </section>
+        `}
+      </main>
+    `;
+  }
+
+  function detailView() {
+    const r = getRepo(state.detailKey);
+    const fav = Boolean(state.favorites[r.fullName]);
+    const inB = state.basket.includes(r.fullName);
+    const similar = REPOS.filter((x) => x.fullName !== r.fullName && (x.track === r.track || x.category === r.category)).slice(0, 3);
+    const checks = [
+      ['hasDockerCompose', 'Docker Compose'],
+      ['hasDockerfile', 'Dockerfile'],
+      ['hasEnvExample', '环境变量示例'],
+      ['hasManifest', '依赖清单'],
+      ['hasTests', '测试用例'],
+      ['hasReadmeSetup', '运行说明文档']
+    ];
+
+    return `
+      <main class="main">
+        <div style="margin-bottom:20px">
+          <button type="button" class="text-link" data-nav="repos">${ic('arrowLeft', 'ic-sm')} 返回仓库列表</button>
+        </div>
+
+        <section style="padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:32px">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <span class="repo-av repo-av-lg">${esc(r.owner.slice(0, 1))}</span>
+            <div style="min-width:0;flex:1">
+              <h1 class="page-title" style="font-size:clamp(1.4rem,2.4vw,1.8rem)"><span style="color:var(--ink-3);font-weight:400">${esc(r.owner)} / </span>${esc(r.name)}</h1>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+                ${r.poolType ? `<span class="tag">${esc(POOL_LABEL[r.poolType])}</span>` : ''}
+                ${r.track ? `<span class="tag">${esc(TRACK_LABEL[r.track])}</span>` : ''}
+                ${r.difficulty ? `<span class="tag">${esc(DIFF_LABEL[r.difficulty])}</span>` : ''}
+                ${r.license ? `<span class="tag tag-plain mono" style="font-size:11px">${esc(r.license)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <p style="margin:18px 0 0;font-size:15.5px;line-height:1.65;color:var(--ink);max-width:740px">${esc(r.descriptionZh)}</p>
+          <p style="margin:6px 0 0;font-size:13px;color:var(--ink-3);max-width:740px">${esc(r.description)}</p>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px">
+            <a class="btn btn-primary" href="https://github.com/${esc(r.fullName)}" target="_blank" rel="noreferrer">${ic('github', 'ic-sm')} 在 GitHub 查看 ${ic('ext', 'ic-sm')}</a>
+            <button type="button" class="btn ${fav ? 'btn-active-gold' : 'btn-outline'}" data-action="fav" data-repo="${esc(r.fullName)}">${ic('bookmark', fav ? 'ic-fill ic-sm' : 'ic-sm')} ${fav ? '已收藏' : '收藏'}</button>
+            <button type="button" class="btn ${inB ? 'btn-active-ok' : 'btn-outline'}" data-action="basket" data-repo="${esc(r.fullName)}">${ic(inB ? 'check' : 'plus', 'ic-sm')} ${inB ? '已在对比中' : '加入对比'}</button>
+          </div>
+        </section>
+
+        <div class="detail-grid">
+          <div style="display:flex;flex-direction:column;gap:40px;min-width:0">
+            <section>
+              <div class="section-bar">
+                <h2 class="section-title">README 摘要</h2>
+                <a class="text-link" href="https://github.com/${esc(r.fullName)}#readme" target="_blank" rel="noreferrer">查看原文 ${ic('arrowUpRight', 'ic-sm')}</a>
+              </div>
+              <p style="margin:0;font-size:14.5px;line-height:1.8;color:var(--ink-2)">${esc(r.readmeSummary)}</p>
+            </section>
+
+            <section>
+              <div class="section-bar">
+                <h2 class="section-title">本地运行准备清单<span class="section-sub">自动检测结果，启动命令以原仓为准</span></h2>
+              </div>
+              <div class="checklist-grid">
+                ${checks.map(([k, lbl]) => {
+                  const ok = Boolean(r.localSignals && r.localSignals[k]);
+                  return `<div class="check-row">
+                    <span>${lbl}</span>
+                    <span style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:${ok ? 'var(--ok)' : 'var(--ink-3)'}">
+                      ${ic(ok ? 'check' : 'minus', 'ic-sm')} ${ok ? '已检测到' : '未检测到'}
+                    </span>
+                  </div>`;
+                }).join('')}
+              </div>
+            </section>
+
+            <section>
+              <div class="section-bar">
+                <h2 class="section-title">主题标签</h2>
+              </div>
+              <div class="fg-chips">
+                ${r.topics.map((t) => `<button type="button" class="chip" data-action="search-topic" data-val="${esc(t)}">${esc(t)}</button>`).join('')}
+              </div>
+            </section>
+
+            <section>
+              <div class="section-bar">
+                <h2 class="section-title">相似项目</h2>
+                <button type="button" class="text-link" data-nav="repos">浏览全部</button>
+              </div>
+              <div>
+                ${similar.map((s) => `
+                  <div class="mini-row" data-action="detail" data-repo="${esc(s.fullName)}">
+                    <span class="repo-av repo-av-sm">${esc(s.owner.slice(0, 1))}</span>
+                    <div class="mini-body">
+                      <div class="mini-top">
+                        <span class="mini-name"><span class="owner">${esc(s.owner)}/</span>${esc(s.name)}</span>
+                        <span class="mini-stars tabular">${fmtNum(s.stars)}</span>
+                      </div>
+                      <p class="mini-desc">${esc(s.descriptionZh)}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <aside class="detail-ledger">
+            <div>
+              <div class="kpi-2x2">
+                <div class="kpi-cell"><div class="kpi-num tabular">${fmtNum(r.stars)}</div><div class="kpi-lbl">Stars</div></div>
+                <div class="kpi-cell" style="padding-left:16px;border-left:1px solid var(--line)"><div class="kpi-num tabular">${fmtNum(r.forks)}</div><div class="kpi-lbl">Forks</div></div>
+                <div class="kpi-cell"><div class="kpi-num tabular">${fmtNum(r.watchers)}</div><div class="kpi-lbl">Watchers</div></div>
+                <div class="kpi-cell" style="padding-left:16px;border-left:1px solid var(--line)"><div class="kpi-num tabular">${fmtNum(r.openIssues)}</div><div class="kpi-lbl">Open Issues</div></div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line)">
+              <div>
+                <div style="font-size:12px;color:var(--ink-3)">近 7 天增量</div>
+                <div class="tabular delta-pos" style="font-size:16px;margin-top:2px">+${fmtNum(r.starDelta7d)}</div>
+              </div>
+              ${sparkSvg(r.spark)}
+            </div>
+
+            <dl class="kv-list" style="margin:0">
+              <div class="kv-row"><dt>主要语言</dt><dd>${esc(r.language)}</dd></div>
+              <div class="kv-row"><dt>许可证</dt><dd class="mono" style="font-size:12px">${esc(r.license || '暂无数据')}</dd></div>
+              <div class="kv-row"><dt>部署方式</dt><dd>${esc(DEPLOY_LABEL[r.deployMode] || '—')}</dd></div>
+              <div class="kv-row"><dt>主平台</dt><dd>${esc(r.platform)}</dd></div>
+              <div class="kv-row"><dt>最新版本</dt><dd class="mono" style="font-size:12px">${esc(r.latestReleaseTag || '—')}</dd></div>
+              <div class="kv-row"><dt>最近更新</dt><dd class="tabular">${esc(r.pushedAt)}</dd></div>
+              <div class="kv-row"><dt>默认分支</dt><dd class="mono" style="font-size:12px">${esc(r.defaultBranch)}</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </main>
+    `;
+  }
+
+  function meView() {
+    if (!state.authed) { return loginView(); }
+    const favKeys = Object.keys(state.favorites);
+    const tabs = [
+      ['overview', '概览'], ['favorites', `收藏 (${favKeys.length})`],
+      ['comparisons', `对比记录 (${state.comparisons.length})`], ['conversations', `会话 (${state.conversations.length})`],
+      ['ideas', `想法 (${state.ideas.length})`], ['settings', '账号设置']
+    ];
+    return `
+      <main class="main">
+        <div class="me-head">
+          <div style="display:flex;align-items:center;gap:14px">
+            <span class="avatar-dot" style="width:46px;height:46px;font-size:18px">林</span>
+            <div>
+              <h1 style="margin:0;font-size:20px;font-weight:620">林知</h1>
+              <div style="font-size:12.5px;color:var(--ink-3);margin-top:2px">GitHub 已登录 · ID 10248</div>
+            </div>
+          </div>
+
+          <div class="quota-pair">
+            <div class="quota-box">
+              <div class="quota-line"><span class="muted">对话与匹配</span><span class="tabular">4 / 30</span></div>
+              <span class="meter-track" style="display:block"><span class="meter-fill" style="width:13%;display:block"></span></span>
+            </div>
+            <div class="quota-box">
+              <div class="quota-line"><span class="muted">深度对比</span><span class="tabular">1 / 3</span></div>
+              <span class="meter-track" style="display:block"><span class="meter-fill" style="width:33%;display:block"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs-bar">
+          ${tabs.map(([k, l]) => `<button type="button" class="tab-btn ${state.meTab === k ? 'on' : ''}" data-action="me-tab" data-val="${k}">${l}</button>`).join('')}
+        </div>
+
+        ${state.meTab === 'overview' ? `
+          <div class="asset-grid">
+            <div class="asset-cell" data-action="me-tab" data-val="favorites">
+              <div class="asset-num tabular">${favKeys.length}</div>
+              <div class="asset-lbl">收藏仓库</div>
+              <div class="asset-hint">${esc(favKeys[0] || '暂无收藏')}</div>
+            </div>
+            <div class="asset-cell" data-action="me-tab" data-val="comparisons">
+              <div class="asset-num tabular">${state.comparisons.length}</div>
+              <div class="asset-lbl">对比记录</div>
+              <div class="asset-hint">${esc(state.comparisons[0]?.repoKeys.join(' vs ') || '暂无')}</div>
+            </div>
+            <div class="asset-cell" data-action="me-tab" data-val="conversations">
+              <div class="asset-num tabular">${state.conversations.length}</div>
+              <div class="asset-lbl">会话历史</div>
+              <div class="asset-hint">${esc(state.conversations[0]?.title || '暂无')}</div>
+            </div>
+            <div class="asset-cell" data-action="me-tab" data-val="ideas">
+              <div class="asset-num tabular">${state.ideas.length}</div>
+              <div class="asset-lbl">我的想法</div>
+              <div class="asset-hint">${esc(state.ideas[0]?.title || '暂无')}</div>
+            </div>
+          </div>
+
+          <section style="margin-top:32px">
+            <div class="section-bar"><h2 class="section-title">偏好画像</h2><span class="text-link">影响个性化推荐</span></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px">
+              <div><div class="fg-label" style="margin-bottom:8px">技能栈</div><div class="fg-chips">${state.profile.skills.map((s) => `<span class="tag">${esc(s)}</span>`).join('')}</div></div>
+              <div><div class="fg-label" style="margin-bottom:8px">关注方向</div><div class="fg-chips">${state.profile.interests.map((s) => `<span class="tag">${esc(s)}</span>`).join('')}</div></div>
+              <div><div class="fg-label" style="margin-bottom:8px">选型偏好</div><div class="fg-chips">${state.profile.prefs.map((s) => `<span class="tag">${esc(s)}</span>`).join('')}</div></div>
+            </div>
+          </section>
+        ` : state.meTab === 'favorites' ? `
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead><tr><th>仓库</th><th>我的备注</th><th style="text-align:right">操作</th></tr></thead>
+              <tbody>
+                ${favKeys.length === 0 ? `<tr><td colspan="3" style="text-align:center;color:var(--ink-3);padding:32px">暂无收藏项目</td></tr>` :
+                  favKeys.map((k) => {
+                    const note = state.favorites[k].note;
+                    return `<tr>
+                      <td><a style="font-weight:550;cursor:pointer" data-action="detail" data-repo="${esc(k)}">${esc(k)}</a></td>
+                      <td class="secondary" style="font-size:13px">${note ? esc(note) : '<span class="muted">未添加备注</span>'}</td>
+                      <td style="text-align:right;white-space:nowrap">
+                        <button type="button" class="btn btn-xs btn-ghost" data-action="open-note" data-repo="${esc(k)}">编辑备注</button>
+                        <button type="button" class="btn btn-xs btn-ghost" data-action="fav" data-repo="${esc(k)}" style="color:var(--err)">移除</button>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : state.meTab === 'comparisons' ? `
+          <div>
+            ${state.comparisons.map((c) => `
+              <div class="mini-row" style="align-items:center;cursor:default">
+                <div class="mini-body">
+                  <div style="font-size:14px;font-weight:550">${esc(c.repoKeys.join('  vs  '))}</div>
+                  <div style="font-size:12px;color:var(--ink-3);margin-top:3px">${esc(c.created)} · ${c.shared ? '已公开只读分享' : '仅本人可见'}</div>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <button type="button" class="btn btn-xs btn-outline" data-nav="compare">查看</button>
+                  <button type="button" class="btn btn-xs btn-ghost" data-action="toggle-comp-share" data-id="${c.id}">${c.shared ? '撤销分享' : '分享'}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : state.meTab === 'conversations' ? `
+          <div>
+            ${state.conversations.map((c) => `
+              <div class="mini-row" style="align-items:center" data-action="open-conv" data-id="${c.id}">
+                <div class="mini-body">
+                  <div style="font-size:14px;font-weight:550">${esc(c.title)}</div>
+                  <div style="font-size:12px;color:var(--ink-3);margin-top:3px">${c.count} 条消息 · ${esc(c.updated)}</div>
+                </div>
+                ${ic('arrowRight', 'ic-sm')}
+              </div>
+            `).join('')}
+          </div>
+        ` : state.meTab === 'ideas' ? `
+          <div>
+            ${state.ideas.map((i) => `
+              <div class="mini-row" style="align-items:center">
+                <div class="mini-body">
+                  <div style="font-size:14px;font-weight:550">${esc(i.title)}</div>
+                  <div style="font-size:12.5px;color:var(--ink-2);margin-top:4px">${esc(i.raw)}</div>
+                  <div style="font-size:11.5px;color:var(--ink-3);margin-top:4px">${esc(i.created)}</div>
+                </div>
+                <button type="button" class="btn btn-xs btn-outline" data-action="go-match">继续匹配</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : `
+          <div style="max-width:560px;display:flex;flex-direction:column;gap:28px">
+            <section style="padding-bottom:24px;border-bottom:1px solid var(--line)">
+              <h2 class="section-title" style="margin-bottom:6px">绑定登录方式</h2>
+              <p style="margin:0 0 16px;font-size:13px;color:var(--ink-2)">绑定本人邮箱后，移动端可通过邮箱验证码访问同一账号的收藏、历史与额度。</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)">
+                <span style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px">${ic('github', 'ic-sm')} GitHub</span>
+                <span class="tag tag-ok">${ic('check', 'ic-sm')} 已绑定</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)">
+                <span style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px">${ic('mail', 'ic-sm')} 邮箱验证码</span>
+                ${state.emailBound ? `<span class="tag tag-ok">${ic('check', 'ic-sm')} 已绑定</span>` : `<button type="button" class="btn btn-xs btn-outline" data-action="bind-email-demo">绑定邮箱</button>`}
+              </div>
+            </section>
+            <section>
+              <h2 class="section-title" style="color:var(--err);margin-bottom:6px">删除账号</h2>
+              <p style="margin:0 0 14px;font-size:13px;color:var(--ink-2)">将永久清除收藏、想法、对比记录、会话与额度，不影响外部 GitHub 账号。</p>
+              <button type="button" class="btn btn-sm btn-outline" style="color:var(--err);border-color:rgba(158,43,43,0.3)" data-action="open-delete">删除此账号</button>
+            </section>
+          </div>
+        `}
+      </main>
+    `;
+  }
+
+  function opsView() {
+    const days = [
+      ['2026-12-25', 142, 86, 38, 18, '428,600', '4.2s / 6.1s / 28.4s', 1],
+      ['2026-12-24', 129, 78, 35, 16, '391,200', '4.5s / 5.8s / 26.9s', 0],
+      ['2026-12-23', 118, 70, 32, 16, '362,800', '3.9s / 5.4s / 25.1s', 2],
+      ['2026-12-22', 96, 58, 25, 13, '284,100', '3.8s / 5.1s / 24.3s', 0]
+    ];
+    return `
+      <main class="main">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">成本看板</h1>
+            <p class="page-desc">近 7 天请求、Token 用量与 P95 延迟统计（仅运维白名单账号可见）。</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-nav="me">返回个人中心</button>
+        </div>
+
+        <div class="asset-grid" style="margin-bottom:28px;padding-top:0">
+          <div><div class="asset-num tabular">485</div><div class="asset-lbl">请求总数</div></div>
+          <div><div class="asset-num tabular">63</div><div class="asset-lbl">深度对比</div></div>
+          <div><div class="asset-num tabular">1.46M</div><div class="asset-lbl">Token 总量</div></div>
+          <div><div class="asset-num tabular">26.4s</div><div class="asset-lbl">P95 延迟（对比）</div></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr><th>日期</th><th style="text-align:right">请求</th><th style="text-align:right">对话</th><th style="text-align:right">匹配</th><th style="text-align:right">对比</th><th style="text-align:right">Token</th><th style="text-align:right">P95（对话/匹配/对比）</th><th style="text-align:right">错误</th></tr>
+            </thead>
+            <tbody>
+              ${days.map((d) => `<tr>
+                <td class="mono muted" style="font-size:12.5px">${d[0]}</td>
+                <td class="tabular" style="text-align:right">${d[1]}</td>
+                <td class="tabular" style="text-align:right">${d[2]}</td>
+                <td class="tabular" style="text-align:right">${d[3]}</td>
+                <td class="tabular" style="text-align:right">${d[4]}</td>
+                <td class="tabular" style="text-align:right">${d[5]}</td>
+                <td class="tabular muted" style="text-align:right;font-size:12.5px">${d[6]}</td>
+                <td class="tabular" style="text-align:right">${d[7]}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </main>
+    `;
+  }
+
+  function loginView() {
+    return `
+      <main class="main">
+        <div class="login-wrap">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span class="brand-mark">${BRAND_STAR}</span>
+            <span style="font-weight:650;font-size:15px">GitStars</span>
+          </div>
+          <div>
+            <h1 style="margin:0;font-size:21px;font-weight:620;letter-spacing:-0.025em">登录 GitStars</h1>
+            <p style="margin:8px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.6">浏览公开仓库无需登录。使用 AI 对话、需求匹配与深度对比前请先登录账号。</p>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%;height:40px" data-action="login-demo">${ic('github')} 使用 GitHub 继续</button>
+          <div class="divider-or">或</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <input class="input" type="email" placeholder="输入已绑定的邮箱地址" />
+            <button type="button" class="btn btn-outline" style="width:100%;height:38px" data-action="login-demo">获取 6 位验证码</button>
+          </div>
+          <p style="margin:0;font-size:12px;color:var(--ink-3);line-height:1.55">仅读取公开昵称、头像与邮箱标识，不读写你的 GitHub 仓库。</p>
+        </div>
+      </main>
+    `;
+  }
+
+  // =========================================================================
+  // 7. Dock, Overlays & Prototype Pill
+  // =========================================================================
+  function dockHtml() {
+    if (state.basket.length === 0 || state.page === 'compare' || state.page === 'login') return '';
+    return `
+      <div class="dock" role="region" aria-label="对比篮">
+        <strong class="tabular">已选 ${state.basket.length}/4</strong>
+        <span class="dock-names">${esc(state.basket.map((k) => k.split('/')[1]).join(' · '))}</span>
+        <button type="button" class="btn-dock" data-nav="compare" ${state.basket.length < 2 ? 'disabled' : ''}>进入对比</button>
+        <button type="button" class="btn-dock-clear" data-action="clear-basket" aria-label="清空对比篮">清空</button>
+      </div>
+    `;
+  }
+
+  function overlaysHtml() {
+    const parts = [];
+    if (state.mobileNavOpen) {
+      parts.push(`<div class="overlay align-right" data-action="close-mobile-nav">
+        <div class="drawer" style="width:280px" data-stop>
+          <div class="drawer-head">
+            <span class="brand"><span class="brand-mark">${BRAND_STAR}</span>GitStars</span>
+            <button type="button" class="icon-btn" data-action="close-mobile-nav" aria-label="关闭">${ic('x')}</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            ${[['home', '发现'], ['repos', '仓库'], ['rank', '榜单'], ['chat', '对话'], ['compare', '对比'], ['me', '个人中心']].map(([id, l]) => `
+              <button type="button" class="menu-item" style="font-size:15px;padding:11px 12px;${state.page === id ? 'background:var(--surface-muted);color:var(--ink);font-weight:600' : ''}" data-nav="${id}">${l}</button>
+            `).join('')}
+          </div>
+        </div>
+      </div>`);
+    }
+    if (state.mobileFilterOpen) {
+      parts.push(`<div class="overlay align-right" data-action="close-mobile-filter">
+        <div class="drawer" style="width:300px" data-stop>
+          <div class="drawer-head">
+            <h3 style="margin:0;font-size:15px;font-weight:600">筛选条件</h3>
+            <button type="button" class="icon-btn" data-action="close-mobile-filter">${ic('x')}</button>
+          </div>
+          ${filterControlsHtml()}
+          <button type="button" class="btn btn-primary" style="margin-top:16px" data-action="close-mobile-filter">完成</button>
+        </div>
+      </div>`);
+    }
+    const m = state.modal;
+    if (m) {
+      if (m.type === 'cmd') {
+        const q = state.cmdQuery.trim().toLowerCase();
+        const hits = REPOS.filter((r) => !q || `${r.fullName} ${r.descriptionZh} ${r.language}`.toLowerCase().includes(q)).slice(0, 6);
+        parts.push(`<div class="overlay" data-action="close-modal">
+          <div class="modal modal-cmd" data-stop role="dialog" aria-label="快捷搜索">
+            <input class="cmd-input" id="cmdInput" value="${esc(state.cmdQuery)}" placeholder="搜索仓库、页面，或输入问题问 AI…" autofocus />
+            <div class="cmd-list">
+              <div class="cmd-group-lbl">导航</div>
+              ${[['home', '发现'], ['repos', '仓库档案'], ['rank', '排行榜'], ['chat', 'AI 对话'], ['compare', '深度对比']].map(([p, l]) => `
+                <button type="button" class="cmd-row" data-nav="${p}" data-close-modal="1"><span>${l}</span><span class="muted" style="font-size:11.5px">跳转</span></button>
+              `).join('')}
+              <div class="cmd-group-lbl">仓库</div>
+              ${hits.map((r) => `
+                <button type="button" class="cmd-row" data-action="detail" data-repo="${esc(r.fullName)}" data-close-modal="1">
+                  <span>${esc(r.fullName)}</span>
+                  <span class="muted tabular" style="font-size:11.5px">${fmtNum(r.stars)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>`);
+      } else if (m.type === 'evidence') {
+        const cell = COMPARE_DATA.cells[`${m.payload.key}::${m.payload.repo}`];
+        parts.push(`<div class="overlay align-right" data-action="close-modal">
+          <div class="drawer" data-stop role="dialog" aria-label="证据详情">
+            <div class="drawer-head">
+              <div>
+                <div style="font-size:12px;color:var(--ink-3)">${esc(m.payload.dim)} · 证据回溯</div>
+                <h3 style="margin:4px 0 0;font-size:16px;font-weight:600">${esc(m.payload.repo)}</h3>
+              </div>
+              <button type="button" class="icon-btn" data-action="close-modal" aria-label="关闭">${ic('x')}</button>
+            </div>
+            <p style="margin:0 0 18px;padding:12px 14px;background:var(--surface-muted);border-radius:10px;font-size:13.5px;line-height:1.65">${esc(cell?.value || '信息不足')}</p>
+            ${(cell?.evidence || []).map((ev, i) => `
+              <div class="ev-item">
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-bottom:6px">
+                  <span>引用 ${i + 1} · § ${esc(ev.section)}</span>
+                  <span class="tag">${esc(ev.chunkType)}</span>
+                </div>
+                <p style="margin:0;font-size:13px;line-height:1.65;color:var(--ink-2)">“${esc(ev.snippet)}”</p>
+                <a href="${esc(ev.url)}" target="_blank" rel="noreferrer" class="text-link" style="margin-top:8px">查看原文 ${ic('ext', 'ic-sm')}</a>
+              </div>
+            `).join('')}
+          </div>
+        </div>`);
+      } else if (m.type === 'share') {
+        const link = 'https://www.gitstars.cn/compare/s/k9x2-demo-readonly';
+        parts.push(`<div class="overlay" data-action="close-modal">
+          <div class="modal" data-stop role="dialog" aria-label="分享只读链接">
+            <h3 style="margin:0;font-size:16px;font-weight:600">只读分享对比结果</h3>
+            <p style="margin:8px 0 16px;font-size:13px;color:var(--ink-2);line-height:1.6">任何持有此链接的人都可以匿名阅读矩阵与结论。链接不包含账号信息、私人备注与原始需求文本。</p>
+            <div style="display:flex;gap:8px;margin-bottom:16px">
+              <input class="input mono" style="font-size:12px" value="${link}" readonly />
+              <button type="button" class="btn btn-primary" data-action="copy-text" data-text="${link}">复制</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line)">
+              <button type="button" class="btn btn-sm btn-ghost" style="color:var(--err)" data-action="revoke-share">撤销此链接</button>
+              <button type="button" class="btn btn-sm btn-outline" data-action="close-modal">关闭</button>
+            </div>
+          </div>
+        </div>`);
+      } else if (m.type === 'note') {
+        const cur = state.favorites[m.payload.repo]?.note || '';
+        parts.push(`<div class="overlay" data-action="close-modal">
+          <div class="modal" data-stop role="dialog" aria-label="编辑收藏备注">
+            <h3 style="margin:0;font-size:16px;font-weight:600">备注 · ${esc(m.payload.repo)}</h3>
+            <textarea class="input" id="noteInput" maxlength="500" rows="4" style="height:auto;padding:10px 12px;margin-top:14px;resize:vertical" placeholder="记录选型结论、部署注意点或待核对的许可问题（最多 500 字）">${esc(cur)}</textarea>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+              <button type="button" class="btn btn-sm btn-outline" data-action="close-modal">取消</button>
+              <button type="button" class="btn btn-sm btn-primary" data-action="save-note" data-repo="${esc(m.payload.repo)}">保存</button>
+            </div>
+          </div>
+        </div>`);
+      } else if (m.type === 'delete') {
+        parts.push(`<div class="overlay" data-action="close-modal">
+          <div class="modal" data-stop role="dialog" aria-label="确认删除账号">
+            <h3 style="margin:0;font-size:16px;font-weight:600;color:var(--err)">确认删除账号？</h3>
+            <p style="margin:8px 0 14px;font-size:13px;color:var(--ink-2);line-height:1.6">删除后所有收藏、对比、会话与额度将不可恢复。请输入「删除」以确认。</p>
+            <input class="input" id="deleteConfirmInput" placeholder="输入：删除" />
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+              <button type="button" class="btn btn-sm btn-outline" data-action="close-modal">取消</button>
+              <button type="button" class="btn btn-sm btn-danger" id="deleteConfirmBtn" disabled data-action="confirm-delete">永久删除</button>
+            </div>
+          </div>
+        </div>`);
+      } else if (m.type === 'spec') {
+        const diffs = [
+          ['顶栏 `00 首页 · 01 AI 对话 … 05 深度对比` + 黑方块选中态', '精简为 5 项纯文字（发现 / 仓库 / 榜单 / 对话 / 对比）+ 1.5px 底线指示，匹配并入对话工作台切换'],
+          ['英文斜杠眉题（`00 / Overview`、`Facts / 事实`、`Ledger`）', '全部移除，标题直接承担信息层级'],
+          ['点阵底纹（`bg-dots-soft`）+ 硬偏移阴影（`shadow-hard`）', '暖纸纯底面 + 1px 细线 + 极轻环境阴影'],
+          ['默认 IDE 高饱和亮蓝 `#2563EB` + 荧光黄高亮线 `.marker`', '炭墨主操作色 `#171614` + 极克制的星标金点缀（< 5%）'],
+          ['首页左侧塞入 `Exhibit 01 · 示例档案` 装饰卡 + 底部 `Flow 01–04` 框', '聚焦单一自然语言入口 + 真实精选列表与趋势表，去冗余营销块'],
+          ['多层卡片套卡片（border 套 border）', '改用留白与细分割线组织信息，仅必要交互块保留表面容器'],
+          ['`rounded-xl` 重盒模型筛选栏与 `How to use` 提示块', '无边框左侧筛选轨，界面密度克制、呼吸感充足']
+        ];
+        parts.push(`<div class="overlay align-right" data-action="close-modal">
+          <div class="drawer" style="width:min(540px,100%)" data-stop role="dialog" aria-label="设计对比说明">
+            <div class="drawer-head">
+              <div>
+                <h3 style="margin:0;font-size:16px;font-weight:600">去 AI 味重构要点</h3>
+                <p style="margin:4px 0 0;font-size:12.5px;color:var(--ink-3)">Warm Paper &amp; Carbon Ink · 与 App V3 跨端统一</p>
+              </div>
+              <button type="button" class="icon-btn" data-action="close-modal">${ic('x')}</button>
+            </div>
+            <table class="diff-table">
+              <thead><tr><th>旧版 Web（待替换）</th><th>新版方案</th></tr></thead>
+              <tbody>
+                ${diffs.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`);
+      }
+    }
+    return parts.join('');
+  }
+
+  function protoHtml() {
+    return `
+      <button type="button" class="proto-fab" data-action="toggle-proto" aria-label="原型预览控制">
+        <span class="proto-dot"></span>
+        <span>原型控制</span>
+      </button>
+      ${state.protoOpen ? `
+        <div class="proto-pop" role="dialog" aria-label="原型选项">
+          <div class="pp-row">
+            <span class="pp-lbl">主题</span>
+            <div class="pp-opts">
+              <button type="button" class="pp-btn ${state.theme === 'light' ? 'on' : ''}" data-action="set-theme" data-val="light">暖纸浅色</button>
+              <button type="button" class="pp-btn ${state.theme === 'dark' ? 'on' : ''}" data-action="set-theme" data-val="dark">黑曜深色</button>
+            </div>
+          </div>
+          <div class="pp-row">
+            <span class="pp-lbl">视口宽度</span>
+            <div class="pp-opts">
+              ${[['auto', '自适应'], ['1440', '1440'], ['1280', '1280'], ['900', '900'], ['390', '390']].map(([v, l]) => `
+                <button type="button" class="pp-btn ${state.vp === v ? 'on' : ''}" data-action="set-vp" data-val="${v}">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="pp-row">
+            <span class="pp-lbl">页面状态</span>
+            <div class="pp-opts">
+              ${[['normal', '常规'], ['loading', '骨架加载'], ['empty', '空状态'], ['quota', '额度已满']].map(([v, l]) => `
+                <button type="button" class="pp-btn ${state.viewState === v ? 'on' : ''}" data-action="set-state" data-val="${v}">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="pp-row">
+            <span class="pp-lbl">身份与说明</span>
+            <div class="pp-opts">
+              <button type="button" class="pp-btn ${state.authed ? 'on' : ''}" data-action="toggle-auth">${state.authed ? '已登录态' : '游客态'}</button>
+              <button type="button" class="pp-btn" data-action="open-spec">去 AI 味对照</button>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function renderToast() {
+    document.getElementById('toastRoot').innerHTML = state.toast ? `<div class="toast" role="status">${esc(state.toast)}</div>` : '';
+  }
+
+  // =========================================================================
+  // 8. Render & Event Binding
+  // =========================================================================
+  function render() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const wrap = document.getElementById('frameWrap');
+    wrap.setAttribute('data-vp', state.vp);
+    document.body.classList.toggle('vp-constrained', state.vp !== 'auto');
+
+    let body = '';
+    if (state.page === 'home') body = homeView();
+    else if (state.page === 'repos') body = reposView();
+    else if (state.page === 'rank') body = rankView();
+    else if (state.page === 'chat') body = chatAndMatchView();
+    else if (state.page === 'compare') body = compareView();
+    else if (state.page === 'detail') body = detailView();
+    else if (state.page === 'me') body = meView();
+    else if (state.page === 'ops') body = opsView();
+    else if (state.page === 'login') body = loginView();
+
+    document.getElementById('app').innerHTML = headerHtml() + body + footerHtml() + dockHtml();
+    document.getElementById('overlays').innerHTML = overlaysHtml();
+    document.getElementById('protoRoot').innerHTML = protoHtml();
+
+    bindDynamicForms();
+  }
+
+  function bindDynamicForms() {
+    const homeForm = document.getElementById('homeForm');
+    if (homeForm) {
+      homeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = (document.getElementById('homeInput').value || '').trim();
+        if (state.homeMode === 'search') {
+          go('repos', { filters: { q: val } });
+        } else if (val) {
+          state.chatMessages.push({ role: 'user', content: val });
+          state.chatMessages.push({ role: 'assistant', content: `已收到你的需求「${val}」。原型模式下先为你展示站内最相关的候选参考，真实环境会经 /ai/chat/stream 实时检索 README 并流式生成：`, repos: ['langgenius/dify', 'usememos/memos'] });
+          go('chat', { wsMode: 'chat' });
+        } else {
+          go('chat', { wsMode: 'chat' });
+        }
+      });
+    }
+    const reposSearch = document.getElementById('reposSearch');
+    if (reposSearch) {
+      reposSearch.addEventListener('input', (e) => {
+        state.filters.q = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const next = document.getElementById('reposSearch');
+        if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+      });
+    }
+    const reposSort = document.getElementById('reposSort');
+    if (reposSort) {
+      reposSort.addEventListener('change', (e) => { state.filters.sort = e.target.value; render(); });
+    }
+    const chatForm = document.getElementById('chatForm');
+    if (chatForm) {
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chatInput');
+        const val = (input.value || '').trim();
+        if (!val || state.viewState === 'quota') return;
+        state.chatMessages.push({ role: 'user', content: val });
+        state.chatMessages.push({
+          role: 'assistant',
+          content: '基于当前站内元数据与 README 索引，推荐先核对这两个候选的部署与许可证边界：',
+          repos: ['infiniflow/ragflow', 'pocketbase/pocketbase']
+        });
+        render();
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      });
+      const ci = document.getElementById('chatInput');
+      if (ci) ci.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); chatForm.requestSubmit(); }
+      });
+    }
+    const matchForm = document.getElementById('matchForm');
+    if (matchForm) {
+      matchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showToast('已按最新描述重新召回 3 个候选（演示）');
+      });
+    }
+    const cmdInput = document.getElementById('cmdInput');
+    if (cmdInput) {
+      cmdInput.focus();
+      cmdInput.setSelectionRange(cmdInput.value.length, cmdInput.value.length);
+      cmdInput.addEventListener('input', (e) => {
+        state.cmdQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const el = document.getElementById('cmdInput');
+        if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+      });
+    }
+    const delIn = document.getElementById('deleteConfirmInput');
+    const delBtn = document.getElementById('deleteConfirmBtn');
+    if (delIn && delBtn) {
+      delIn.addEventListener('input', () => { delBtn.disabled = delIn.value.trim() !== '删除'; });
+    }
+  }
+
+  // Global delegated click handler
+  document.addEventListener('click', (e) => {
+    const nav = e.target.closest('[data-nav]');
+    if (nav) {
+      if (nav.hasAttribute('data-close-modal')) state.modal = null;
+      go(nav.dataset.nav, { meTab: nav.dataset.metab, rankTab: nav.dataset.rank });
+      return;
+    }
+
+    const filterBtn = e.target.closest('[data-filter]');
+    if (filterBtn) {
+      state.filters[filterBtn.dataset.filter] = filterBtn.dataset.val;
+      render();
+      return;
+    }
+
+    const act = e.target.closest('[data-action]');
+    if (!act) {
+      if (state.userMenuOpen && !e.target.closest('.menu-wrap')) { state.userMenuOpen = false; render(); }
+      return;
+    }
+    const action = act.dataset.action;
+    if (action === 'close-modal' && e.target !== act) return;
+    if (action === 'close-mobile-nav' && e.target !== act) return;
+    if (action === 'close-mobile-filter' && e.target !== act) return;
+    if (action === 'fav' || action === 'basket') e.stopPropagation();
+
+    switch (action) {
+      case 'toggle-theme': state.theme = state.theme === 'dark' ? 'light' : 'dark'; render(); break;
+      case 'set-theme': state.theme = act.dataset.val; render(); break;
+      case 'set-vp': state.vp = act.dataset.val; render(); break;
+      case 'set-state': state.viewState = act.dataset.val; render(); break;
+      case 'toggle-proto': state.protoOpen = !state.protoOpen; render(); break;
+      case 'toggle-auth': state.authed = !state.authed; render(); break;
+      case 'toggle-user-menu': state.userMenuOpen = !state.userMenuOpen; render(); break;
+      case 'toggle-mobile-nav': state.mobileNavOpen = true; render(); break;
+      case 'close-mobile-nav': state.mobileNavOpen = false; render(); break;
+      case 'toggle-mobile-filter': state.mobileFilterOpen = true; render(); break;
+      case 'close-mobile-filter': state.mobileFilterOpen = false; render(); break;
+      case 'open-cmd': state.cmdQuery = ''; state.modal = { type: 'cmd' }; render(); break;
+      case 'open-spec': state.protoOpen = false; state.modal = { type: 'spec' }; render(); break;
+      case 'close-modal': state.modal = null; render(); break;
+      case 'home-mode': state.homeMode = act.dataset.val; render(); break;
+      case 'quick-ask':
+        state.chatMessages.push({ role: 'user', content: act.dataset.q });
+        state.chatMessages.push({ role: 'assistant', content: '以下为站内高契合度参考项目（演示回答）：', repos: ['langgenius/dify', 'langchain-ai/langgraph'] });
+        go('chat', { wsMode: 'chat' });
+        break;
+      case 'send-preset':
+        state.chatMessages.push({ role: 'user', content: act.dataset.q });
+        state.chatMessages.push({ role: 'assistant', content: '先推荐这两个结构清晰、文档完备的仓库作为起点：', repos: ['usememos/memos', 'modelcontextprotocol/servers'] });
+        render();
+        break;
+      case 'detail':
+        if (act.hasAttribute('data-close-modal')) state.modal = null;
+        go('detail', { detailKey: act.dataset.repo });
+        break;
+      case 'fav': toggleFav(act.dataset.repo); break;
+      case 'basket': toggleBasket(act.dataset.repo); break;
+      case 'clear-basket': state.basket = []; showToast('已清空对比篮'); render(); break;
+      case 'filter-cat': go('repos', { filters: { category: act.dataset.val } }); break;
+      case 'search-topic': go('repos', { filters: { q: act.dataset.val } }); break;
+      case 'toggle-docker': state.filters.dockerOnly = !state.filters.dockerOnly; render(); break;
+      case 'clear-filter': {
+        const k = act.dataset.key;
+        state.filters[k] = k === 'pool' ? 'all' : (k === 'dockerOnly' ? false : '');
+        render();
+        break;
+      }
+      case 'reset-filters':
+        state.filters = { q: '', category: '', pool: 'all', track: '', difficulty: '', deployMode: '', language: '', license: '', dockerOnly: false, sort: 'stars', view: state.filters.view };
+        if (state.viewState === 'empty') state.viewState = 'normal';
+        render();
+        break;
+      case 'rank-tab': state.rankTab = act.dataset.val; render(); break;
+      case 'rank-lang': state.rankLang = act.dataset.val; render(); break;
+      case 'ws-mode': state.wsMode = act.dataset.val; render(); break;
+      case 'go-match': go('chat', { wsMode: 'match' }); break;
+      case 'new-chat': state.chatMessages = []; state.chatActiveId = null; go('chat', { wsMode: 'chat' }); break;
+      case 'open-conv': state.chatActiveId = Number(act.dataset.id); go('chat', { wsMode: 'chat' }); break;
+      case 'rm-cond': state.matchRemoved[act.dataset.key] = true; render(); break;
+      case 'toggle-ev': state.matchEvidenceOpen[act.dataset.repo] = !state.matchEvidenceOpen[act.dataset.repo]; render(); break;
+      case 'match-to-compare':
+        state.basket = state.matchSelected.slice(0, 4);
+        go('compare');
+        break;
+      case 'toggle-diff': state.compareOnlyDiff = !state.compareOnlyDiff; render(); break;
+      case 'remove-compare': {
+        const target = act.dataset.repo;
+        const base = state.basket.length === 0 ? ['langgenius/dify', 'infiniflow/ragflow', 'docmost/docmost'] : state.basket;
+        state.basket = base.filter((k) => k !== target);
+        render();
+        break;
+      }
+      case 'add-compare-sample': {
+        if (state.basket.length === 0) state.basket = ['langgenius/dify', 'infiniflow/ragflow', 'docmost/docmost'];
+        const next = REPOS.find((r) => !state.basket.includes(r.fullName));
+        if (next && state.basket.length < 4) { state.basket.push(next.fullName); showToast(`已加入 ${next.fullName}`); render(); }
+        break;
+      }
+      case 'rerun-compare': showToast('已从 7 天缓存恢复最新对比矩阵（演示）'); break;
+      case 'open-ev': state.modal = { type: 'evidence', payload: { dim: act.dataset.dim, repo: act.dataset.repo, key: act.dataset.key } }; render(); break;
+      case 'open-share': state.modal = { type: 'share' }; render(); break;
+      case 'revoke-share': state.modal = null; showToast('已撤销只读分享链接'); render(); break;
+      case 'export-md': showToast('已生成 Markdown 对比报告（演示）'); break;
+      case 'copy-text':
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(act.dataset.text || '').catch(() => {});
+        showToast('已复制到剪贴板');
+        break;
+      case 'me-tab': state.meTab = act.dataset.val; render(); break;
+      case 'open-note': state.modal = { type: 'note', payload: { repo: act.dataset.repo } }; render(); break;
+      case 'save-note': {
+        const val = (document.getElementById('noteInput').value || '').slice(0, 500);
+        if (state.favorites[act.dataset.repo]) state.favorites[act.dataset.repo].note = val;
+        state.modal = null;
+        showToast('备注已保存');
+        render();
+        break;
+      }
+      case 'toggle-comp-share': {
+        const c = state.comparisons.find((x) => x.id === Number(act.dataset.id));
+        if (c) { c.shared = !c.shared; showToast(c.shared ? '已创建只读分享链接' : '已撤销分享链接'); render(); }
+        break;
+      }
+      case 'bind-email-demo': state.emailBound = true; showToast('邮箱已绑定（演示）'); render(); break;
+      case 'open-delete': state.modal = { type: 'delete' }; render(); break;
+      case 'confirm-delete': state.modal = null; state.authed = false; showToast('账号已删除并回到游客态（演示）'); go('home'); break;
+      case 'login-demo': state.authed = true; showToast('登录成功（演示）'); go('home'); break;
+      case 'logout': state.authed = false; state.userMenuOpen = false; showToast('已退出登录'); go('home'); break;
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const chk = e.target.closest('[data-action="match-check"]');
+    if (chk) {
+      const repo = chk.dataset.repo;
+      if (chk.checked) {
+        if (!state.matchSelected.includes(repo) && state.matchSelected.length < 4) state.matchSelected.push(repo);
+      } else {
+        state.matchSelected = state.matchSelected.filter((x) => x !== repo);
+      }
+      render();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      state.cmdQuery = '';
+      state.modal = { type: 'cmd' };
+      render();
+    } else if (e.key === 'Escape' && (state.modal || state.protoOpen || state.userMenuOpen)) {
+      state.modal = null;
+      state.protoOpen = false;
+      state.userMenuOpen = false;
+      render();
+    }
+  });
+
+  // Support optional deep-link params (e.g. ?page=compare&theme=dark&mode=match&vp=390)
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    const p = qs.get('page');
+    if (p && ['home', 'repos', 'rank', 'chat', 'compare', 'detail', 'me', 'ops', 'login'].includes(p)) state.page = p;
+    if (qs.get('theme') === 'dark') state.theme = 'dark';
+    if (qs.get('mode') === 'match') state.wsMode = 'match';
+    if (['1440', '1280', '900', '390'].includes(qs.get('vp'))) state.vp = qs.get('vp');
+  } catch (_) {}
+
+  // Initial render
+  render();
+})();
+</script>
+</body>
+</html>

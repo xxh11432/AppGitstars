@@ -1,0 +1,4 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/gs_dock" />
+    <corners android:radius="@dimen/gs_radius_pill" />
+</shape>

@@ -3,30 +3,30 @@ package cn.gitstars.app.ui.chat;
 import android.app.Application;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 
-import com.google.gson.JsonElement;
-
 import cn.gitstars.app.GitStarsApp;
+import cn.gitstars.app.R;
 import cn.gitstars.app.data.Accounts;
 import cn.gitstars.app.data.chat.ChatRepository;
 import cn.gitstars.app.data.chat.ChatStreamReducer.Phase;
-import cn.gitstars.app.network.Api;
-import cn.gitstars.app.network.Json;
-import cn.gitstars.app.network.Work;
+import cn.gitstars.app.data.compare.CompareBasket;
+import cn.gitstars.app.data.detail.DetailRepository;
+import cn.gitstars.app.data.detail.SafeLinks;
 
 /** Scoped to the assistant navigation graph, including while its tab is saved. */
 public final class ChatViewModel extends AndroidViewModel {
     final MutableLiveData<ChatRepository.State> state = new MutableLiveData<>();
-    final MutableLiveData<String> quota = new MutableLiveData<>("");
     final Accounts accounts;
     final ChatRepository chat;
     private final Observer<Accounts.State> observer = this::accountChanged;
-    private Work refresh;
+    final MutableLiveData<String> resolving = new MutableLiveData<>("");
+    private DetailRepository lookup;
 
     public ChatViewModel(@NonNull Application application) {
         super(application);
@@ -37,34 +37,47 @@ public final class ChatViewModel extends AndroidViewModel {
     }
 
     private void accountChanged(Accounts.State account) {
-        if (chat.state().generation() != account.generation()) {
-            if (refresh != null) refresh.cancel();
-            quota.setValue(quotaLabel(Json.child(account.me(), "quota")));
-        }
+        if (chat.state().generation() != account.generation()) cancelLookup();
         chat.bind(account.generation(), account.signedIn() ? accounts.api() : null);
-    }
-
-    private static String quotaLabel(JsonElement data) {
-        JsonElement chat = Json.child(data, "chat");
-        long used = Json.number(chat, "used", -1), limit = Json.number(chat, "limit", -1);
-        return used < 0 || limit < 0 ? "" : "今日已用 " + used + "/" + limit;
     }
 
     private void render(ChatRepository.State next) {
         state.setValue(next);
-        if (next.last() == null || next.last().answer().phase() != Phase.DONE) return;
-        Api snapshot = accounts.api();
-        if (refresh != null) refresh.cancel();
-        refresh = Work.run(() -> snapshot.get("quota"), data -> {
-            if (accounts.current(snapshot) && accounts.state().generation() == next.generation()) {
-                quota.setValue(quotaLabel(data));
+        // Match and Chat consume the same allowance. Both headers observe the shared refresh.
+        if (next.last() != null && next.last().answer().phase() == Phase.DONE) accounts.refreshAfterAi();
+    }
+
+    // Chat citations include a name but no repository ID. Resolve only on an explicit add.
+    void compare(String name) {
+        var basket = accounts.basket();
+        if (lookup != null || !accounts.state().signedIn() || !SafeLinks.validName(name) || basket.contains(name)) return;
+        lookup = DetailRepository.create(getApplication(), name);
+        resolving.setValue(name);
+        lookup.detail.load(state -> {
+            if (state.loading()) return;
+            cancelLookup();
+            int message = R.string.chat_lookup_failed;
+            if (state.data() != null) {
+                var repo = state.data().repo();
+                CompareBasket.Result result = basket.add(repo.id(), repo.fullName());
+                if (result == CompareBasket.Result.ADDED || result == CompareBasket.Result.DUPLICATE) {
+                    message = R.string.compare_added;
+                } else if (result == CompareBasket.Result.FULL) message = R.string.compare_full;
             }
-        }, error -> accounts.expired(snapshot, error));
+            Toast.makeText(getApplication(), message, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void cancelLookup() {
+        if (lookup == null) return;
+        lookup.close();
+        lookup = null;
+        resolving.setValue("");
     }
 
     @Override protected void onCleared() {
+        cancelLookup();
         accounts.changes().removeObserver(observer);
-        if (refresh != null) refresh.cancel();
         chat.bind(-1, null);
     }
 }

@@ -3,13 +3,18 @@
     <string name="match_idea_entry">用此想法找项目</string>
     <string name="compare_add">加入对比</string>
     <string name="compare_added">已在对比篮</string>
+    <string name="compare_pill_add">+ 对比</string>
+    <string name="compare_pill_selected">✓ 已选</string>
     <string name="compare_action">%1$s，%2$s</string>
     <string name="compare_full">对比篮已满，请先移除一个仓库</string>
     <string name="compare_count">对比篮 · %1$d/4</string>
+    <string name="compare_studio">对比决策台 · %1$d/4</string>
+    <string name="compare_back">关闭对比决策台</string>
+    <string name="compare_empty">先选 2–4 个候选仓库</string>
     <string name="compare_remove">移除</string>
     <string name="compare_clear">清空</string>
     <string name="compare_confirm">清空对比篮中的所有仓库？</string>
-    <string name="compare_selection">请从发现、探索、收藏或找项目中选择 2–4 个不同的已收录仓库</string>
+    <string name="compare_selection">请从精选、搜索、选型或库中选择 2–4 个不同的已收录仓库</string>
     <string name="compare_requirement">对比需求</string>
     <string name="compare_hint">例如，比较离线部署和维护成本</string>
     <string name="compare_suggest">带入找项目时的需求</string>
@@ -34,28 +39,64 @@
     <string name="compare_cancelled">已停止，保留已收到的内容</string>
     <string name="compare_interrupted">对比中断，请先核对历史，再决定是否重试</string>
     <string name="compare_failed">对比未完成，可调整需求或手动重试</string>
-    <string name="compare_verdict">推荐项目</string>
+    <string name="compare_verdict">AI 决策结论</string>
+    <string name="compare_dimensions">八维度对比</string>
+    <string name="compare_dimension_count">%1$d 个维度对比</string>
     <string name="compare_none">暂无推荐</string>
-    <string name="compare_reasons">推荐理由</string>
     <string name="compare_caveats">注意事项</string>
     <string name="compare_difference">只看差异</string>
     <string name="compare_identical">所有维度的结论相同</string>
     <string name="compare_scroll">左右滑动查看各仓库的结论和证据</string>
     <string name="compare_wait">等待生成</string>
-    <string name="compare_evidence">查看证据 · %1$d</string>
+    <string name="compare_evidence">查看原文证据 · %1$d</string>
     <string name="compare_hide">收起证据</string>
     <string name="compare_evidence_label">%1$s，%2$s，%3$s</string>
     <string name="compare_confidence">模型置信度 %1$d%%</string>
     <string name="compare_time">生成于 %1$s</string>
+    <string name="compare_pick">＋ 去搜索添加候选</string>
+    <string name="compare_intro">选好仓库并填写需求，生成对比后可在这里查看推荐理由和注意事项。</string>
+    <string name="compare_pending_verdict">尚未收到决策结论</string>
+    <string name="compare_expand_all">展开原文证据</string>
+    <string name="compare_radar">五维能力雷达</string>
+    <string name="compare_radar_need">选择 2–4 个仓库后查看公开信息。</string>
+    <string name="compare_radar_loading">正在读取候选仓库的公开信息…</string>
+    <string name="compare_radar_failed">部分仓库信息加载失败，可重试。</string>
+    <string name="compare_radar_missing">至少一个仓库缺少明确的离线或同步标签、难度、动能分或可识别的许可证，暂不估分。</string>
+    <string name="compare_radar_retry">重试读取公开信息</string>
+    <string name="compare_radar_disclaimer">基于公开字段与许可证估算，非服务端权威评分</string>
+    <string name="compare_radar_rules">各轴越高越有利，上手成本越低分越高。离线优先与离线标签分别计 100、70，跨设备同步与云同步标签分别计 100、70。入门、进阶、高级依次计 100、60、30。社区活跃取动能分。许可按闭源友好度估算，宽松、弱及强 Copyleft 依次计 100、60、30。SPDX 公开规则参考，不构成法律意见。</string>
+    <string name="compare_index">%1$02d</string>
+    <dimen name="compare_stroke">1dp</dimen>
+    <style name="CompareBanner">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/compare_verdict</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+    <style name="CompareEyebrow" parent="V2Eyebrow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/gs_hero_gold</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:text">@string/compare_verdict</item>
+    </style>
+    <style name="CompareHeadline" parent="CompareText">
+        <item name="android:textColor">@color/gs_hero_ink</item>
+        <item name="android:textSize">14.5sp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+    </style>
     <style name="CompareText" parent="Body">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginTop">8dp</item>
         <item name="android:saveEnabled">false</item>
     </style>
     <style name="CompareHeading" parent="Section">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginTop">0dp</item>
     </style>
 </resources>

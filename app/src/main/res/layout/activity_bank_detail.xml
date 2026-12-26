@@ -1,0 +1,47 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/EcoColumn" android:orientation="vertical" android:layout_height="match_parent">
+    <LinearLayout style="@style/EcoRow" android:paddingHorizontal="16dp" android:paddingVertical="6dp">
+        <ImageButton android:id="@+id/back" style="@style/V2IconCircle"
+            android:src="@drawable/ic_back" android:contentDescription="@string/detail_back" />
+        <TextView android:id="@+id/heading" style="@style/V3Title" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:fontFeatureSettings="tnum" />
+        <Space android:layout_width="48dp" android:layout_height="1dp" />
+    </LinearLayout>
+    <ScrollView android:id="@+id/scroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false">
+        <LinearLayout style="@style/EcoColumn" android:paddingHorizontal="16dp" android:paddingBottom="20dp">
+            <LinearLayout style="@style/EcoPanel">
+                <LinearLayout style="@style/EcoRow">
+                    <ImageView android:id="@+id/icon" android:layout_width="46dp" android:layout_height="46dp"
+                        android:background="@drawable/detail_avatar" android:padding="10dp" android:importantForAccessibility="no" />
+                    <LinearLayout style="@style/EcoColumn" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_marginHorizontal="10dp">
+                        <TextView android:id="@+id/bankName" style="@style/EcoTitle" />
+                        <TextView android:id="@+id/stats" style="@style/EcoBody" android:textSize="12sp" />
+                    </LinearLayout>
+                    <cn.gitstars.app.ui.widget.ScoreRingView android:id="@+id/ring" android:layout_width="58dp"
+                        android:layout_height="58dp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/distribution" android:orientation="horizontal" style="@style/EcoRow" android:layout_height="8dp"
+                    android:layout_marginTop="16dp" android:background="@drawable/bg_pill_neutral" />
+                <TextView android:id="@+id/legend" style="@style/EcoBody" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout style="@style/EcoRow" android:layout_marginTop="14dp">
+                <Button android:id="@+id/order" style="@style/EcoSmall" />
+                <Button android:id="@+id/filter" style="@style/EcoSmall" android:layout_marginStart="10dp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/questions" style="@style/EcoColumn" android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card" android:showDividers="middle" android:divider="@drawable/decision_divider" />
+            <TextView android:id="@+id/empty" style="@style/EcoBody" android:text="@string/iq_none" android:gravity="center" />
+            <Button android:id="@+id/reset" style="@style/TextAction" android:text="@string/iq_clear" android:layout_gravity="center" />
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout style="@style/EcoColumn" android:background="@color/gs_surface">
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gs_hair" />
+        <LinearLayout style="@style/EcoRow" android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+            <Button android:id="@+id/resumeTest" style="@style/EcoSmall" android:text="@string/iq_continue" android:textSize="14sp" />
+            <Button android:id="@+id/start" style="@style/EcoGold" android:layout_width="0dp" android:layout_weight="1.4"
+                android:layout_marginStart="10dp" android:text="@string/iq_start" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

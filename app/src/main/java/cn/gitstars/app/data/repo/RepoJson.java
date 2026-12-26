@@ -40,13 +40,25 @@ public final class RepoJson {
             throw Problem.format();
         }
         return new Repo(id, fullName, text(item, "name"), text(item, "owner"),
-                text(item, "description"), text(item, "homepage"), text(item, "language"),
+                text(item, "description"), descriptionZh(item), text(item, "homepage"), text(item, "language"),
                 text(item, "license"), count(item, "stars"), count(item, "forks"),
                 count(item, "watchers"), count(item, "openIssues"), count(item, "heatScore"),
                 strings(item, "topics"), text(item, "category"), text(item, "platform"),
                 strings(item, "platforms"), text(item, "latestReleaseTag"),
                 text(item, "latestReleaseAt"), text(item, "defaultBranch"), text(item, "pushedAt"),
-                text(item, "createdAt"), text(item, "repoSummary"));
+                text(item, "createdAt"), text(item, "repoSummary"),
+                text(item, "poolType"), text(item, "track"), strings(item, "tracks"),
+                text(item, "skillKind"), text(item, "difficulty"), text(item, "deployMode"),
+                integer(item, "learnScore"), flag(item, "isHotFeatured"), sizeKb(item),
+                flag(item, "isFork"), flag(item, "isTemplate"), flag(item, "hasDockerCompose"),
+                signals(item.getAsJsonObject().get("localSignals")), text(item, "deltaSource"),
+                integer(item, "velocityScore"), flag(item, "inCatalog"), integer(item, "catalogVersion"));
+    }
+
+    /** Also used by inline chat and match references without a repository ID. */
+    public static String descriptionZh(JsonElement item) {
+        String value = text(item, "descriptionZh");
+        return value.chars().allMatch(c -> Character.isWhitespace(c) || Character.isSpaceChar(c)) ? "" : value;
     }
 
     private static boolean segment(String value) {
@@ -69,6 +81,34 @@ public final class RepoJson {
         return n < Integer.MIN_VALUE || n > Integer.MAX_VALUE ? null : (int) n;
     }
 
+    // V2 fields require real JSON numbers and booleans. Do not coerce strings or truncate decimals.
+    private static boolean numeric(JsonElement item, String field) {
+        JsonElement value = item.getAsJsonObject().get(field);
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber();
+    }
+
+    private static Integer integer(JsonElement item, String field) {
+        return numeric(item, field) ? count(item, field) : null;
+    }
+
+    private static Long sizeKb(JsonElement item) {
+        long size = numeric(item, "sizeKb") ? number(item, "sizeKb", -1) : -1;
+        return size >= 0 ? size : null;
+    }
+
+    private static Boolean flag(JsonElement item, String field) {
+        JsonElement value = item.getAsJsonObject().get(field);
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isBoolean()
+                ? value.getAsBoolean() : null;
+    }
+
+    private static Repo.LocalSignals signals(JsonElement item) {
+        if (item == null || !item.isJsonObject()) return null;
+        return new Repo.LocalSignals(flag(item, "hasDockerCompose"), flag(item, "hasDockerfile"),
+                flag(item, "hasEnvExample"), flag(item, "hasManifest"), flag(item, "hasTests"),
+                flag(item, "hasReadmeSetup"));
+    }
+
     private static List<String> strings(JsonElement item, String field) {
         List<String> result = new ArrayList<>();
         JsonElement list = item.getAsJsonObject().get(field);
@@ -81,13 +121,14 @@ public final class RepoJson {
         return result;
     }
 
-    static String snapshot(Repo repo) {
+    public static String snapshot(Repo repo) {
         JsonObject obj = new JsonObject();
         obj.addProperty("id", repo.id());
         obj.addProperty("fullName", repo.fullName());
         obj.addProperty("name", repo.name());
         obj.addProperty("owner", repo.owner());
         obj.addProperty("description", repo.description());
+        obj.addProperty("descriptionZh", repo.descriptionZh());
         obj.addProperty("homepage", repo.homepage());
         obj.addProperty("language", repo.language());
         obj.addProperty("license", repo.license());
@@ -110,6 +151,35 @@ public final class RepoJson {
         obj.addProperty("pushedAt", repo.pushedAt());
         obj.addProperty("createdAt", repo.createdAt());
         obj.addProperty("repoSummary", repo.repoSummary());
+        obj.addProperty("poolType", repo.poolType());
+        obj.addProperty("track", repo.track());
+        JsonArray tracks = new JsonArray();
+        repo.tracks().forEach(tracks::add);
+        obj.add("tracks", tracks);
+        obj.addProperty("skillKind", repo.skillKind());
+        obj.addProperty("difficulty", repo.difficulty());
+        obj.addProperty("deployMode", repo.deployMode());
+        obj.addProperty("learnScore", repo.learnScore());
+        obj.addProperty("isHotFeatured", repo.isHotFeatured());
+        obj.addProperty("sizeKb", repo.sizeKb());
+        obj.addProperty("isFork", repo.isFork());
+        obj.addProperty("isTemplate", repo.isTemplate());
+        obj.addProperty("hasDockerCompose", repo.hasDockerCompose());
+        Repo.LocalSignals signals = repo.localSignals();
+        if (signals != null) {
+            JsonObject local = new JsonObject();
+            local.addProperty("hasDockerCompose", signals.hasDockerCompose());
+            local.addProperty("hasDockerfile", signals.hasDockerfile());
+            local.addProperty("hasEnvExample", signals.hasEnvExample());
+            local.addProperty("hasManifest", signals.hasManifest());
+            local.addProperty("hasTests", signals.hasTests());
+            local.addProperty("hasReadmeSetup", signals.hasReadmeSetup());
+            obj.add("localSignals", local);
+        }
+        obj.addProperty("deltaSource", repo.deltaSource());
+        obj.addProperty("velocityScore", repo.velocityScore());
+        obj.addProperty("inCatalog", repo.inCatalog());
+        obj.addProperty("catalogVersion", repo.catalogVersion());
         return obj.toString();
     }
 }

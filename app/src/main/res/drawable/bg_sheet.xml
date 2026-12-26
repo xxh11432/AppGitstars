@@ -1,0 +1,4 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/gs_surface" />
+    <corners android:topLeftRadius="@dimen/gs_radius_sheet" android:topRightRadius="@dimen/gs_radius_sheet" />
+</shape>

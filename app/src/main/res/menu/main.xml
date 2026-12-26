@@ -2,6 +2,5 @@
     <item android:id="@id/discover" android:icon="@drawable/ic_discover" android:title="@string/discover" />
     <item android:id="@id/explore" android:icon="@drawable/ic_explore" android:title="@string/explore" />
     <item android:id="@id/assistant" android:icon="@drawable/ic_assistant" android:title="@string/assistant" />
-    <item android:id="@id/compare" android:icon="@drawable/ic_compare" android:title="@string/compare" />
     <item android:id="@id/profile" android:icon="@drawable/ic_profile" android:title="@string/profile" />
 </menu>

@@ -1,5 +1,6 @@
 package cn.gitstars.app.ui.detail;
 
+import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -12,12 +13,14 @@ import androidx.core.content.IntentCompat;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.google.gson.JsonParser;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.Arrays;
 import java.util.Collections;
 
 import cn.gitstars.app.R;
@@ -78,7 +81,108 @@ public class RepoDetailScreenTest {
         }
     }
 
-    @Test public void recreationKeepsNameAndMissingRepoOffersBackAndGithubOnly() {
+    @Test public void translatedIntroAndSummariesDoNotRepeatInEitherLoadOrder() throws Exception {
+        RepoDetail detail = new RepoDetail(RepoJson.parse(JsonParser.parseString("""
+                {"id":1,"fullName":"example/project","descriptionZh":"中文简介",
+                 "description":"Original","repoSummary":"项目概况"}
+                """)));
+        try (ActivityScenario<RepoDetailActivity> scenario = launch()) {
+            scenario.onActivity(activity -> {
+                activity.renderReadme(new State<>(new ReadmeSummary(NAME, "中文简介", ""), null));
+                activity.renderDetail(new State<>(detail, null));
+                TextView intro = activity.findViewById(R.id.detailDescription);
+                TextView original = activity.findViewById(R.id.detailOriginal);
+                TextView dossier = activity.findViewById(R.id.detailSummary);
+                assertEquals("中文简介", intro.getText().toString());
+                assertEquals("原文：Original", original.getText().toString());
+                assertTrue(original.isShown());
+                assertEquals("项目概况", dossier.getText().toString());
+                assertFalse(dossier.isShown());
+                activity.findViewById(R.id.evidenceTab).performClick();
+                assertTrue(dossier.isShown());
+                assertFalse(intro.isShown());
+                View card = activity.findViewById(R.id.readmeCard);
+                assertFalse(card.isShown());
+                for (String text : new String[]{"Original", "项目概况"}) {
+                    activity.renderReadme(new State<>(new ReadmeSummary(NAME, text, ""), null));
+                    assertFalse(card.isShown());
+                }
+                activity.renderReadme(new State<>(new ReadmeSummary(NAME, "独立摘要", ""), null));
+                activity.findViewById(R.id.digestTab).performClick();
+                assertTrue(card.isShown());
+                assertFalse(dossier.isShown());
+                assertTrue(activity.findViewById(R.id.readmeOriginal).isShown());
+                activity.findViewById(R.id.similarTab).performClick();
+                assertTrue(activity.findViewById(R.id.similarHeading).isShown());
+                assertFalse(card.isShown());
+            });
+        }
+    }
+
+    @Test public void snapshotsRemainEmptyAndLocalDetectionHasThreeStates() throws Exception {
+        RepoDetail detail = new RepoDetail(RepoJson.parse(JsonParser.parseString("""
+                {"id":1,"fullName":"example/project","license":"MIT","learnScore":72,"sizeKb":23826694,
+                 "localSignals":{"hasDockerCompose":true,"hasDockerfile":false},"velocityScore":59}
+                """)));
+        try (var scenario = launch()) {
+            scenario.onActivity(activity -> {
+                activity.renderDetail(new State<>(detail, null));
+                ActivityRepoDetailBinding b = ActivityRepoDetailBinding.bind(
+                        ((android.view.ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0));
+                assertEquals("学习分", b.fourthLabel.getText().toString());
+                assertTrue(b.overviewPanel.compose.getText().toString().contains("✓ 已检测到"));
+                assertTrue(b.overviewPanel.dockerfile.getText().toString().contains("— 未检测到"));
+                assertTrue(b.overviewPanel.tests.getText().toString().contains("? 未上报"));
+                assertTrue(b.overviewPanel.commerce.getText().toString().contains("✓ 允许"));
+                assertEquals("git clone https://github.com/example/project.git", b.overviewPanel.cloneCommand.getText().toString());
+                for (View option : new View[]{b.overviewPanel.range7, b.overviewPanel.range30, b.overviewPanel.range90}) {
+                    option.performClick();
+                    assertTrue(option.isSelected());
+                    assertFalse(b.overviewPanel.starChart.isShown());
+                    assertEquals("暂无提交活跃度数据", b.overviewPanel.commitHeatmap.getContentDescription());
+                }
+            });
+        }
+    }
+
+    @Test public void readmeLinkOpensTheFileOrTrustedAnchorInEveryState() {
+        String root = "https://github.com/" + NAME;
+        String file = root + "/blob/main/README.md";
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        try (ActivityScenario<RepoDetailActivity> scenario = launch()) {
+            var monitor = new Instrumentation.ActivityMonitor() {
+                Intent opened;
+                @Override public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+                    opened = intent;
+                    return new Instrumentation.ActivityResult(0, null);
+                }
+            };
+            instrumentation.addMonitor(monitor);
+            try {
+                scenario.onActivity(activity -> {
+                    TextView button = activity.findViewById(R.id.readmeOriginal);
+                    assertEquals("查看原文 README", button.getText().toString());
+                    for (State<ReadmeSummary> state : Arrays.<State<ReadmeSummary>>asList(
+                            new State<>(null, null), new State<>(new ReadmeSummary(NAME, "摘要", file), null),
+                            new State<>(new ReadmeSummary(NAME, "", file), null),
+                            new State<>(null, Problem.offline()))) {
+                        activity.renderReadme(state);
+                        assertTrue(button.isShown());
+                        monitor.opened = null;
+                        assertTrue(button.performClick());
+                        assertNotNull(monitor.opened);
+                        assertEquals(Intent.ACTION_VIEW, monitor.opened.getAction());
+                        assertTrue(monitor.opened.hasCategory(Intent.CATEGORY_BROWSABLE));
+                        assertEquals(state.data() == null ? root + "#readme" : file, monitor.opened.getDataString());
+                    }
+                });
+            } finally {
+                instrumentation.removeMonitor(monitor);
+            }
+        }
+    }
+
+    @Test public void recreationKeepsNameAndMissingRepoOffersBackAndGithubLinks() {
         try (ActivityScenario<RepoDetailActivity> scenario = launch()) {
             scenario.recreate();
             scenario.onActivity(activity -> {
@@ -91,9 +195,9 @@ public class RepoDetailScreenTest {
                 assertEquals(View.GONE, activity.findViewById(R.id.detailFacts).getVisibility());
                 assertEquals(View.GONE, activity.findViewById(R.id.detailExtras).getVisibility());
                 assertEquals(View.INVISIBLE, activity.findViewById(R.id.detailShare).getVisibility());
-                for (int id : new int[]{R.id.detailGithub, R.id.detailBack}) {
+                for (int id : new int[]{R.id.detailGithub, R.id.detailBack, R.id.readmeOriginal}) {
                     View action = activity.findViewById(id);
-                    assertEquals(View.VISIBLE, action.getVisibility());
+                    assertTrue(action.isShown());
                     assertTrue(action.hasOnClickListeners());
                 }
             });
@@ -112,7 +216,7 @@ public class RepoDetailScreenTest {
                     ActivityRepoDetailBinding b = ActivityRepoDetailBinding.inflate(LayoutInflater.from(themed));
                     b.detailName.setText("example/a-long-repository-name-that-needs-to-wrap-at-this-width");
                     TextView[] buttons = {b.detailBack, b.detailShare, b.detailGithub,
-                            b.detailRetry, b.readmeRetry, b.similarRetry};
+                            b.detailRetry, b.readmeOriginal, b.readmeRetry, b.similarRetry};
                     for (TextView action : buttons) action.setVisibility(View.VISIBLE);
                     float density = themed.getResources().getDisplayMetrics().density;
                     int width = Math.round(360 * density);

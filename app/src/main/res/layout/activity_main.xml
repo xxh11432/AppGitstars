@@ -1,17 +1,30 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/root" android:orientation="vertical"
+    android:id="@+id/root"
     android:layout_width="match_parent" android:layout_height="match_parent">
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/host" android:name="androidx.navigation.fragment.NavHostFragment"
-        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        app:defaultNavHost="true" app:navGraph="@navigation/main" />
-    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/navigation"
+    <LinearLayout android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/host" android:name="androidx.navigation.fragment.NavHostFragment"
+            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            app:defaultNavHost="true" app:navGraph="@navigation/main" />
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:background="@color/gs_hair" />
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/navigation"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="60dp"
+            android:background="@color/gs_surface" app:elevation="0dp"
+            app:itemActiveIndicatorStyle="@null" app:itemRippleColor="@color/gs_hair"
+            app:itemIconTint="@color/tab_color" app:itemTextColor="@color/tab_color"
+            app:itemTextAppearanceActive="@style/V2NavLabel"
+            app:itemTextAppearanceInactive="@style/V2NavLabel"
+            app:itemIconSize="22dp" app:itemPaddingTop="8dp" app:itemPaddingBottom="6dp"
+            app:itemHorizontalTranslationEnabled="false"
+            app:labelVisibilityMode="labeled" app:menu="@menu/main" />
+    </LinearLayout>
+    <cn.gitstars.app.ui.widget.CompareDockView
+        android:id="@+id/compareDock" android:visibility="gone"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:background="@color/paper" app:elevation="0dp"
-        app:itemIconTint="@color/tab_color" app:itemTextColor="@color/tab_color"
-        app:itemHorizontalTranslationEnabled="false"
-        app:labelVisibilityMode="labeled" app:menu="@menu/main" />
-</LinearLayout>
+        android:layout_gravity="bottom" android:layout_marginHorizontal="@dimen/gs_space_16"
+        android:layout_marginBottom="@dimen/gs_dock_bottom" android:elevation="8dp" />
+</FrameLayout>

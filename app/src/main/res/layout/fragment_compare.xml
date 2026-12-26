@@ -1,40 +1,119 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical"
     android:importantForAutofill="noExcludeDescendants" android:saveEnabled="false">
-    <LinearLayout android:orientation="vertical" android:padding="16dp"
-        android:layout_width="match_parent" android:layout_height="wrap_content">
-        <LinearLayout android:gravity="center_vertical"
-            android:layout_width="match_parent" android:layout_height="wrap_content">
-            <TextView android:id="@+id/basketCount" style="@style/Section" android:layout_weight="1"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
-            <Button android:id="@+id/basketClear" style="@style/TextAction" android:text="@string/compare_clear" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/basketRows" android:orientation="vertical"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView style="@style/CompareHeading" android:text="@string/compare_requirement" />
-        <Button android:id="@+id/compareSuggest" style="@style/TextAction" android:text="@string/compare_suggest" />
-        <TextView android:id="@+id/compareReuse" style="@style/CompareText" android:text="@string/compare_reuse" />
-        <EditText android:id="@+id/compareInput" style="@style/Field" android:layout_marginTop="8dp"
-            android:inputType="textMultiLine|textCapSentences|textNoSuggestions" android:gravity="top|start"
-            android:imeOptions="flagNoPersonalizedLearning|flagNoExtractUi"
-            android:minLines="3" android:maxLines="7" android:hint="@string/compare_hint" />
-        <TextView android:id="@+id/compareCount" style="@style/CompareText" android:gravity="end"
-            android:textColor="@color/secondary" />
-        <TextView android:id="@+id/compareQuota" style="@style/CompareText" android:textColor="@color/secondary" />
-        <TextView android:id="@+id/compareValidation" style="@style/CompareText" android:accessibilityLiveRegion="polite" />
-        <Button android:id="@+id/compareSend" style="@style/Action" android:layout_marginTop="8dp" />
-        <Button android:id="@+id/compareStop" style="@style/Outline" android:text="@string/compare_stop" />
-        <TextView android:id="@+id/compareStatus" style="@style/CompareText" android:accessibilityLiveRegion="polite"
-            android:textIsSelectable="true" />
-        <Button android:id="@+id/compareHistory" style="@style/TextAction" android:text="@string/history_entry" />
-        <Button android:id="@+id/compareSavedDetail" style="@style/Outline"
-            android:text="@string/share_entry" android:visibility="gone" />
-        <TextView android:id="@+id/compareVerdict" style="@style/CompareText" android:padding="14dp"
-            android:background="@drawable/field" />
-        <CheckBox android:id="@+id/compareDiff" android:layout_width="match_parent" android:minHeight="48dp"
-            android:layout_height="wrap_content" android:text="@string/compare_difference" />
-        <TextView android:id="@+id/compareGuide" style="@style/CompareText" android:textColor="@color/secondary" />
-        <LinearLayout android:id="@+id/compareMatrix" android:orientation="vertical"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingHorizontal="20dp" android:paddingVertical="8dp">
+        <ImageButton android:id="@+id/compareBack" style="@style/V2IconCircle"
+            android:src="@drawable/ic_back" android:contentDescription="@string/compare_back" />
+        <TextView android:id="@+id/basketCount" style="@style/Section" android:layout_weight="1"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="center"
+            android:fontFeatureSettings="tnum" android:accessibilityLiveRegion="polite" />
+        <Button android:id="@+id/basketClear" style="@style/TextAction" android:text="@string/compare_clear"
+            android:paddingHorizontal="4dp" android:textSize="13sp" android:textColor="@color/gs_err" />
     </LinearLayout>
-</ScrollView>
+
+    <ScrollView android:id="@+id/compareScroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:saveEnabled="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingBottom="24dp">
+            <TextView android:id="@+id/basketEmpty" style="@style/CompareText"
+                android:padding="16dp" android:gravity="center" android:background="@drawable/bg_dotted_empty"
+                app:drawableTopCompat="@drawable/ic_compare" android:drawablePadding="@dimen/gs_space_8"
+                android:text="@string/compare_empty" android:visibility="gone" />
+            <HorizontalScrollView android:id="@+id/basketStrip" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:scrollbars="none">
+                <LinearLayout android:id="@+id/basketRows" android:orientation="horizontal"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </HorizontalScrollView>
+            <Button android:id="@+id/basketAdd" style="@style/V2BtnLine"
+                android:layout_marginTop="8dp" android:text="@string/compare_pick"
+                app:cornerRadius="@dimen/gs_radius_pill" />
+            <TextView android:id="@+id/basketFull" style="@style/CompareText"
+                android:background="@drawable/compare_warning" android:padding="10dp"
+                android:textColor="@color/gs_gold_text" app:drawableStartCompat="@drawable/ic_alert"
+                app:drawableTint="@color/gs_gold_text" android:drawablePadding="8dp"
+                android:text="@string/compare_full" android:visibility="gone" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:layout_marginTop="16dp"
+                android:background="@drawable/bg_card" android:padding="16dp">
+                <TextView style="@style/CompareHeading" android:text="@string/compare_requirement" />
+                <Button android:id="@+id/compareSuggest" style="@style/TextAction" android:text="@string/compare_suggest" />
+                <TextView android:id="@+id/compareReuse" style="@style/CompareText" android:text="@string/compare_reuse" />
+                <EditText android:id="@+id/compareInput" style="@style/Field" android:layout_marginTop="12dp"
+                    android:inputType="textMultiLine|textCapSentences|textNoSuggestions" android:gravity="top|start"
+                    android:imeOptions="flagNoPersonalizedLearning|flagNoExtractUi" android:saveEnabled="false"
+                    android:minLines="3" android:maxLines="7" android:hint="@string/compare_hint" />
+                <TextView android:id="@+id/compareCount" style="@style/CompareText" android:gravity="end"
+                    android:fontFamily="monospace" android:textSize="11.5sp" android:textColor="@color/gs_muted" />
+                <TextView android:id="@+id/compareQuota" style="@style/CompareText"
+                    android:textSize="12sp" android:fontFeatureSettings="tnum" />
+                <TextView android:id="@+id/compareValidation" style="@style/CompareText"
+                    android:textSize="12sp" android:accessibilityLiveRegion="polite" />
+                <Button android:id="@+id/compareSend" style="@style/V2BtnSolid" android:layout_width="match_parent"
+                    android:layout_marginTop="12dp" app:cornerRadius="@dimen/gs_radius_pill" />
+                <Button android:id="@+id/compareStop" style="@style/V2BtnLine" android:layout_width="match_parent"
+                    android:layout_marginTop="12dp" android:text="@string/compare_stop"
+                    app:cornerRadius="@dimen/gs_radius_pill" android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/compareBanner" style="@style/CompareBanner">
+                <TextView android:id="@+id/verdictLabel" style="@style/CompareEyebrow" />
+                <TextView android:id="@+id/verdictHint" style="@style/CompareText"
+                    android:textColor="@color/gs_hero_sub" android:text="@string/compare_intro" />
+                <TextView android:id="@+id/compareVerdict" style="@style/CompareHeadline" />
+                <TextView android:id="@+id/compareStatus" style="@style/V2Eyebrow" android:drawablePadding="6dp"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:saveEnabled="false"
+                    android:paddingHorizontal="8dp" android:paddingVertical="4dp"
+                    android:accessibilityLiveRegion="polite" />
+                <TextView android:id="@+id/compareNotes" style="@style/CompareText" android:textSize="12sp"
+                    android:textColor="@color/gs_hero_sub" android:textIsSelectable="true" />
+                <Button android:id="@+id/compareSavedDetail" style="@style/TextAction"
+                    android:paddingHorizontal="4dp" android:textColor="@color/gs_hero_gold"
+                    android:text="@string/share_entry" android:visibility="gone" />
+                <Button android:id="@+id/compareHistory" style="@style/TextAction"
+                    android:paddingHorizontal="4dp" android:textColor="@color/gs_hero_gold"
+                    android:text="@string/history_entry" android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/DetailBlock">
+                <TextView style="@style/CompareHeading" android:text="@string/compare_radar" />
+                <cn.gitstars.app.ui.widget.CompareRadarView android:id="@+id/radar"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <TextView android:id="@+id/radarNote" style="@style/CompareText"
+                    android:textSize="12sp" android:text="@string/compare_radar_need"
+                    android:accessibilityLiveRegion="polite" />
+                <TextView android:id="@+id/radarRules" style="@style/CompareText"
+                    android:text="@string/compare_radar_rules"
+                    android:textSize="12sp" android:visibility="gone" android:fontFeatureSettings="tnum" />
+                <Button android:id="@+id/radarRetry" style="@style/TextAction"
+                    android:visibility="gone" android:text="@string/compare_radar_retry" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/matrixHeader" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                android:orientation="vertical" android:visibility="gone">
+                <TextView android:id="@+id/matrixTitle" style="@style/CompareHeading"
+                    android:text="@string/compare_dimensions" />
+                <LinearLayout style="@style/DetailRow">
+                    <CheckBox android:id="@+id/compareDiff" android:layout_width="0dp"
+                        android:layout_weight="1" android:minHeight="48dp" android:layout_height="wrap_content"
+                        android:text="@string/compare_difference" android:textSize="12sp"
+                        android:textColor="@color/gs_sub" android:saveEnabled="false" />
+                    <CheckBox android:id="@+id/compareExpand" android:layout_width="0dp"
+                        android:layout_weight="1.3" android:minHeight="48dp" android:layout_height="wrap_content"
+                        android:text="@string/compare_expand_all" android:textSize="12sp"
+                        android:textColor="@color/gs_sub" android:saveEnabled="false" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView android:id="@+id/compareGuide" style="@style/CompareText" android:layout_marginTop="0dp"
+                android:textSize="12sp" android:textColor="@color/gs_muted" />
+            <LinearLayout android:id="@+id/compareMatrix" android:orientation="vertical"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

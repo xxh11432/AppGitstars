@@ -1,45 +1,131 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:paddingHorizontal="16dp"
-    android:paddingTop="12dp" android:paddingBottom="14dp">
+    android:orientation="vertical" android:paddingHorizontal="@dimen/gs_space_20"
+    android:paddingTop="@dimen/gs_space_16" android:paddingBottom="@dimen/gs_space_4">
+
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:gravity="center_vertical" android:orientation="horizontal">
-        <TextView style="@style/Heading" android:layout_width="0dp"
-            android:layout_weight="1" android:layout_height="wrap_content"
-            android:text="@string/discover" />
-        <ProgressBar android:id="@+id/loading" android:layout_width="22dp"
-            android:layout_height="22dp" android:importantForAccessibility="no" />
-        <Button android:id="@+id/refresh" style="@style/TextAction"
-            android:text="@string/rank_refresh" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/eyebrow" style="@style/V2Eyebrow" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/discover_eyebrow" />
+            <TextView style="@style/V3Display" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/discover" />
+        </LinearLayout>
+        <ImageButton android:id="@+id/discoverSearch" style="@style/V2IconCircle"
+            android:src="@drawable/ic_search" android:contentDescription="@string/explore" />
+        <ImageButton android:id="@+id/discoverAccount" style="@style/V2IconCircle"
+            android:src="@drawable/discover_user" android:contentDescription="@string/discover_account" />
     </LinearLayout>
+
     <HorizontalScrollView android:id="@+id/rankScroll"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" android:scrollbars="none" android:fillViewport="true">
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/rankGroup" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" app:selectionRequired="true" app:singleSelection="true">
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/rankTotal" style="@style/RankTab" android:text="@string/rank_total" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/rankWeekly" style="@style/RankTab" android:text="@string/rank_weekly" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/rankMonthly" style="@style/RankTab" android:text="@string/rank_monthly" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/rankActive" style="@style/RankTab" android:text="@string/rank_active" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/rankNew" style="@style/RankTab" android:text="@string/rank_new" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+        android:scrollbars="none" android:fillViewport="true">
+        <LinearLayout android:id="@+id/rankGroup" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/rankTotal" style="@style/RankTab" android:text="@string/rank_total" />
+            <TextView android:id="@+id/rankWeekly" style="@style/RankTab" android:text="@string/rank_weekly" />
+            <TextView android:id="@+id/rankMonthly" style="@style/RankTab" android:text="@string/rank_monthly" />
+            <TextView android:id="@+id/rankActive" style="@style/RankTab" android:text="@string/rank_active" />
+            <TextView android:id="@+id/rankNew" style="@style/RankTab" android:text="@string/rank_new" />
+        </LinearLayout>
     </HorizontalScrollView>
-    <TextView android:id="@+id/rule" style="@style/Body"
+    <TextView android:id="@+id/rule" style="@style/V2MetricLabel"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="10dp" />
-    <TextView android:id="@+id/updated" style="@style/RepoMeta"
-        android:accessibilityLiveRegion="polite" />
-    <TextView android:id="@+id/message" style="@style/Body"
+        android:layout_marginTop="@dimen/gs_space_8" android:layout_marginBottom="@dimen/gs_space_12" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <View android:id="@+id/heroSkeleton" android:layout_width="match_parent"
+            android:layout_height="236dp" android:background="@drawable/bg_skeleton"
+            android:importantForAccessibility="no" />
+        <cn.gitstars.app.ui.discover.HeroStackView android:id="@+id/hero"
+            android:layout_width="match_parent" android:layout_height="236dp"
+            android:visibility="gone" />
+    </FrameLayout>
+    <LinearLayout android:id="@+id/heroProgress" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center" android:visibility="gone" />
+    <include android:id="@+id/ecosystem" layout="@layout/view_ecosystem" />
+    <LinearLayout android:id="@+id/pulse" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical"
+        android:background="@drawable/bg_card" android:paddingHorizontal="14dp"
+        android:paddingTop="14dp" android:visibility="gone">
+        <TextView style="@style/EcoTitle" android:text="@string/discover_pulse" />
+        <TextView style="@style/EcoHint" android:text="@string/discover_pulse_source" />
+        <cn.gitstars.app.ui.widget.LanguageStrip android:id="@+id/languageStrip"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" />
+    </LinearLayout>
+    <TextView style="@style/EcoTitle" android:layout_marginTop="16dp" android:text="@string/discover_edits" />
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginVertical="10dp" android:scrollbars="none">
+        <LinearLayout android:id="@+id/collections" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" />
+    </HorizontalScrollView>
+    <LinearLayout android:id="@+id/skillSection" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <TextView style="@style/EcoTitle" android:layout_width="0dp" android:layout_weight="1"
+                android:text="@string/discover_skills" />
+            <Button android:id="@+id/allSkills" style="@style/TextAction" android:textSize="12sp"
+                android:paddingHorizontal="4dp" android:text="@string/discover_all_skills" />
+        </LinearLayout>
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:scrollbars="none" android:layout_marginBottom="8dp">
+            <LinearLayout android:id="@+id/skillPreview" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/rankTitle" style="@style/Section" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/discover_section" />
+        <TextView android:id="@+id/updated" style="@style/V2MetricLabel"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginHorizontal="@dimen/gs_space_8" android:gravity="end"
+            android:accessibilityLiveRegion="polite" />
+        <ProgressBar android:id="@+id/loading" android:layout_width="18dp"
+            android:layout_height="18dp" android:importantForAccessibility="no" />
+        <Button android:id="@+id/refresh" style="@style/TextAction"
+            android:textSize="12sp" android:paddingHorizontal="4dp" android:text="@string/rank_refresh" />
+    </LinearLayout>
+    <TextView android:id="@+id/status" style="@style/Body"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" android:accessibilityLiveRegion="polite"
+        app:drawableStartCompat="@drawable/ic_alert" android:drawablePadding="8dp"
+        app:drawableTint="@color/gs_gold_text"
+        android:padding="12dp" android:textColor="@color/gs_gold_text"
+        android:background="@drawable/bg_pill_gold" android:accessibilityLiveRegion="polite"
         android:visibility="gone" />
-    <Button android:id="@+id/rankRetry" style="@style/Outline"
-        android:layout_marginTop="12dp" android:text="@string/retry" android:visibility="gone" />
+
+    <HorizontalScrollView android:id="@+id/filterScroll"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none">
+        <LinearLayout android:id="@+id/scenarios" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/filterAll" style="@style/DiscoverFilter" android:text="@string/discover_all" />
+            <TextView android:id="@+id/filterAndroid" style="@style/DiscoverFilter" android:text="@string/discover_android" />
+            <TextView android:id="@+id/filterHosted" style="@style/DiscoverFilter" android:text="@string/discover_self_hosted" />
+            <TextView android:id="@+id/filterCli" style="@style/DiscoverFilter" android:text="@string/discover_cli" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <View android:id="@+id/cardSkeleton" android:layout_width="match_parent"
+        android:layout_height="180dp" android:background="@drawable/bg_skeleton"
+        android:importantForAccessibility="no" android:visibility="gone" />
+    <LinearLayout android:id="@+id/notice" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical"
+        android:gravity="center" android:background="@drawable/bg_dotted_empty"
+        android:padding="16dp" android:visibility="gone">
+        <TextView android:id="@+id/message" style="@style/Body"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:drawableTopCompat="@drawable/ic_alert" android:drawablePadding="8dp"
+            app:drawableTint="@color/gs_muted"
+            android:gravity="center" android:accessibilityLiveRegion="polite" />
+        <Button android:id="@+id/rankRetry" style="@style/V2BtnSolid"
+            android:layout_marginTop="@dimen/gs_space_12" android:text="@string/retry" android:visibility="gone" />
+        <Button android:id="@+id/resetScenario" style="@style/V2BtnLine"
+            android:layout_marginTop="@dimen/gs_space_12" android:text="@string/discover_reset" android:visibility="gone" />
+    </LinearLayout>
 </LinearLayout>

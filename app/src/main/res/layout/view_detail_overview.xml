@@ -1,0 +1,79 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:layout_marginHorizontal="20dp"
+    android:orientation="vertical">
+    <TextView android:id="@+id/detailDescription" style="@style/DetailText"
+        android:layout_marginTop="12dp" android:textSize="15sp"
+        android:textColor="@color/gs_ink" android:visibility="gone" />
+    <TextView android:id="@+id/detailOriginal" style="@style/DetailText"
+        android:layout_marginTop="4dp" android:textSize="12sp"
+        android:textColor="@color/gs_sub" android:visibility="gone" />
+    <LinearLayout style="@style/DetailBlock">
+        <TextView style="@style/CompareHeading" android:text="@string/detail_license" />
+        <TextView android:id="@+id/detailLicense" style="@style/V3TagSlate" android:layout_marginTop="8dp" />
+        <LinearLayout style="@style/DetailRow">
+            <TextView android:id="@+id/commerce" style="@style/DetailPermission" />
+            <Space android:layout_width="8dp" android:layout_height="1dp" />
+            <TextView android:id="@+id/modify" style="@style/DetailPermission" />
+        </LinearLayout>
+        <LinearLayout style="@style/DetailRow">
+            <TextView android:id="@+id/distribute" style="@style/DetailPermission" />
+            <Space android:layout_width="8dp" android:layout_height="1dp" />
+            <TextView android:id="@+id/closed" style="@style/DetailPermission" />
+        </LinearLayout>
+        <TextView android:id="@+id/detailWarning" style="@style/DetailText"
+            android:textSize="12sp" android:drawablePadding="6dp" />
+        <TextView style="@style/DetailText" android:text="@string/detail_rules"
+            android:textSize="12sp" android:textColor="@color/gs_muted" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/detailActivity" style="@style/DetailBlock">
+        <TextView android:id="@+id/momentum" style="@style/CompareHeading"
+            android:gravity="center_vertical" app:drawableStartCompat="@drawable/ic_star"
+            app:drawableTint="@color/gs_gold" android:drawablePadding="8dp"
+            android:accessibilityLiveRegion="polite" />
+        <LinearLayout style="@style/DetailRow">
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/range7" style="@style/HistoryTab" />
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/range30" style="@style/HistoryTab" />
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/range90" style="@style/HistoryTab" />
+        </LinearLayout>
+        <cn.gitstars.app.ui.widget.SparklineView android:id="@+id/starChart"
+            android:layout_width="match_parent" android:layout_height="76dp" android:visibility="gone" />
+        <TextView style="@style/DetailSignal" android:text="@string/detail_snapshots" />
+        <TextView android:id="@+id/deltaSource" style="@style/DetailText" />
+        <TextView android:id="@+id/velocity" style="@style/DetailText" android:fontFeatureSettings="tnum" />
+        <TextView style="@style/DetailHeading" android:text="@string/detail_heat" />
+        <cn.gitstars.app.ui.widget.CommitHeatmapView android:id="@+id/commitHeatmap"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+        <TextView android:id="@+id/primaryLanguage" style="@style/DetailSignal"
+            android:backgroundTint="@color/gs_teal_bg" android:textColor="@color/gs_teal_fg" />
+    </LinearLayout>
+    <LinearLayout style="@style/DetailBlock">
+        <TextView style="@style/CompareHeading" android:text="@string/detail_local" />
+        <TextView android:id="@+id/compose" style="@style/DetailSignal" />
+        <TextView android:id="@+id/dockerfile" style="@style/DetailSignal" />
+        <TextView android:id="@+id/envExample" style="@style/DetailSignal" />
+        <TextView android:id="@+id/manifestFile" style="@style/DetailSignal" />
+        <TextView android:id="@+id/tests" style="@style/DetailSignal" />
+        <TextView android:id="@+id/setup" style="@style/DetailSignal" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/clonePanel" style="@style/DetailBlock">
+        <TextView style="@style/CompareHeading" android:text="@string/detail_clone" />
+        <TextView android:id="@+id/cloneCommand" style="@style/DetailSignal"
+            android:fontFamily="monospace" android:textDirection="ltr" />
+        <Button android:id="@+id/cloneCopy" style="@style/V2BtnLine"
+            android:layout_width="match_parent" android:layout_marginTop="8dp"
+            android:singleLine="false" android:text="@string/detail_copy"
+            app:icon="@drawable/ic_terminal" app:iconGravity="textStart" />
+    </LinearLayout>
+    <LinearLayout style="@style/DetailBlock">
+        <TextView style="@style/CompareHeading" android:text="@string/detail_activity" />
+        <TextView android:id="@+id/detailLanguage" style="@style/DetailText" android:fontFeatureSettings="tnum" />
+        <TextView android:id="@+id/detailPlatforms" style="@style/DetailText" android:fontFeatureSettings="tnum" />
+        <TextView android:id="@+id/detailBranch" style="@style/DetailText" android:fontFeatureSettings="tnum" />
+        <TextView android:id="@+id/detailPushed" style="@style/DetailText" android:fontFeatureSettings="tnum" />
+        <TextView android:id="@+id/detailRelease" style="@style/DetailText" android:fontFeatureSettings="tnum" />
+        <TextView android:id="@+id/detailReleased" style="@style/DetailText" android:fontFeatureSettings="tnum" />
+        <TextView android:id="@+id/detailTopics" style="@style/DetailText" android:fontFeatureSettings="tnum" />
+    </LinearLayout>
+</LinearLayout>

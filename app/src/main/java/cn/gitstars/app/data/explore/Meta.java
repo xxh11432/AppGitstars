@@ -15,7 +15,10 @@ import cn.gitstars.app.network.Problem;
 public final class Meta {
     public record Facet(String name, String slug, long count) {
         public String value(Filter key) {
-            return key == Filter.PLATFORM || key == Filter.TOPIC ? slug : name;
+            return switch (key) {
+                case PLATFORM, TOPIC, POOL, TRACK, DIFFICULTY, DEPLOY_MODE, SKILL_KIND -> slug;
+                case LANGUAGE, CATEGORY, LICENSE, HAS_DOCKER_COMPOSE -> name;
+            };
         }
     }
 
@@ -38,7 +41,17 @@ public final class Meta {
         meta.read(root, Filter.LANGUAGE, "languages");
         meta.read(root, Filter.TOPIC, "topics");
         meta.read(root, Filter.PLATFORM, "platforms");
+        meta.optional(root, Filter.POOL, "pools");
+        meta.optional(root, Filter.TRACK, "tracks");
+        meta.optional(root, Filter.DIFFICULTY, "difficulties");
+        meta.optional(root, Filter.DEPLOY_MODE, "deployModes");
         return meta;
+    }
+
+    private void optional(JsonElement root, Filter key, String field) {
+        if (!Json.object(root).has(field)) return;
+        try { read(root, key, field); }
+        catch (Problem malformed) { /* Older or partial catalogs still have usable core facets. */ }
     }
 
     private void read(JsonElement root, Filter key, String field) throws Problem {

@@ -1,18 +1,119 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingBottom="8dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical">
-        <Button android:id="@+id/exploreFilter" style="@style/ExploreControl"
-            android:text="@string/explore_filter" />
-        <Button android:id="@+id/exploreSort" style="@style/ExploreControl"
-            android:layout_weight="1.5" />
-        <Button android:id="@+id/exploreOrder" style="@style/ExploreControl" />
+    android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingBottom="8dp">
+    <LinearLayout android:id="@+id/exploreHeading" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/V2Eyebrow" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/explore_index" />
+            <TextView style="@style/V3Display" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/explore_submit" />
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/exploreFilter" style="@style/V2IconCircle"
+            android:drawableStart="@drawable/ic_sliders" android:gravity="center_vertical"
+            android:paddingStart="12dp" android:paddingEnd="8dp"
+            android:contentDescription="@string/explore_filter" />
+    </LinearLayout>
+    <include android:id="@+id/exploreMeta" layout="@layout/item_explore_meta" />
+    <LinearLayout android:id="@+id/exploreScenarios" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingTop="12dp" android:paddingBottom="16dp">
+        <TextView style="@style/EcoTitle" android:text="@string/explore_popular" />
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginVertical="8dp" android:scrollbars="none">
+            <LinearLayout android:id="@+id/hotQueries" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:orientation="horizontal" />
+        </HorizontalScrollView>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <TextView style="@style/Section" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="@string/explore_scenarios" />
+            <TextView style="@style/V2MetricLabel" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/explore_scenario_count" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:baselineAligned="false">
+            <LinearLayout android:id="@+id/explorePrivacy" style="@style/ExploreTile"
+                android:backgroundTint="@color/gs_sage_bg">
+                <ImageView style="@style/ExploreTileIcon" android:importantForAccessibility="no"
+                    android:src="@drawable/ic_terminal" app:tint="@color/gs_sage_fg" />
+                <TextView style="@style/ExploreTileTitle" android:text="@string/bento_privacy"
+                    android:textColor="@color/gs_sage_fg" />
+                <TextView android:id="@+id/countPrivacy" style="@style/ExploreTileMeta"
+                    android:textColor="@color/gs_sage_fg" android:visibility="gone" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/exploreAndroid" style="@style/ExploreTile"
+                android:backgroundTint="@color/gs_navy_bg" android:layout_marginStart="10dp">
+                <ImageView style="@style/ExploreTileIcon" android:importantForAccessibility="no"
+                    android:src="@drawable/ic_globe" app:tint="@color/gs_navy_fg" />
+                <TextView style="@style/ExploreTileTitle" android:text="@string/bento_android"
+                    android:textColor="@color/gs_navy_fg" />
+                <TextView android:id="@+id/countAndroid" style="@style/ExploreTileMeta"
+                    android:textColor="@color/gs_navy_fg" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:baselineAligned="false">
+            <LinearLayout android:id="@+id/exploreAgent" style="@style/ExploreTile"
+                android:backgroundTint="@color/gs_clay_bg">
+                <ImageView style="@style/ExploreTileIcon" android:importantForAccessibility="no"
+                    android:src="@drawable/ic_cpu" app:tint="@color/gs_clay_fg" />
+                <TextView style="@style/ExploreTileTitle" android:text="@string/bento_agent"
+                    android:textColor="@color/gs_clay_fg" />
+                <TextView android:id="@+id/countAgent" style="@style/ExploreTileMeta"
+                    android:textColor="@color/gs_clay_fg" android:visibility="gone" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/exploreServer" style="@style/ExploreTile"
+                android:backgroundTint="@color/gs_teal_bg" android:layout_marginStart="10dp">
+                <ImageView style="@style/ExploreTileIcon" android:importantForAccessibility="no"
+                    android:src="@drawable/ic_server" app:tint="@color/gs_teal_fg" />
+                <TextView style="@style/ExploreTileTitle" android:text="@string/bento_server"
+                    android:textColor="@color/gs_teal_fg" />
+                <TextView android:id="@+id/countServer" style="@style/ExploreTileMeta"
+                    android:textColor="@color/gs_teal_fg" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:baselineAligned="false">
+            <LinearLayout android:id="@+id/exploreCli" style="@style/ExploreTile"
+                android:backgroundTint="@color/gs_amber_bg">
+                <ImageView style="@style/ExploreTileIcon" android:importantForAccessibility="no"
+                    android:src="@drawable/ic_assistant" app:tint="@color/gs_amber_fg" />
+                <TextView style="@style/ExploreTileTitle" android:text="@string/bento_cli"
+                    android:textColor="@color/gs_amber_fg" />
+                <TextView android:id="@+id/countCli" style="@style/ExploreTileMeta"
+                    android:textColor="@color/gs_amber_fg" android:visibility="gone" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/exploreWeb" style="@style/ExploreTile"
+                android:backgroundTint="@color/gs_slate_bg" android:layout_marginStart="10dp">
+                <ImageView style="@style/ExploreTileIcon" android:importantForAccessibility="no"
+                    android:src="@drawable/ic_globe" app:tint="@color/gs_slate_fg" />
+                <TextView style="@style/ExploreTileTitle" android:text="@string/bento_web"
+                    android:textColor="@color/gs_slate_fg" />
+                <TextView android:id="@+id/countWeb" style="@style/ExploreTileMeta"
+                    android:textColor="@color/gs_slate_fg" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/basketPreview" style="@style/V3Sans"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:minHeight="48dp" android:padding="14dp"
+            android:background="@drawable/bg_card" android:gravity="center_vertical"
+            android:foreground="?attr/selectableItemBackground" android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_compare" android:drawablePadding="10dp"
+            app:drawableEndCompat="@drawable/ic_chevron_right" app:drawableTint="@color/gs_ink" />
     </LinearLayout>
     <com.google.android.material.chip.ChipGroup android:id="@+id/exploreChips"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:visibility="gone" />
-    <Button android:id="@+id/exploreReset" style="@style/TextAction"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView style="@style/Section" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/explore_results" />
+        <Button android:id="@+id/exploreSort" style="@style/ExploreControl" />
+        <Button android:id="@+id/exploreOrder" style="@style/ExploreControl" android:layout_marginStart="6dp" />
+    </LinearLayout>
+    <Button android:id="@+id/exploreReset" style="@style/ExploreControl"
         android:layout_gravity="end" android:visibility="gone" android:text="@string/explore_reset" />
-    <include android:id="@+id/exploreMeta" layout="@layout/item_explore_meta" />
 </LinearLayout>

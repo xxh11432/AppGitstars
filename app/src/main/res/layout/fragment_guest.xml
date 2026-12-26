@@ -1,55 +1,164 @@
 <cn.gitstars.app.ui.login.ProfileScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="22dp">
-        <TextView style="@style/Heading" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/profile" />
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:importantForAutofill="noExcludeDescendants">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="20dp"
+        android:paddingTop="16dp" android:paddingBottom="24dp" android:clipChildren="false">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" android:gravity="center_vertical" android:orientation="horizontal">
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/eyebrow" style="@style/V2Eyebrow"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/guest_title" />
+                <TextView android:id="@+id/accountTitle" style="@style/V3Display"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/profile" />
+            </LinearLayout>
             <TextView android:id="@+id/avatar" style="@style/Section"
                 android:layout_width="48dp" android:layout_height="48dp" android:gravity="center"
-                android:background="@drawable/rank_badge" android:textColor="@color/on_tint"
-                android:importantForAccessibility="no" android:visibility="gone" android:layout_marginEnd="12dp" />
-            <TextView android:id="@+id/accountTitle" style="@style/Section"
-                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
-            <Button style="@style/TextAction" android:id="@+id/logout" android:text="@string/logout"
-                android:visibility="gone" />
+                android:background="@drawable/library_guest_avatar" android:textColor="@color/gs_gold_text"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/login" android:clickable="true" android:focusable="true"
+                android:saveEnabled="false" />
         </LinearLayout>
-        <TextView android:id="@+id/intro" style="@style/Body" android:textColor="@color/secondary" android:saveEnabled="false"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
-        <Button style="@style/Action" android:id="@+id/login" android:text="@string/login"
-            android:layout_marginTop="16dp" />
-        <Button style="@style/Outline" android:id="@+id/retry" android:text="@string/retry"
-            android:visibility="gone" />
-        <LinearLayout android:id="@+id/member" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-            <Button style="@style/TextAction" android:id="@+id/switchAccount" android:text="@string/switch_account" />
-            <Button style="@style/Outline" android:id="@+id/history" android:text="@string/history_entry" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:background="@drawable/field" android:padding="14dp" android:orientation="vertical">
-                <TextView style="@style/Section" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:text="@string/quota_title" />
-                <TextView android:id="@+id/quotaUsage" style="@style/Body" android:saveEnabled="false"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp" />
-                <TextView android:id="@+id/quotaError" style="@style/RepoMeta" android:textColor="@color/danger" />
-                <Button style="@style/TextAction" android:id="@+id/refreshQuota"
-                    android:layout_gravity="end" android:text="@string/quota_refresh" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:background="@drawable/bg_card"
+            android:gravity="center_vertical" android:orientation="horizontal"
+            android:paddingVertical="16dp" android:baselineAligned="false">
+            <LinearLayout style="@style/LibraryMetricColumn">
+                <TextView android:id="@+id/favoriteCount" style="@style/LibraryMetricValue" />
+                <TextView style="@style/LibraryMetricLabel" android:text="@string/library_favorite_metric" />
             </LinearLayout>
-            <TextView style="@style/Section" android:id="@+id/favoritesHeading" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/favorites" />
-            <Button style="@style/Outline" android:id="@+id/refreshFavorites"
-                android:text="@string/favorites_open" android:layout_marginTop="8dp" />
-            <TextView android:id="@+id/favoritesStatus" style="@style/RepoMeta" android:accessibilityLiveRegion="polite" />
+            <View style="@style/LibraryMetricDivider" />
+            <LinearLayout style="@style/LibraryMetricColumn">
+                <TextView android:id="@+id/chatUsage" style="@style/LibraryMetricValue" />
+                <TextView style="@style/LibraryMetricLabel" android:text="@string/library_chat_metric" />
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/chatBar" style="@style/LibraryBar" app:indicatorColor="@color/gs_ok" />
+            </LinearLayout>
+            <View style="@style/LibraryMetricDivider" />
+            <LinearLayout style="@style/LibraryMetricColumn">
+                <TextView android:id="@+id/compareUsage" style="@style/LibraryMetricValue" />
+                <TextView style="@style/LibraryMetricLabel" android:text="@string/library_compare_metric" />
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/compareBar" style="@style/LibraryBar" app:indicatorColor="@color/gs_gold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/welcomeCard" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card" android:padding="20dp" android:orientation="vertical">
+            <TextView style="@style/Section" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/guest_welcome"
+                app:drawableStartCompat="@drawable/ic_brand" android:drawablePadding="8dp"
+                android:gravity="center_vertical" />
+            <TextView android:id="@+id/intro" style="@style/Body" android:saveEnabled="false"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" />
+            <Button style="@style/V2BtnSolid" android:id="@+id/login" android:text="@string/login"
+                android:layout_width="match_parent" android:layout_marginTop="16dp" />
+            <Button style="@style/V2BtnLine" android:id="@+id/retry" android:text="@string/retry"
+                android:layout_width="match_parent" android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/member" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone"
+            android:layout_marginTop="12dp" android:background="@drawable/bg_card"
+            android:paddingHorizontal="16dp" android:paddingVertical="12dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView android:id="@+id/nickname" style="@style/Section" android:layout_width="0dp"
+                        android:layout_weight="1" android:layout_height="wrap_content"
+                        android:saveEnabled="false" android:maxLines="1" android:ellipsize="end" />
+                    <Button style="@style/LibraryTextAction" android:id="@+id/switchAccount"
+                        android:text="@string/switch_account" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView android:id="@+id/quotaUsage" style="@style/Body" android:saveEnabled="false"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum" android:textSize="12sp" />
+                    <Button style="@style/LibraryTextAction" android:id="@+id/refreshQuota"
+                        android:text="@string/quota_refresh" />
+                </LinearLayout>
+                <TextView android:id="@+id/quotaError" style="@style/Body" android:textColor="@color/gs_err"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill_err" android:padding="8dp" android:saveEnabled="false"
+                    android:accessibilityLiveRegion="polite" android:visibility="gone" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:orientation="horizontal" android:gravity="center_vertical">
+                    <Button style="@style/V2BtnLine" android:id="@+id/manage" android:text="@string/library_manage"
+                        android:layout_width="0dp" android:layout_weight="1" android:paddingHorizontal="8dp"
+                        app:backgroundTint="@color/gs_navy_bg" android:textColor="@color/gs_navy_fg"
+                        app:icon="@drawable/ic_share" app:iconTint="@color/gs_navy_fg" app:iconSize="16dp" />
+                    <Button style="@style/HistoryDangerAction" android:id="@+id/logout"
+                        android:layout_width="wrap_content" android:layout_marginStart="8dp"
+                        android:paddingHorizontal="12dp" android:text="@string/logout" />
+                </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:orientation="vertical" android:background="@drawable/bg_card"
+            android:paddingHorizontal="14dp" android:paddingVertical="12dp">
+            <TextView style="@style/EcoTitle" android:text="@string/library_languages" />
+            <TextView android:id="@+id/languageHint" style="@style/EcoHint" android:saveEnabled="false" />
+            <cn.gitstars.app.ui.widget.LanguageStrip android:id="@+id/languages"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:visibility="gone" />
+        </LinearLayout>
+        <include android:id="@+id/ecosystem" layout="@layout/view_ecosystem" />
+        <LinearLayout android:id="@+id/favoritesPanel" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView style="@style/V3Section" android:id="@+id/favoritesHeading" android:layout_width="0dp"
+                    android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/favorites" />
+                <Button style="@style/LibraryTextAction" android:id="@+id/refreshFavorites"
+                    android:text="@string/favorites_open" />
+            </LinearLayout>
+            <TextView android:id="@+id/favoritesStatus" style="@style/Body"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp" android:padding="12dp" android:gravity="center"
+                android:saveEnabled="false" android:accessibilityLiveRegion="polite" android:visibility="gone" />
+            <LinearLayout android:id="@+id/loading" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp"
+                android:importantForAccessibility="noHideDescendants" android:visibility="gone"
+                android:background="@drawable/bg_card">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <View android:layout_width="36dp" android:layout_height="36dp"
+                        android:background="@drawable/bg_skeleton" />
+                    <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="16dp"
+                        android:layout_marginStart="12dp" android:layout_marginEnd="32dp"
+                        android:background="@drawable/bg_skeleton" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="40dp"
+                    android:layout_marginTop="12dp" android:background="@drawable/bg_skeleton" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/empty" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:background="@drawable/bg_dotted_empty"
+                android:gravity="center_horizontal" android:orientation="vertical"
+                android:padding="20dp" android:visibility="gone">
+                <TextView style="@style/Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:gravity="center"
+                    app:drawableTopCompat="@drawable/ic_bookmark" android:drawablePadding="8dp"
+                    android:text="@string/favorites_empty" />
+                <Button android:id="@+id/browse" style="@style/V2BtnSolid"
+                    android:layout_marginTop="12dp" android:text="@string/library_browse" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/favoriteRows" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical" />
+                android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false" />
             <LinearLayout android:id="@+id/pages" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                <Button style="@style/TextAction" android:id="@+id/previous" android:text="@string/favorites_prev" />
+                android:layout_height="wrap_content" android:gravity="center_vertical"
+                android:orientation="horizontal" android:visibility="gone">
+                <Button style="@style/LibraryTextAction" android:id="@+id/previous" android:text="@string/favorites_prev" />
                 <TextView style="@style/Body" android:id="@+id/pageNumber" android:gravity="center"
-                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
-                <Button style="@style/TextAction" android:id="@+id/next" android:text="@string/favorites_next" />
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum" android:saveEnabled="false" />
+                <Button style="@style/LibraryTextAction" android:id="@+id/next" android:text="@string/favorites_next" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

@@ -22,6 +22,26 @@ public record RepoDetail(Repo repo) {
         };
     }
 
+    public enum LicenseFamily { PERMISSIVE, WEAK_COPYLEFT, STRONG_COPYLEFT, UNVERIFIED }
+
+    /** Only classify IDs already recognized by licenseLabel(), never expressions or guesses. */
+    public LicenseFamily licenseFamily() {
+        String id = licenseLabel().toUpperCase(Locale.ROOT);
+        if (id.startsWith("GPL-") || id.startsWith("AGPL-")) return LicenseFamily.STRONG_COPYLEFT;
+        if (id.startsWith("LGPL-") || id.equals("MPL-2.0")) return LicenseFamily.WEAK_COPYLEFT;
+        return switch (id) {
+            case "MIT", "MIT-0", "APACHE-2.0", "BSD-2-CLAUSE", "BSD-3-CLAUSE",
+                    "0BSD", "ISC", "UNLICENSE" -> LicenseFamily.PERMISSIVE;
+            default -> LicenseFamily.UNVERIFIED;
+        };
+    }
+
+    public String cloneCommand() {
+        // validName also accepts shell metacharacters. Only use the encoded GitHub URL.
+        String url = SafeLinks.github(repo.fullName());
+        return url.isEmpty() ? "" : "git clone " + url + ".git";
+    }
+
     public String shareText() {
         String url = SafeLinks.github(repo.fullName());
         if (url.isEmpty()) return "";

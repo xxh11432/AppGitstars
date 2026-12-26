@@ -81,6 +81,21 @@ public class ExploreScreenTest {
         }
     }
 
+    @Test public void skillTileUsesCatalogPoolAndResetRevealsOtherTiles() {
+        try (var scenario = ActivityScenario.launch(MainActivity.class)) {
+            onView(withId(R.id.explore)).perform(click());
+            scenario.onActivity(activity -> {
+                var repository = ExploreViewModel.from(screen(activity)).repository;
+                activity.findViewById(R.id.exploreCli).performClick();
+                assertEquals("skill", repository.query().filters().get(Filter.POOL));
+                assertFalse(repository.query().filters().containsKey(Filter.CATEGORY));
+                activity.findViewById(R.id.exploreReset).performClick();
+                activity.findViewById(R.id.exploreAgent).performClick();
+                assertEquals("AI Agent", repository.query().filters().get(Filter.CATEGORY));
+            });
+        }
+    }
+
     @Test public void appliedLanguagePlatformQueryAndOrderSurviveTabsAndRecreation() {
         try (var scenario = ActivityScenario.launch(MainActivity.class)) {
             onView(withId(R.id.explore)).perform(click());

@@ -1,0 +1,26 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_sheet">
+    <LinearLayout style="@style/EcoColumn" android:padding="20dp">
+        <View android:layout_width="36dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_skeleton" android:backgroundTint="@color/gs_hair_strong" />
+        <TextView android:id="@+id/name" style="@style/EcoSection" android:textSize="18sp" />
+        <TextView android:id="@+id/stats" style="@style/EcoBody" android:fontFamily="monospace" />
+        <Button android:id="@+id/saveSkill" style="@style/EcoAction" android:layout_width="match_parent" />
+        <TextView android:id="@+id/intro" style="@style/EcoBody" />
+        <TextView android:id="@+id/dossier" style="@style/EcoBody" />
+        <TextView android:id="@+id/hostText" style="@style/EcoBody" android:textColor="@color/gs_teal_fg" />
+        <TextView android:id="@+id/topics" style="@style/EcoBody" />
+        <TextView style="@style/EcoSection" android:text="@string/detail_local" />
+        <TextView android:id="@+id/signals" style="@style/EcoBody" android:lineSpacingExtra="7dp"
+            android:padding="12dp" android:background="@drawable/bg_card_subtle" />
+        <TextView style="@style/EcoBody" android:background="@drawable/compare_warning" android:padding="12dp"
+            android:textColor="@color/gs_gold_text" android:text="@string/skill_disclosure"
+            app:drawableStartCompat="@drawable/ic_alert" app:drawableTint="@color/gs_gold_text" android:drawablePadding="8dp" />
+        <TextView android:id="@+id/command" style="@style/EcoBody" android:fontFamily="monospace"
+            android:textDirection="ltr" android:background="@drawable/bg_card_subtle" android:padding="12dp" />
+        <Button android:id="@+id/copy" style="@style/EcoAction" android:layout_width="match_parent" android:text="@string/skill_copy" />
+        <Button android:id="@+id/openRepo" style="@style/V2BtnSolid" android:layout_width="match_parent"
+            android:singleLine="false" android:text="@string/skill_detail" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

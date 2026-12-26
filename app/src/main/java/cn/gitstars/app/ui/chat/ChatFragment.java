@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.tabs.TabLayout;
 
 import cn.gitstars.app.R;
 import cn.gitstars.app.data.chat.ChatRepository;
@@ -21,7 +22,9 @@ import cn.gitstars.app.databinding.FragmentChatBinding;
 import cn.gitstars.app.databinding.ItemChatRetryBinding;
 import cn.gitstars.app.network.Json;
 import cn.gitstars.app.ui.Views;
+import cn.gitstars.app.ui.widget.SelectionSteps;
 import cn.gitstars.app.ui.detail.RepoDetailActivity;
+import cn.gitstars.app.ui.history.HistoryActivity;
 import cn.gitstars.app.ui.login.LoginActivity;
 import cn.gitstars.app.ui.match.MatchActivity;
 
@@ -56,7 +59,18 @@ public final class ChatFragment extends Fragment {
         });
         b.latest.setOnClickListener(v -> latest());
         b.chatLogin.setOnClickListener(v -> LoginActivity.open(v.getContext()));
-        b.findProjects.setOnClickListener(v -> MatchActivity.open(requireContext()));
+        b.chatHistory.setOnClickListener(v -> HistoryActivity.open(requireContext()));
+        var tabs = b.chatModes;
+        tabs.addTab(tabs.newTab().setText(R.string.chat_followup));
+        tabs.addTab(tabs.newTab().setId(R.id.findProjects).setText(R.string.match_title));
+        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override public void onTabSelected(TabLayout.Tab tab) {
+                if (tab.getId() == R.id.findProjects) MatchActivity.open(requireContext());
+            }
+            @Override public void onTabUnselected(TabLayout.Tab tab) {}
+            @Override public void onTabReselected(TabLayout.Tab tab) {}
+        });
+        SelectionSteps.suggestions(b.chatSuggestions, b.question, R.array.chat_suggestions);
         Views.watch(b.question, value -> {
             vm.chat.edit(value);
             controls();
@@ -71,14 +85,34 @@ public final class ChatFragment extends Fragment {
             }
         });
         vm.state.observe(getViewLifecycleOwner(), this::render);
-        vm.quota.observe(getViewLifecycleOwner(), b.quota::setText);
+        vm.accounts.favoriteChanges().observe(getViewLifecycleOwner(), favorites -> {
+            var profile = favorites.profile();
+            if (!favorites.quotaError().isEmpty()) b.quota.setText(R.string.match_quota_failure);
+            else if (profile != null && profile.quota() != null) {
+                var usage = profile.quota().chat();
+                b.quota.setText(getString(R.string.match_quota, usage.used(), usage.limit()));
+            } else b.quota.setText(R.string.chat_assistant);
+        });
+        vm.accounts.basketChanges().observe(getViewLifecycleOwner(), names -> updateBasket());
+        vm.resolving.observe(getViewLifecycleOwner(), name -> updateBasket());
         vm.accounts.changes().observe(getViewLifecycleOwner(), account -> {
+            show(b.chatHistory, account.signedIn());
             show(b.composer, account.signedIn());
+            show(b.chatSuggestions, account.signedIn());
             show(b.chatLogin, !account.signedIn());
             b.chatLogin.setEnabled(!account.restoring());
             b.intro.setText(account.signedIn() ? getString(R.string.chat_intro)
                     : Json.or(account.notice(), getString(account.restoring() ? R.string.restoring : R.string.chat_guest)));
         });
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        b.chatModes.selectTab(b.chatModes.getTabAt(0));
+    }
+
+    private void updateBasket() {
+        if (adapter != null) adapter.updateBasket(vm.resolving.getValue());
     }
 
     private void render(ChatRepository.State state) {
@@ -94,7 +128,10 @@ public final class ChatFragment extends Fragment {
                 } else {
                     RepoDetailActivity.open(requireContext(), repo.fullName());
                 }
+            }, name -> {
+                if (expected == vm.accounts.state().generation()) vm.compare(name);
             });
+            updateBasket();
             b.messages.setAdapter(adapter);
         }
         show(b.welcome, state.turns().isEmpty());

@@ -6,21 +6,19 @@ import static cn.gitstars.app.AuthFixture.*;
 import static org.junit.Assert.*;
 
 public class LoginFormTest {
-    @Test public void normalizeMainlandAndE164() {
-        String mobile = "18" + digits(9);
-        assertTrue(("+86" + mobile).equals(LoginForm.normalize(" " + mobile.substring(0, 3) + "-" + mobile.substring(3))));
-        assertTrue(LoginForm.normalize("+1" + digits(10)).length() == 12);
-        assertTrue(LoginForm.normalize("+86" + digits(8)).isEmpty());
-        assertTrue(LoginForm.normalize("12" + digits(9)).isEmpty());
+    @Test public void normalizesDomainAndRejectsMalformedAddresses() {
+        assertEquals("Dev+tag@example.org", LoginForm.normalize(" Dev+tag@EXAMPLE.ORG "));
+        for (String input : new String[]{null, "", "a@", "dev@localhost", "a@@example.org",
+                "a b@test.org", "a..b@test.org", ".a@test.org", "a@-test.org", "a@test-.org",
+                "a@test.org\\r\\nBcc:foo@bar.org", "a".repeat(65) + "@test.org", digits(9)}) {
+            assertTrue(LoginForm.normalize(input).isEmpty());
+        }
     }
 
-    @Test public void exactSixDigitsAndPairAlphabet() {
+    @Test public void exactSixDigits() {
         assertTrue(LoginForm.validCode("0" + digits(5)));
         assertFalse(LoginForm.validCode(digits(5)));
         assertFalse(LoginForm.validCode("a" + digits(5)));
-        String pair = digits(12).replace('0', 'a').replace('1', 'b');
-        assertTrue(LoginForm.pair(pair.substring(0, 4) + "-" + pair.substring(4)).length() == 12);
-        assertTrue(LoginForm.pair("I" + pair.substring(1)).isEmpty());
     }
 
     @Test public void usesMonotonicDeadlineWithBoundaryRounding() {
@@ -30,7 +28,7 @@ public class LoginFormTest {
         assertEquals(0, LoginForm.seconds(1000, 9000));
     }
 
-    @Test public void requiresLiveMatchingWechatState() {
+    @Test public void requiresLiveMatchingGithubState() {
         String nonce = random();
         assertTrue(LoginForm.callback(nonce, nonce, 20, 19));
         assertFalse(LoginForm.callback(nonce, nonce, 20, 20));

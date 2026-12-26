@@ -18,10 +18,43 @@ public class SafeLinksTest {
                 "a/\u00a0b", "a/\u200bb", "a/\u3000b", "a/b\u202e", "a/\ud800"}) {
             assertFalse(SafeLinks.validName(invalid));
             assertEquals("", SafeLinks.github(invalid));
+            assertEquals("", SafeLinks.readme("https://github.com/org/repo/blob/main/README.md", invalid));
             assertThrows(IllegalArgumentException.class, () -> new DetailApi(null, invalid));
         }
         assertEquals("https://github.com/a.b/.github", SafeLinks.github("a.b/.github"));
         assertEquals("https://github.com/a%2Bb/%252F", SafeLinks.github("a+b/%2F"));
+    }
+
+    @Test public void readmeAnchorsTheRepositoryRootAndPreservesItsReadmeFiles() {
+        String root = "https://github.com/org/repo";
+        for (String source : new String[]{null, "", root, root + "/", root + "#readme"}) {
+            assertEquals(root + "#readme", SafeLinks.readme(source, "org/repo"));
+        }
+        assertEquals("https://github.com/a%2Bb/r%23%3F#readme", SafeLinks.readme(null, "a+b/r#?"));
+        assertEquals(root + "/blob/main/README.md",
+                SafeLinks.readme("HTTPS://GITHUB.COM:443/org/repo/blob/main/README.md", "org/repo"));
+        for (String path : new String[]{"/blob/main/README.md", "/blob/feature/doc/docs/readme.rst",
+                "/blob/v1/.github/README", "/blob/main/README.zh-CN.md#usage"}) {
+            assertEquals(root + path, SafeLinks.readme(root + path, "org/repo"));
+        }
+    }
+
+    @Test public void unsafeOrUnrelatedReadmeSourcesFallBackToTheTrustedAnchor() {
+        String root = "https://github.com/org/repo";
+        for (String prefix : new String[]{"http://github.com/org/repo", "https://github.com.evil.test/org/repo",
+                "https://evil.test/org/repo", "https://user:pass@github.com/org/repo",
+                "https://github.com@evil.test/org/repo", "https://github.com:8443/org/repo",
+                "https://github.com/other/repo", root + "/../repo", root + "/%2e%2e/repo"}) {
+            assertEquals(prefix, root + "#readme", SafeLinks.readme(prefix + "/blob/main/README.md", "org/repo"));
+        }
+        for (String path : new String[]{"../", "%2e%2e/", "%252e%252e/", "a%2f..%2f", "%5C", "%00",
+                "%0D%0A", "a\n", "\u202e", "./", "/"}) {
+            assertEquals(path, root + "#readme",
+                    SafeLinks.readme(root + "/blob/main/" + path + "README.md", "org/repo"));
+        }
+        for (String path : new String[]{"/issues", "/blob/main/LICENSE", "/blob/README.md", "/tree/main/README.md"}) {
+            assertEquals(root + "#readme", SafeLinks.readme(root + path, "org/repo"));
+        }
     }
 
     @Test public void requiresUnambiguousHttpsAuthorityAndRejectsControls() {
@@ -45,7 +78,7 @@ public class SafeLinksTest {
 
     private static RepoDetail detail(String license) throws Problem {
         JsonObject obj = JsonParser.parseString("""
-                {"id":1,"fullName":"example/project","repoSummary":"公开简介",
+                {"id":1,"fullName":"example/project","repoSummary":"English dossier","descriptionZh":"公开简介",
                  "description":"其他信息","homepage":"https://example.org/private",
                  "account":"private-account","cookie":"private-cookie","note":"private-note",
                  "token":"private-token","owner":"extra-owner","userId":789}
@@ -61,6 +94,29 @@ public class SafeLinksTest {
         }
         assertEquals("MIT", detail("MIT").licenseLabel());
         assertEquals("Apache-2.0", detail("Apache-2.0").licenseLabel());
+    }
+
+    @Test public void mapsOnlyRecognizedSpdxFamilies() throws Problem {
+        for (String id : new String[]{"MIT", "apache-2.0", "ISC", "Unlicense", "BSD-3-Clause"}) {
+            assertEquals(RepoDetail.LicenseFamily.PERMISSIVE, detail(id).licenseFamily());
+        }
+        for (String id : new String[]{"GPL-2.0-only", "AGPL-3.0-or-later"}) {
+            assertEquals(RepoDetail.LicenseFamily.STRONG_COPYLEFT, detail(id).licenseFamily());
+        }
+        for (String id : new String[]{"LGPL-2.1", "MPL-2.0"}) {
+            assertEquals(RepoDetail.LicenseFamily.WEAK_COPYLEFT, detail(id).licenseFamily());
+        }
+        for (String id : new String[]{null, "NOASSERTION", "GPL-custom", "MIT OR GPL-3.0", "WTFPL"}) {
+            assertEquals(RepoDetail.LicenseFamily.UNVERIFIED, detail(id).licenseFamily());
+        }
+    }
+
+    @Test public void cloneUsesOnlyEncodedGithubPath() throws Problem {
+        assertEquals("git clone https://github.com/example/project.git", detail(null).cloneCommand());
+        RepoDetail special = new RepoDetail(RepoJson.parse(JsonParser.parseString("""
+                {"id":1,"fullName":"org/project;echo$HOME","homepage":"https://example.org/"}
+                """)));
+        assertEquals("git clone https://github.com/org/project%3Becho%24HOME.git", special.cloneCommand());
     }
 
     @Test public void sharesOnlyAllowlistedPublicFieldsAndCanonicalLink() throws Problem {

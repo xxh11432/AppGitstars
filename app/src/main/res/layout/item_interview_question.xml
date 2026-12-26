@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/EcoRow"
+    android:gravity="top" android:minHeight="52dp" android:paddingVertical="12dp" android:paddingHorizontal="12dp"
+    android:focusable="true" android:foreground="?attr/selectableItemBackground">
+    <TextView android:id="@+id/number" style="@style/V3Mono" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:textColor="@color/gs_muted" android:layout_marginEnd="8dp"
+        android:layout_marginTop="2dp" />
+    <LinearLayout style="@style/EcoColumn" android:layout_width="0dp" android:layout_weight="1">
+        <TextView android:id="@+id/title" style="@style/EcoTitle" android:textSize="13sp" />
+        <LinearLayout style="@style/EcoRow" android:orientation="horizontal" android:layout_marginTop="6dp">
+            <TextView android:id="@+id/featured" style="@style/V3TagAmber" android:text="@string/iq_feature"
+                android:layout_marginEnd="6dp" />
+            <TextView android:id="@+id/marked" style="@style/V3TagNavy" android:text="@string/iq_marked_badge"
+                android:layout_marginEnd="6dp" />
+            <TextView android:id="@+id/done" style="@style/V3TagSage" android:text="@string/iq_done"
+                android:layout_marginEnd="6dp" />
+            <TextView android:id="@+id/level" style="@style/IqLabel" android:maxLines="1" android:paddingVertical="2dp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

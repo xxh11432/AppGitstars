@@ -33,7 +33,9 @@ import okhttp3.mockwebserver.MockResponse;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static org.junit.Assert.*;
 
@@ -63,6 +65,11 @@ public class CompareScreenTest {
         assertTrue(app.isolated.accept(app.isolated.state().generation(), api, Json.body("id", id)));
     }
 
+    private static void openCompare(ActivityScenario<MainActivity> scenario) {
+        scenario.onActivity(a -> a.openTab(R.id.compare));
+        onView(withId(R.id.compareBack)).check(matches(isDisplayed()));
+    }
+
     private void select(MainActivity activity) {
         EditText input = activity.findViewById(R.id.compareInput);
         assertFalse(input.isSaveEnabled());
@@ -75,7 +82,7 @@ public class CompareScreenTest {
 
     @Test public void guestLoginDoesNotSubmitAndOnlySelectionSurvivesSignIn() {
         try (var scenario = ActivityScenario.launch(MainActivity.class)) {
-            onView(withId(R.id.compare)).perform(click());
+            openCompare(scenario);
             scenario.onActivity(a -> {
                 select(a);
                 a.findViewById(R.id.compareSend).performClick();
@@ -113,7 +120,7 @@ public class CompareScreenTest {
                 {"chat":{"used":1,"limit":5},"compare":{"used":3,"limit":3},"resetAt":"2026-12-26T00:00:00+08:00"}
                 """).getAsJsonObject()));
         try (var scenario = ActivityScenario.launch(MainActivity.class)) {
-            onView(withId(R.id.compare)).perform(click());
+            openCompare(scenario);
             scenario.onActivity(a -> {
                 signIn("73");
                 select(a);
@@ -135,6 +142,13 @@ public class CompareScreenTest {
                 assertEquals(a.getString(R.string.match_missing), missing.getText().toString());
                 columns.getChildAt(0).findViewById(R.id.expand).performClick();
                 assertTrue(a.findViewById(R.id.matchSnippet).isShown());
+                a.findViewById(R.id.compareExpand).performClick();
+                assertTrue(a.findViewById(R.id.matchSnippet).isShown());
+                a.findViewById(R.id.compareExpand).performClick();
+                assertFalse(a.findViewById(R.id.evidence).isShown());
+                a.findViewById(R.id.compareDiff).performClick();
+                assertTrue(columns.isShown()); // Incomplete cells are never considered equal.
+                assertEquals("暂无完整的五维对比数据", a.findViewById(R.id.radar).getContentDescription());
                 app.isolated.clear("");
                 signIn("74");
                 assertEquals(0, ((EditText) a.findViewById(R.id.compareInput)).length());

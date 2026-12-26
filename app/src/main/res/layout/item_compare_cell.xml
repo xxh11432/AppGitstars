@@ -1,11 +1,17 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="248dp" android:layout_height="wrap_content" android:orientation="vertical"
-    android:layout_marginEnd="10dp" android:padding="12dp" android:background="@drawable/field">
+    android:layout_width="140dp" android:layout_weight="1" android:layout_height="wrap_content"
+    android:orientation="vertical" android:layout_marginEnd="8dp" android:padding="10dp"
+    android:background="@drawable/bg_card_subtle">
     <TextView android:id="@+id/repo" style="@style/CompareText" android:textStyle="bold"
-        android:textDirection="ltr" android:textColor="@color/brand" />
-    <TextView android:id="@+id/value" style="@style/CompareText" />
-    <TextView android:id="@+id/confidence" style="@style/CompareText" android:textColor="@color/secondary" />
-    <Button android:id="@+id/expand" style="@style/TextAction" android:layout_width="match_parent" />
+        android:layout_marginTop="0dp" android:fontFamily="monospace" android:textSize="12sp"
+        android:drawablePadding="4dp" android:gravity="center_vertical" android:textDirection="ltr" android:breakStrategy="simple" android:textColor="@color/gs_ink" />
+    <TextView android:id="@+id/value" style="@style/CompareText" android:layout_marginTop="4dp" />
+    <TextView android:id="@+id/confidence" style="@style/CompareText" android:textSize="11.5sp"
+        android:textColor="@color/gs_muted" android:fontFeatureSettings="tnum" android:visibility="gone" />
+    <Button android:id="@+id/expand" style="@style/TextAction" android:layout_width="match_parent"
+        android:singleLine="false" android:paddingHorizontal="0dp" android:textSize="11.5sp"
+        android:fontFamily="monospace" android:letterSpacing="0" android:visibility="gone" />
     <LinearLayout android:id="@+id/evidence" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" />
+        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone"
+        android:paddingTop="6dp" android:showDividers="beginning|middle" android:divider="@drawable/decision_divider" />
 </LinearLayout>

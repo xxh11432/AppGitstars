@@ -1,32 +1,48 @@
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@drawable/bg_sheet"
     android:layout_width="match_parent" android:layout_height="wrap_content">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="20dp">
+        android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="10dp" android:paddingBottom="24dp">
+        <View android:layout_width="36dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_skeleton" android:backgroundTint="@color/gs_hair_strong"
+            android:layout_marginBottom="16dp" />
         <TextView style="@style/Section" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="@string/explore_title"
+            android:layout_height="wrap_content" android:text="@string/explore_title" android:textSize="18sp"
             android:layout_marginBottom="12dp" />
         <include android:id="@+id/sheetMeta" layout="@layout/item_explore_meta" />
         <TextView android:id="@+id/sheetLoading" style="@style/Body"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:visibility="gone" android:accessibilityLiveRegion="polite"
             android:text="@string/explore_meta_loading" />
-        <Button android:id="@+id/exploreCategory" style="@style/ExploreChoice" />
         <Button android:id="@+id/exploreLanguage" style="@style/ExploreChoice" />
-        <Button android:id="@+id/exploreTopic" style="@style/ExploreChoice" />
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:scrollbars="none">
+            <LinearLayout android:id="@+id/exploreLanguageOptions" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:orientation="horizontal" />
+        </HorizontalScrollView>
         <Button android:id="@+id/explorePlatform" style="@style/ExploreChoice" />
-        <TextView style="@style/Body" android:layout_width="match_parent"
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:scrollbars="none">
+            <LinearLayout android:id="@+id/explorePlatformOptions" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:orientation="horizontal" />
+        </HorizontalScrollView>
+        <Button android:id="@+id/exploreCategory" style="@style/ExploreChoice" />
+        <Button android:id="@+id/exploreTopic" style="@style/ExploreChoice" />
+        <TextView style="@style/V2Eyebrow" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:text="@string/explore_license"
             android:layout_marginTop="12dp" android:layout_marginBottom="4dp" />
         <EditText android:id="@+id/exploreLicense" style="@style/Field"
             android:importantForAutofill="no" android:inputType="text|textNoSuggestions" android:singleLine="true"
             android:imeOptions="actionDone|flagNoPersonalizedLearning"
             android:hint="@string/explore_license_hint" />
+        <LinearLayout android:id="@+id/catalogFilters" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:layout_marginTop="16dp">
-            <Button android:id="@+id/exploreCancel" style="@style/TextAction"
+            <Button android:id="@+id/exploreCancel" style="@style/V2BtnLine" android:paddingHorizontal="6dp"
                 android:layout_width="0dp" android:layout_weight="1" android:text="@string/explore_cancel" />
-            <Button android:id="@+id/exploreApply" style="@style/Action"
-                android:layout_width="0dp" android:layout_weight="1" android:text="@string/explore_apply" />
+            <Button android:id="@+id/exploreApply" style="@style/V2BtnSolid" android:layout_marginStart="8dp"
+                android:layout_width="0dp" android:layout_weight="2" android:text="@string/explore_apply" />
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

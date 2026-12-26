@@ -150,6 +150,7 @@ public final class MatchStreamReducer implements SseClient.Listener {
         boolean indexed = flag(wire, "indexed", true) && flag(obj, "indexed", true)
                 && Json.number(wire, "id", 0) > 0;
         Repo repo = indexed ? RepoJson.parse(wire) : null;
+        String description = indexed ? repo.summary() : Json.or(RepoJson.descriptionZh(wire), Json.str(wire, "description"));
         JsonObject parts = Json.child(obj, "breakdown");
         Breakdown breakdown = parts.size() == 0 ? null : new Breakdown(score(parts, "semantic"),
                 score(parts, "coverage"), score(parts, "maintenance"),
@@ -169,10 +170,11 @@ public final class MatchStreamReducer implements SseClient.Listener {
             if (snippet == null || !snippet.isJsonPrimitive() || !snippet.getAsJsonPrimitive().isString()
                     || Json.text(snippet).isEmpty()) continue;
             String url = Json.or(Json.str(item, "sourceUrl"), Json.str(item, "source_url"));
-            evidence.add(new Evidence(Json.str(item, "section"), Json.text(snippet),
+            evidence.add(new Evidence(Json.str(item, "section"), snippet.getAsString(),
                     SafeLinks.isHttps(url) ? url : ""));
         }
-        return new Candidate(name, repo, score(obj, "fit"), breakdown, strings(obj.get("reasons")),
+        Double fit = obj.has("fit") && !obj.get("fit").isJsonNull() ? score(obj, "fit") : null;
+        return new Candidate(name, repo, description, fit, breakdown, strings(obj.get("reasons")),
                 strings(obj.get("risks")), checks, evidence);
     }
 

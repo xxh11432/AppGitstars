@@ -1,51 +1,69 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:importantForAutofill="noExcludeDescendants" android:orientation="vertical">
+    android:importantForAutofill="noExcludeDescendants"
+    android:orientation="vertical">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp" android:paddingVertical="10dp" android:gravity="center_vertical">
-        <TextView style="@style/Section" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" app:drawableStartCompat="@drawable/ic_assistant"
-            android:drawablePadding="8dp" android:gravity="center_vertical" android:text="@string/chat_title" />
-        <TextView android:id="@+id/quota" style="@style/Body" android:textColor="@color/secondary"
-            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        android:paddingHorizontal="20dp" android:paddingTop="12dp" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/quota" style="@style/V2Eyebrow" android:text="@string/chat_assistant"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView style="@style/V3Display" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/chat_title" />
+        </LinearLayout>
+        <TextView style="@style/V2PillOk" app:drawableStartCompat="@drawable/ic_check"
+            app:drawableTint="@color/gs_ok" android:drawablePadding="3dp" android:text="@string/chat_verified" />
     </LinearLayout>
-    <Button android:id="@+id/findProjects" style="@style/Outline" android:text="@string/match_title"
-        android:layout_marginHorizontal="16dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingHorizontal="12dp">
+        <com.google.android.material.tabs.TabLayout android:id="@+id/chatModes" style="@style/V2UnderlineTab"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            app:tabMode="scrollable" app:tabGravity="start" app:tabPaddingStart="8dp" app:tabPaddingEnd="8dp" />
+        <Button android:id="@+id/chatHistory" style="@style/TextAction" android:text="@string/chat_history"
+            android:paddingHorizontal="8dp" android:textColor="@color/gs_sub" android:visibility="gone" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gs_hair" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <ScrollView android:id="@+id/welcome" android:fillViewport="true"
-            android:layout_width="match_parent" android:layout_height="match_parent">
+        <ScrollView android:id="@+id/welcome" android:layout_width="match_parent" android:layout_height="match_parent">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:gravity="center_vertical" android:padding="24dp">
+                android:layout_marginHorizontal="20dp" android:layout_marginVertical="16dp"
+                android:orientation="vertical" android:gravity="center_horizontal"
+                android:background="@drawable/bg_card" android:padding="20dp">
                 <ImageView android:layout_width="48dp" android:layout_height="48dp"
-                    android:src="@drawable/ic_brand" android:contentDescription="@null" />
-                <TextView style="@style/Heading" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:layout_marginTop="16dp"
-                    android:text="@string/chat_greeting" />
-                <TextView android:id="@+id/intro" style="@style/Body" android:layout_width="match_parent"
+                    android:padding="11dp" android:background="@drawable/bg_btn_ghost_circle"
+                    android:src="@drawable/ic_assistant" android:contentDescription="@null" />
+                <TextView style="@style/Section" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="12dp"
-                    android:textColor="@color/secondary" />
-                <Button android:id="@+id/chatLogin" style="@style/Action" android:text="@string/chat_login"
-                    android:layout_marginTop="24dp" />
+                    android:gravity="center" android:textSize="18sp" android:text="@string/chat_greeting" />
+                <TextView android:id="@+id/intro" style="@style/Body" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" />
+                <com.google.android.material.chip.ChipGroup android:id="@+id/chatSuggestions"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" app:chipSpacingVertical="0dp" />
+                <Button android:id="@+id/chatLogin" style="@style/V2BtnSolid" android:text="@string/chat_login"
+                    android:layout_marginTop="16dp" android:paddingHorizontal="24dp" />
             </LinearLayout>
         </ScrollView>
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/messages"
             android:layout_width="match_parent" android:layout_height="match_parent"
-            android:paddingHorizontal="16dp" android:saveEnabled="false" android:visibility="gone" />
+            android:paddingHorizontal="20dp" android:saveEnabled="false" android:visibility="gone" />
     </FrameLayout>
-    <Button android:id="@+id/latest" style="@style/TextAction" android:text="@string/chat_latest"
-        android:layout_gravity="center_horizontal" android:visibility="gone" />
+    <Button android:id="@+id/latest" style="@style/V2BtnLine" android:text="@string/chat_latest"
+        android:layout_gravity="center_horizontal" android:visibility="gone" app:cornerRadius="24dp" />
     <TextView android:id="@+id/validation" style="@style/Body" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textColor="@color/danger" android:paddingHorizontal="16dp"
+        android:layout_height="wrap_content" android:textColor="@color/gs_err" android:paddingHorizontal="20dp"
         android:accessibilityLiveRegion="polite" android:text="@string/chat_too_long" android:visibility="gone" />
     <LinearLayout android:id="@+id/composer" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:gravity="bottom" android:visibility="gone"
-        android:paddingHorizontal="12dp" android:paddingVertical="8dp">
+        android:layout_marginHorizontal="16dp" android:layout_marginVertical="8dp"
+        android:background="@drawable/bg_card" android:padding="6dp">
         <EditText android:id="@+id/question" style="@style/Field" android:layout_width="0dp"
-            android:layout_weight="1" android:inputType="textMultiLine|textCapSentences|textNoSuggestions"
+            android:background="@drawable/selection_input" android:paddingHorizontal="12dp" android:layout_weight="1"
+            android:inputType="textMultiLine|textCapSentences|textNoSuggestions"
             android:imeOptions="flagNoPersonalizedLearning|flagNoExtractUi" android:maxLines="3"
-            android:hint="@string/chat_hint" android:saveEnabled="false" />
-        <Button android:id="@+id/send" style="@style/Action" android:layout_width="wrap_content"
-            android:layout_marginStart="8dp" android:text="@string/chat_send" />
+            android:hint="@string/chat_hint" android:saveEnabled="false" android:allowUndo="false" />
+        <Button android:id="@+id/send" style="@style/V2BtnSolid" android:text="@string/chat_send"
+            android:layout_marginStart="4dp" app:cornerRadius="14dp" />
     </LinearLayout>
 </LinearLayout>

@@ -1,36 +1,91 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp" android:layout_marginBottom="12dp"
-    android:minHeight="48dp" android:clickable="true" android:focusable="true"
-    app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeWidth="1dp"
-    app:cardBackgroundColor="@color/paper" app:strokeColor="@color/line">
+    style="@style/V2Card"
+    android:layout_marginHorizontal="@dimen/gs_space_20" android:layout_marginBottom="10dp"
+    android:minHeight="48dp" android:clickable="true" android:focusable="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="16dp"
-        android:importantForAccessibility="no">
+        android:orientation="vertical" android:padding="12dp" android:importantForAccessibility="no">
+
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:importantForAccessibility="noHideDescendants">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:id="@+id/position" style="@style/Section"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:minWidth="34dp" android:minHeight="34dp" android:gravity="center"
-                    android:paddingHorizontal="6dp" android:layout_marginEnd="10dp"
-                    android:background="@drawable/rank_badge" android:textColor="@color/on_tint" />
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/position" style="@style/V2Mono"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:minWidth="22dp" android:minHeight="22dp" android:gravity="center"
+                android:paddingHorizontal="4dp" android:layout_marginEnd="8dp"
+                android:textStyle="bold" android:textSize="12sp" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/monogram" style="@style/Section"
+                android:layout_width="36dp" android:layout_height="36dp"
+                android:gravity="center" android:layout_marginEnd="8dp"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp"
+                android:maxLines="1" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:orientation="vertical" android:layout_weight="1"
+                android:importantForAccessibility="noHideDescendants">
                 <TextView android:id="@+id/fullName" style="@style/Section"
-                    android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:textDirection="ltr" android:textSize="17sp" />
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textDirection="ltr" android:breakStrategy="simple" />
+                <TextView android:id="@+id/pushed" style="@style/V2MetricLabel"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textDirection="ltr" android:breakStrategy="simple" />
             </LinearLayout>
-            <TextView android:id="@+id/summary" style="@style/Body"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" />
-            <TextView android:id="@+id/stats" style="@style/Body"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" android:textStyle="bold" android:textColor="@color/brand" />
-            <TextView android:id="@+id/platforms" style="@style/RepoMeta" />
-            <TextView android:id="@+id/pushed" style="@style/RepoMeta" />
+            <include android:id="@+id/actions" layout="@layout/favorite_actions"
+                android:layout_width="48dp" android:layout_height="wrap_content"
+                android:visibility="gone" />
         </LinearLayout>
-        <include android:id="@+id/actions" layout="@layout/favorite_actions" android:visibility="gone" />
-        <Button android:id="@+id/cardCompare" style="@style/Outline" android:visibility="gone" />
+        <TextView android:id="@+id/cardFavoriteError" style="@style/RepoMeta"
+            android:padding="8dp" android:background="@drawable/bg_pill_err"
+            android:textColor="@color/gs_err" android:accessibilityLiveRegion="polite"
+            android:visibility="gone" />
+
+        <TextView android:id="@+id/summary" style="@style/Body"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:maxLines="2" android:ellipsize="end"
+            android:importantForAccessibility="no" />
+        <com.google.android.material.chip.ChipGroup android:id="@+id/signals"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" app:chipSpacing="5dp"
+            android:importantForAccessibility="noHideDescendants">
+            <TextView android:id="@+id/focus" style="@style/V3TagClay" />
+            <TextView android:id="@+id/deploy" style="@style/V3TagTeal" />
+            <TextView android:id="@+id/learn" style="@style/V3TagAmber" />
+        </com.google.android.material.chip.ChipGroup>
+        <com.google.android.material.chip.ChipGroup
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" app:chipSpacingHorizontal="5dp" app:chipSpacingVertical="5dp"
+            android:importantForAccessibility="noHideDescendants">
+            <TextView android:id="@+id/language" style="@style/DiscoverTag" />
+            <TextView android:id="@+id/platforms" style="@style/DiscoverTag" />
+            <TextView android:id="@+id/license" style="@style/DiscoverTag" />
+            <TextView android:id="@+id/forks" style="@style/V3TagSlate" android:fontFamily="monospace" />
+            <TextView android:id="@+id/velocity" style="@style/V3TagNavy" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <LinearLayout android:id="@+id/metrics" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:paddingStart="10dp" android:paddingEnd="6dp"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:background="@drawable/bg_card_subtle">
+            <ImageView android:layout_width="15dp" android:layout_height="15dp"
+                android:src="@drawable/ic_star" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/stats" style="@style/Section"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="4dp" android:textSize="12sp"
+                android:importantForAccessibility="no" />
+            <cn.gitstars.app.ui.widget.SparklineView android:id="@+id/trend"
+                android:layout_width="36dp" android:layout_height="16dp" android:visibility="gone"
+                android:importantForAccessibility="no" />
+            <View android:id="@+id/languageDot" android:layout_width="7dp" android:layout_height="7dp"
+                android:layout_marginStart="8dp" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/metricLanguage" style="@style/V2MetricLabel"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginHorizontal="4dp" android:maxLines="1" android:ellipsize="end"
+                android:importantForAccessibility="no" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/cardCompare"
+                style="@style/V2BtnLine" android:visibility="gone" android:singleLine="true"
+                android:insetTop="9dp" android:insetBottom="9dp" android:paddingHorizontal="10dp"
+                android:paddingVertical="0dp" android:letterSpacing="0" android:textSize="12sp"
+                app:cornerRadius="@dimen/gs_radius_pill" />
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

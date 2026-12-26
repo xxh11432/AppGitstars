@@ -1,12 +1,29 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:layout_marginBottom="10dp" android:padding="16dp" android:minHeight="48dp"
-    android:orientation="vertical" android:background="@drawable/field"
-    android:focusable="true" android:foreground="?attr/selectableItemBackground">
-    <TextView style="@style/Section" android:id="@+id/title" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:saveEnabled="false" android:importantForAccessibility="no" />
-    <TextView style="@style/HistoryBody" android:id="@+id/summary" android:layout_marginTop="4dp"
-        android:maxLines="3" android:ellipsize="end" android:importantForAccessibility="no" />
-    <TextView style="@style/HistoryBody" android:id="@+id/time" android:layout_marginTop="6dp"
-        android:textColor="@color/secondary" android:importantForAccessibility="no" />
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:background="@drawable/bg_card" android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView style="@style/V3Tag" android:id="@+id/typeBadge"
+                android:saveEnabled="false" android:importantForAccessibility="no" />
+            <TextView style="@style/V3Mono" android:id="@+id/time"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" android:textColor="@color/gs_muted" android:fontFeatureSettings="tnum"
+                android:saveEnabled="false" android:importantForAccessibility="no" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:layout_marginTop="10dp" android:background="@color/gs_hair" />
+        <TextView style="@style/V3CardTitle" android:id="@+id/title" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:maxLines="2" android:ellipsize="end"
+            android:saveEnabled="false" android:importantForAccessibility="no" />
+        <TextView style="@style/HistoryBody" android:id="@+id/summary" android:layout_marginTop="4dp" android:fontFeatureSettings="tnum"
+            android:maxLines="3" android:ellipsize="end" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="8dp"
+        android:src="@drawable/ic_chevron_right" android:importantForAccessibility="no" />
 </LinearLayout>

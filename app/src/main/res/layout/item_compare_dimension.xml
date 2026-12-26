@@ -1,9 +1,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-    <TextView android:id="@+id/dimensionLabel" style="@style/CompareHeading" />
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="10dp" android:orientation="vertical"
+    android:background="@drawable/bg_card" android:padding="12dp">
+    <LinearLayout style="@style/DetailRow">
+        <TextView android:id="@+id/dimensionIndex" style="@style/V3TagAmber" android:fontFamily="monospace" />
+        <TextView android:id="@+id/dimensionLabel" style="@style/CompareHeading"
+            android:layout_marginStart="8dp" android:textSize="13sp" />
+    </LinearLayout>
     <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" android:paddingBottom="8dp" android:fadeScrollbars="false">
+        android:layout_marginTop="8dp" android:paddingBottom="4dp" android:fillViewport="true">
         <LinearLayout android:id="@+id/columns" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:orientation="horizontal" />
+            android:layout_height="wrap_content" android:baselineAligned="false" android:orientation="horizontal" />
     </HorizontalScrollView>
 </LinearLayout>

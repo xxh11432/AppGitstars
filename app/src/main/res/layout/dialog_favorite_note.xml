@@ -1,11 +1,30 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="12dp">
+    android:background="@drawable/bg_sheet" android:importantForAutofill="noExcludeDescendants">
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingVertical="16dp">
+    <View android:layout_width="36dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_skeleton" android:backgroundTint="@color/gs_hair_strong" />
+    <TextView style="@style/V3Title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/library_note_title" android:layout_marginTop="14dp" />
+    <TextView android:id="@+id/noteRepo" style="@style/V3Mono" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginVertical="10dp" android:saveEnabled="false" />
     <EditText android:id="@+id/noteInput" style="@style/Field"
         android:importantForAutofill="no" android:saveEnabled="false"
-        android:gravity="top|start" android:hint="@string/favorite_note_hint"
+        android:gravity="top|start" android:hint="@string/favorite_note_hint" android:background="@drawable/bg_card_subtle"
         android:imeOptions="flagNoPersonalizedLearning" android:inputType="textMultiLine"
         android:minLines="3" android:maxLines="6" />
-    <TextView android:id="@+id/noteCount" style="@style/RepoMeta"
+    <TextView android:id="@+id/noteCount" style="@style/V3Mono"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:saveEnabled="false"
         android:gravity="end" android:accessibilityLiveRegion="polite" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:baselineAligned="false">
+        <Button android:id="@+id/cancelNote" style="@style/V2BtnLine" android:text="@string/favorite_cancel"
+            android:layout_width="0dp" android:layout_weight="1" />
+        <Button android:id="@android:id/button1" style="@style/V2BtnSolid" android:text="@string/favorite_save"
+            android:layout_width="0dp" android:layout_weight="2" android:layout_marginStart="10dp" />
+    </LinearLayout>
 </LinearLayout>
+</androidx.core.widget.NestedScrollView>

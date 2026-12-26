@@ -1,0 +1,94 @@
+<resources>
+    <string name="eco_skills">热门 Skill</string>
+    <string name="eco_skill_hint">Agent 技能与 MCP</string>
+    <string name="eco_interview">面试题库</string>
+    <string name="eco_interview_hint">八股 / 真题 / 自测</string>
+    <string name="eco_saved">收藏 Skill</string>
+    <string name="eco_progress">面试刷题进度</string>
+    <string name="language_other">其他</string>
+    <string name="language_value">%1$s · %2$s</string>
+    <style name="EcoCard">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="EcoTitle" parent="V3CardTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:drawablePadding">8dp</item>
+    </style>
+    <style name="EcoHint" parent="V3Sans">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textSize">@dimen/gs_text_meta</item>
+    </style>
+    <string name="eco_skill_count">本机已收藏 %1$d 个 Skill</string>
+    <string name="eco_iq_count">本机已掌握 %1$d / %2$d 题</string>
+    <string name="eco_clear">清空搜索</string>
+    <style name="EcoColumn">
+        <item name="android:orientation">vertical</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="EcoRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:baselineAligned">false</item>
+    </style>
+    <style name="EcoBody" parent="V3Sans">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+    <style name="EcoSection" parent="V3Section">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+    </style>
+    <style name="EcoPanel" parent="EcoColumn">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:padding">16dp</item>
+    </style>
+    <style name="EcoAction" parent="V2BtnLine">
+        <item name="android:paddingHorizontal">6dp</item>
+        <item name="android:singleLine">false</item>
+        <item name="android:textSize">13sp</item>
+        <item name="cornerRadius">@dimen/gs_radius_button</item>
+    </style>
+    <style name="EcoSmall" parent="EcoAction">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="EcoGold" parent="V3GoldButton">
+        <item name="android:paddingHorizontal">10dp</item>
+        <item name="android:singleLine">false</item>
+    </style>
+    <style name="EcoSearch">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:background">@null</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:imeOptions">actionSearch|flagNoExtractUi|flagNoPersonalizedLearning</item>
+        <item name="android:inputType">textNoSuggestions</item>
+        <item name="android:importantForAutofill">no</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:drawableStart">@drawable/ic_search</item>
+        <item name="android:drawablePadding">8dp</item>
+    </style>
+</resources>

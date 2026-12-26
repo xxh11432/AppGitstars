@@ -4,87 +4,159 @@
     android:orientation="vertical">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:background="@color/paper" android:gravity="center_vertical"
-        android:paddingHorizontal="8dp" android:orientation="horizontal">
-        <Button android:id="@+id/detailBack" style="@style/TextAction"
-            android:text="@string/detail_back" />
-        <TextView style="@style/Section" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:gravity="center" android:text="@string/detail_title" />
-        <Button android:id="@+id/detailShare" style="@style/TextAction"
-            android:text="@string/detail_share" android:visibility="invisible"
-            android:contentDescription="@string/detail_share_repo" />
+        android:paddingHorizontal="20dp" android:paddingVertical="8dp" android:gravity="center_vertical">
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/detailBack"
+            style="@style/DetailIconAction" android:text="@string/detail_back"
+            android:contentDescription="@string/detail_back" />
+        <FrameLayout android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:paddingHorizontal="8dp">
+            <TextView android:id="@+id/detailMeta" style="@style/V2Pill"
+                android:layout_gravity="center" android:fontFamily="monospace"
+                android:paddingHorizontal="12dp" android:paddingVertical="4dp"
+                android:textSize="12sp" android:text="@string/detail_title" />
+        </FrameLayout>
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/detailShare"
+            style="@style/DetailIconAction" android:text="@string/detail_share"
+            android:visibility="invisible" android:contentDescription="@string/detail_share_repo" />
     </LinearLayout>
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/detailScroll" android:layout_width="match_parent"
-        android:layout_height="0dp" android:layout_weight="1">
+    <androidx.core.widget.NestedScrollView android:id="@+id/detailScroll"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:paddingBottom="24dp">
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp" android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/paper" app:cardCornerRadius="18dp"
-                app:cardElevation="0dp" app:strokeColor="@color/line" app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:paddingHorizontal="20dp">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="16dp">
-                    <TextView android:id="@+id/detailName" style="@style/Heading"
-                        android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textSize="22sp" android:textDirection="ltr" />
-                    <TextView android:id="@+id/detailStatus" style="@style/DetailStatus"
-                        android:text="@string/detail_loading" />
-                    <TextView android:id="@+id/detailNoCompare" style="@style/RepoMeta"
-                        android:visibility="gone" android:text="@string/detail_no_compare" />
-                    <Button android:id="@+id/detailRetry" style="@style/DetailRetry"
-                        android:text="@string/detail_retry" />
-                    <LinearLayout android:id="@+id/detailFacts" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:visibility="gone"
-                        android:orientation="vertical">
-                        <include android:id="@+id/actions" layout="@layout/favorite_actions" />
-                        <Button android:id="@+id/detailCompare" style="@style/Outline" android:visibility="gone" />
-                        <TextView android:id="@+id/detailDescription" style="@style/DetailText" />
-                        <TextView android:id="@+id/detailStats" style="@style/DetailText"
-                            android:textStyle="bold" android:textColor="@color/brand" />
-                        <TextView android:id="@+id/detailIssues" style="@style/DetailText" />
-                        <TextView android:id="@+id/detailLanguage" style="@style/DetailText" />
-                        <TextView android:id="@+id/detailPlatforms" style="@style/DetailText" />
-                        <TextView android:id="@+id/detailTopics" style="@style/DetailText" />
-                        <TextView android:id="@+id/detailLicense" style="@style/DetailText" />
-                        <TextView android:id="@+id/detailPushed" style="@style/DetailText" />
-                        <TextView android:id="@+id/detailRelease" style="@style/DetailText" />
-                        <TextView android:id="@+id/detailReleased" style="@style/DetailText" />
-                        <TextView android:id="@+id/summaryHeading" style="@style/DetailHeading"
-                            android:text="@string/detail_summary" />
-                        <TextView android:id="@+id/detailSummary" style="@style/DetailText" />
-                    </LinearLayout>
-                    <Button android:id="@+id/detailGithub" style="@style/Action"
-                        android:layout_marginTop="16dp" android:text="@string/detail_github" />
+                    android:id="@+id/identityHeader" android:paddingVertical="12dp" android:gravity="center_vertical">
+                    <TextView android:id="@+id/detailAvatar" style="@style/Section"
+                        android:layout_width="52dp" android:layout_height="52dp"
+                        android:background="@drawable/detail_avatar" android:gravity="center"
+                        android:importantForAccessibility="no" android:textSize="19sp" />
+                    <TextView android:id="@+id/detailName" style="@style/V2Mono"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:layout_marginStart="12dp"
+                        android:breakStrategy="simple" android:textDirection="ltr"
+                        android:textSize="24sp" android:textStyle="bold" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                <TextView android:id="@+id/detailStatus" style="@style/DetailStatus"
+                    android:gravity="center_vertical" android:text="@string/detail_loading" />
+                <TextView android:id="@+id/detailNoCompare" style="@style/DetailText"
+                    android:visibility="gone" android:text="@string/detail_no_compare" />
+                <Button android:id="@+id/detailRetry" style="@style/DetailRetry"
+                    android:text="@string/detail_retry" />
 
+                <HorizontalScrollView android:id="@+id/catalogTags" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:scrollbars="none" android:visibility="gone">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                        <TextView android:id="@+id/poolTag" style="@style/V3TagSage" />
+                        <TextView android:id="@+id/trackTag" style="@style/V3TagNavy" android:layout_marginStart="6dp" />
+                        <TextView android:id="@+id/kindTag" style="@style/V3TagClay" android:layout_marginStart="6dp" />
+                        <TextView android:id="@+id/levelTag" style="@style/V3TagAmber" android:layout_marginStart="6dp" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+                <LinearLayout android:id="@+id/detailFacts" style="@style/DetailBlock"
+                    android:padding="6dp" android:visibility="gone">
+                    <LinearLayout style="@style/DetailRow" android:paddingVertical="10dp">
+                        <LinearLayout style="@style/DetailMetric">
+                            <TextView android:id="@+id/detailStars" style="@style/DetailNumber" />
+                            <TextView style="@style/DetailLabel" android:text="@string/detail_stars" />
+                        </LinearLayout>
+                        <View android:layout_width="1dp" android:layout_height="36dp" android:background="@color/gs_hair" />
+                        <LinearLayout style="@style/DetailMetric">
+                            <TextView android:id="@+id/detailForks" style="@style/DetailNumber" />
+                            <TextView style="@style/DetailLabel" android:text="@string/detail_forks" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gs_hair" />
+                    <LinearLayout style="@style/DetailRow" android:paddingVertical="10dp">
+                        <LinearLayout style="@style/DetailMetric">
+                            <TextView android:id="@+id/detailIssues" style="@style/DetailNumber" />
+                            <TextView style="@style/DetailLabel" android:text="@string/detail_issues" />
+                        </LinearLayout>
+                        <View android:layout_width="1dp" android:layout_height="36dp" android:background="@color/gs_hair" />
+                        <LinearLayout style="@style/DetailMetric">
+                            <TextView android:id="@+id/detailFourth" style="@style/DetailNumber" />
+                            <TextView android:id="@+id/fourthLabel" style="@style/DetailLabel" android:text="@string/detail_watchers" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+                <HorizontalScrollView android:id="@+id/detailTabs" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:scrollbars="none" android:layout_marginTop="8dp">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+                        <androidx.appcompat.widget.AppCompatButton android:id="@+id/overviewTab"
+                            style="@style/DetailTab" android:text="@string/detail_overview" />
+                        <androidx.appcompat.widget.AppCompatButton android:id="@+id/digestTab"
+                            style="@style/DetailTab" android:text="@string/detail_digest" />
+                        <androidx.appcompat.widget.AppCompatButton android:id="@+id/evidenceTab"
+                            style="@style/DetailTab" android:text="@string/detail_evidence" />
+                        <androidx.appcompat.widget.AppCompatButton android:id="@+id/similarTab"
+                            style="@style/DetailTab" android:text="@string/detail_similar" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+                <Button android:id="@+id/readmeOriginal" style="@style/V2BtnLine"
+                    android:layout_width="match_parent" android:layout_marginTop="12dp"
+                    android:singleLine="false" android:text="@string/detail_readme_original"
+                    app:icon="@drawable/ic_external" app:iconGravity="textStart" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/detailExtras" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:paddingHorizontal="20dp"
-                    android:paddingBottom="12dp">
+                <include android:id="@+id/overviewPanel" layout="@layout/view_detail_overview" />
+                <LinearLayout android:id="@+id/readmeCard" android:layout_marginHorizontal="20dp"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:orientation="vertical"
+                    android:background="@drawable/bg_card" android:padding="16dp">
                     <TextView android:id="@+id/readmeHeading" style="@style/DetailHeading"
-                        android:text="@string/detail_readme" />
+                        android:layout_marginTop="0dp" android:text="@string/detail_readme" />
                     <TextView android:id="@+id/readmeText" style="@style/DetailStatus"
                         android:autoLink="none" android:linksClickable="false"
                         android:text="@string/detail_readme_loading" />
                     <Button android:id="@+id/readmeRetry" style="@style/DetailRetry"
                         android:text="@string/detail_readme_retry" />
-                    <TextView android:id="@+id/similarHeading" style="@style/DetailHeading"
-                        android:text="@string/detail_similar" />
-                    <TextView android:id="@+id/similarStatus" style="@style/DetailStatus"
-                        android:text="@string/detail_similar_loading" />
-                    <Button android:id="@+id/similarRetry" style="@style/DetailRetry"
-                        android:text="@string/detail_similar_retry" />
                 </LinearLayout>
-                <androidx.recyclerview.widget.RecyclerView android:id="@+id/similarList"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
+                <LinearLayout android:id="@+id/evidencePanel" style="@style/DetailBlock" android:layout_marginHorizontal="20dp">
+                    <TextView android:id="@+id/summaryHeading" style="@style/CompareHeading" android:text="@string/detail_summary" />
+                    <TextView android:id="@+id/detailSummary" style="@style/DetailText" />
+                    <TextView style="@style/DetailHeading" android:text="@string/detail_catalog" />
+                    <TextView android:id="@+id/catalogFields" style="@style/DetailSignal"
+                        android:fontFeatureSettings="tnum" android:lineSpacingExtra="8dp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/similarPanel" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="vertical" android:layout_marginHorizontal="20dp">
+                        <TextView android:id="@+id/similarHeading" style="@style/DetailHeading"
+                            android:text="@string/detail_similar" android:layout_marginBottom="8dp" />
+                        <TextView android:id="@+id/similarStatus" style="@style/DetailStatus"
+                            android:text="@string/detail_similar_loading" />
+                        <Button android:id="@+id/similarRetry" style="@style/DetailRetry"
+                            android:text="@string/detail_similar_retry" />
+                    </LinearLayout>
+                    <androidx.recyclerview.widget.RecyclerView android:id="@+id/similarList"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gs_hair" />
+    <LinearLayout android:id="@+id/detailControls" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:background="@color/gs_surface"
+        android:orientation="vertical" android:baselineAligned="false"
+        android:gravity="center_vertical" android:paddingHorizontal="20dp" android:paddingVertical="8dp">
+        <LinearLayout android:id="@+id/detailPrimary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:baselineAligned="false"
+            android:gravity="end|center_vertical">
+            <Button android:id="@+id/detailCompare" style="@style/V2BtnSolid"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="8dp"
+                android:singleLine="false" android:paddingHorizontal="8dp" android:visibility="gone" />
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/detailGithub"
+                style="@style/DetailIconAction" android:text="@string/detail_source"
+                android:contentDescription="@string/detail_github" />
+        </LinearLayout>
+        <include android:id="@+id/actions" layout="@layout/favorite_actions"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:visibility="gone" />
+    </LinearLayout>
 </LinearLayout>

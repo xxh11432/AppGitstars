@@ -1,0 +1,159 @@
+/*
+ * GitStars Mobile Design System — V3 (Warm Paper & Obsidian Observatory)
+ * Standalone CSS Custom Properties · Zero external dependencies
+ * Grid: 4px / 8px base · Verified WCAG AA/AAA contrast ratios (all >= 5.00:1)
+ */
+
+:root {
+  /* === Light Theme: Warm Paper Editorial === */
+  --gs-canvas: #F8F6F1;        /* 17.07:1 vs ink */
+  --gs-surface: #FFFFFF;       /* 18.43:1 vs ink */
+  --gs-subtle: #F0EDE5;
+  --gs-subtle-2: #E7E3D8;
+  --gs-ink: #141413;           /* 18.43:1 on #FFFFFF, 17.07:1 on #F8F6F1 */
+  --gs-ink-inv: #FAF9F6;
+  --gs-sub: #53514A;           /* 7.94:1 on #FFFFFF */
+  --gs-muted: #706D64;         /* 5.17:1 on #FFFFFF */
+  --gs-hair: rgba(20, 20, 19, 0.075);
+  --gs-hair-strong: rgba(20, 20, 19, 0.145);
+
+  /* Brand Accent: Star Gold */
+  --gs-gold: #C88A04;          /* Star icon, borders & sparkline accent */
+  --gs-gold-bright: #F2B52E;   /* Primary interview CTA fill (10.03:1 vs #141413) */
+  --gs-gold-text: #855500;     /* 5.76:1 on #FCF3DC */
+  --gs-gold-bg: #FCF3DC;
+  --gs-gold-border: #EAD091;
+
+  /* Semantic Status (always paired with icon + text) */
+  --gs-ok: #0E6245;            /* 6.56:1 on #E7F5EE */
+  --gs-ok-bg: #E7F5EE;
+  --gs-ok-border: #AEDCC8;
+  --gs-err: #AE2828;           /* 5.85:1 on #FCECEB */
+  --gs-err-bg: #FCECEB;
+  --gs-err-border: #F0BABA;
+  --gs-link: #1D4ED8;
+
+  /* Refined Low-Saturation Editorial Category Tints (no neon, no purple gradient) */
+  --gs-sage-bg: #E8F1EC;
+  --gs-sage-fg: #1C4E3E;       /* 8.25:1 */
+  --gs-navy-bg: #E7EEF7;
+  --gs-navy-fg: #1D3B61;       /* 9.71:1 */
+  --gs-clay-bg: #F9EBE4;
+  --gs-clay-fg: #963B20;       /* 6.13:1 */
+  --gs-teal-bg: #E4F2F2;
+  --gs-teal-fg: #165157;       /* 7.78:1 */
+  --gs-amber-bg: #FBF1D9;
+  --gs-amber-fg: #825400;      /* 5.81:1 */
+  --gs-slate-bg: #ECEAE4;
+  --gs-slate-fg: #3B3A36;      /* 9.46:1 */
+
+  /* Editorial Hero Deck Solids */
+  --gs-hero-obsidian: #161615;
+  --gs-hero-navy: #14213D;
+  --gs-hero-pine: #132A23;
+  --gs-hero-espresso: #271C19;
+  --gs-hero-ink: #FAF9F6;
+  --gs-hero-sub: rgba(250, 249, 246, 0.72);
+
+  /* Floating Compare Dock */
+  --gs-dock: #141413;
+  --gs-dock-ink: #FAF9F6;
+
+  /* Typography */
+  --gs-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "SF Pro Text", "Noto Sans SC", Roboto, sans-serif;
+  --gs-font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  --gs-text-display: 27px;
+  --gs-text-title: 19px;
+  --gs-text-section: 14.5px;
+  --gs-text-card: 14.5px;
+  --gs-text-body: 13px;
+  --gs-text-meta: 11px;
+  --gs-text-tag: 10px;
+
+  /* Spacing (4px / 8px system) */
+  --gs-space-1: 4px;
+  --gs-space-2: 8px;
+  --gs-space-3: 12px;
+  --gs-space-4: 16px;
+  --gs-space-5: 18px;
+  --gs-space-6: 24px;
+  --gs-space-8: 32px;
+
+  /* Radii */
+  --gs-radius-tag: 6px;
+  --gs-radius-sm: 10px;
+  --gs-radius-md: 12px;
+  --gs-radius-card: 18px;
+  --gs-radius-hero: 22px;
+  --gs-radius-sheet: 26px;
+  --gs-radius-pill: 9999px;
+
+  /* Shadows */
+  --gs-shadow-card: 0 2px 10px rgba(20, 20, 19, 0.038), 0 1px 2px rgba(20, 20, 19, 0.025);
+  --gs-shadow-deck: -7px 9px 24px rgba(15, 15, 14, 0.20);
+  --gs-shadow-float: 0 12px 30px rgba(20, 20, 19, 0.24);
+  --gs-shadow-sheet: 0 -12px 36px rgba(20, 20, 19, 0.16);
+  --gs-shadow-gold-cta: 0 4px 12px rgba(200, 138, 4, 0.24);
+
+  /* Motion */
+  --gs-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --gs-ease-fling: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-theme="dark"] {
+  /* === Dark Theme: Obsidian Observatory === */
+  --gs-canvas: #0B0B0D;        /* 17.71:1 vs ink */
+  --gs-surface: #151518;       /* 16.41:1 vs ink */
+  --gs-subtle: #1E1E23;
+  --gs-subtle-2: #28282F;
+  --gs-ink: #F4F3EF;
+  --gs-ink-inv: #0B0B0D;
+  --gs-sub: #A9A7A0;           /* 7.57:1 on #151518 */
+  --gs-muted: #88867F;         /* 5.00:1 on #151518 */
+  --gs-hair: rgba(255, 255, 255, 0.08);
+  --gs-hair-strong: rgba(255, 255, 255, 0.155);
+
+  --gs-gold: #F5B938;
+  --gs-gold-bright: #F2B52E;   /* 10.03:1 vs #141413 */
+  --gs-gold-text: #F7C963;     /* 10.17:1 on #2B210E */
+  --gs-gold-bg: #2B210E;
+  --gs-gold-border: #5E471B;
+
+  --gs-ok: #4ADEA8;            /* 9.08:1 on #0D2920 */
+  --gs-ok-bg: #0D2920;
+  --gs-ok-border: #1D5642;
+  --gs-err: #F87171;           /* 6.19:1 on #2E1414 */
+  --gs-err-bg: #2E1414;
+  --gs-err-border: #5F2727;
+  --gs-link: #7DA2FF;
+
+  --gs-sage-bg: #12261F;
+  --gs-sage-fg: #6EE7B7;       /* 10.42:1 */
+  --gs-navy-bg: #142133;
+  --gs-navy-fg: #93C5FD;       /* 8.99:1 */
+  --gs-clay-bg: #2B1A14;
+  --gs-clay-fg: #FDBA74;       /* 9.88:1 */
+  --gs-teal-bg: #112629;
+  --gs-teal-fg: #67E8F9;       /* 10.87:1 */
+  --gs-amber-bg: #2B2210;
+  --gs-amber-fg: #FCD34D;      /* 10.88:1 */
+  --gs-slate-bg: #202025;
+  --gs-slate-fg: #D4D3CE;      /* 10.82:1 */
+
+  --gs-dock: #F4F3EF;
+  --gs-dock-ink: #0B0B0D;
+
+  --gs-shadow-card: none;
+  --gs-shadow-deck: -8px 10px 26px rgba(0, 0, 0, 0.55);
+  --gs-shadow-float: 0 12px 34px rgba(0, 0, 0, 0.6);
+  --gs-shadow-sheet: 0 -12px 40px rgba(0, 0, 0, 0.68);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
