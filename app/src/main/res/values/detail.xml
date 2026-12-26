@@ -61,6 +61,8 @@
     <string name="detail_momentum">Star 动能 · 近 %1$d 天</string>
     <string name="detail_range">%1$dD</string>
     <string name="detail_range_label">查看近 %1$d 天</string>
+    <string name="history_observed">%1$s · %2$,d ★  →  %3$s · %4$,d ★</string>
+    <string name="history_cached">缓存 · %1$s</string>
     <string name="detail_snapshots">历史快照累积中，暂未提供区间曲线</string>
     <string name="detail_delta">增量来源　%1$s</string>
     <string name="detail_heat">近 12 周提交活跃度</string>

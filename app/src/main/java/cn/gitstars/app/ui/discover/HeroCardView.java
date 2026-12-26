@@ -17,6 +17,7 @@ import com.google.android.material.button.MaterialButton;
 import java.text.NumberFormat;
 
 import cn.gitstars.app.R;
+import cn.gitstars.app.ui.widget.RepoAvatarLoader;
 import cn.gitstars.app.data.repo.Repo;
 import cn.gitstars.app.ui.detail.RepoDetailActivity;
 import cn.gitstars.app.ui.widget.UiStyle;
@@ -72,17 +73,30 @@ final class HeroCardView extends LinearLayout {
         kicker.addView(accent, new LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
         addView(kicker, new LayoutParams(MATCH_PARENT, WRAP_CONTENT));
 
+        LinearLayout identity = new LinearLayout(context);
+        identity.setGravity(Gravity.CENTER_VERTICAL);
+        identity.setBaselineAligned(false);
+        TextView avatar = text("", 14, R.color.gs_hero_ink);
+        avatar.setGravity(Gravity.CENTER);
+        LayoutParams avatarParams = new LayoutParams(dp(40), dp(40));
+        avatarParams.setMarginEnd(dp(10));
+        identity.addView(avatar, avatarParams);
+        RepoAvatarLoader.bind(avatar, repo.fullName(), false);
+        LinearLayout names = new LinearLayout(context);
+        names.setOrientation(VERTICAL);
+        identity.addView(names, new LayoutParams(0, WRAP_CONTENT, 1));
         TextView owner = text(RepoPresentation.owner(repo) + "/", 11, R.color.gs_hero_sub);
         owner.setTypeface(Typeface.MONOSPACE);
         owner.setTextDirection(TEXT_DIRECTION_LTR);
         LayoutParams ownerParams = new LayoutParams(MATCH_PARENT, WRAP_CONTENT);
         ownerParams.topMargin = dp(12);
-        addView(owner, ownerParams);
+        addView(identity, ownerParams);
+        names.addView(owner);
         TextView title = text(RepoPresentation.name(repo), 21, R.color.gs_hero_ink);
         title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         title.setLetterSpacing(-0.025f);
         title.setTextDirection(TEXT_DIRECTION_LTR);
-        addView(title, new LayoutParams(MATCH_PARENT, WRAP_CONTENT));
+        names.addView(title, new LayoutParams(MATCH_PARENT, WRAP_CONTENT));
 
         String description = or(repo.summary(), context.getString(R.string.repo_no_summary));
         TextView summary = text(description, 12.5f, R.color.gs_hero_sub);

@@ -26,6 +26,7 @@ import java.util.Collections;
 import cn.gitstars.app.R;
 import cn.gitstars.app.data.detail.DetailRepository.State;
 import cn.gitstars.app.data.detail.ReadmeSummary;
+import cn.gitstars.app.data.detail.StarHistory;
 import cn.gitstars.app.data.detail.RepoDetail;
 import cn.gitstars.app.data.repo.RepoJson;
 import cn.gitstars.app.databinding.ActivityRepoDetailBinding;
@@ -141,6 +142,13 @@ public class RepoDetailScreenTest {
                     assertFalse(b.overviewPanel.starChart.isShown());
                     assertEquals("暂无提交活跃度数据", b.overviewPanel.commitHeatmap.getContentDescription());
                 }
+                var first = new StarHistory.Point(java.time.LocalDate.of(2026, 1, 1), 1, 0, 0);
+                var last = new StarHistory.Point(java.time.LocalDate.of(2026, 1, 8), 9, 0, 0);
+                activity.renderHistory(new StarHistory(NAME, 90, Collections.singletonList(first), false));
+                assertFalse(b.overviewPanel.starChart.isShown());
+                activity.renderHistory(new StarHistory(NAME, 90, Arrays.asList(first, last), false));
+                assertTrue(b.overviewPanel.starChart.isShown());
+                assertTrue(b.overviewPanel.historyCaption.getText().toString().contains("2026-01-08"));
             });
         }
     }

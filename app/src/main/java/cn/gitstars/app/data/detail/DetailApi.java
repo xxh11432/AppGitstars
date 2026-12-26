@@ -29,7 +29,7 @@ import okhttp3.Request;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 
-/** One validated repository per screen. Only these three public routes can be constructed. */
+/** One validated repository per screen. Only these fixed public routes can be constructed. */
 final class DetailApi {
     private static final int MAX_BYTES = 2 * 1024 * 1024;
     private static final int SIMILAR_LIMIT = 6;
@@ -69,6 +69,14 @@ final class DetailApi {
 
     RepoDetail detail() throws Problem {
         return new RepoDetail(RepoJson.parse(matchingObject(get(path(false).build()))));
+    }
+
+    StarHistory history(int days) throws Problem {
+        if (days != 7 && days != 30 && days != 90) throw Problem.format();
+        JsonObject obj = matchingObject(get(path(false).addPathSegment("history")
+                .addQueryParameter("days", Integer.toString(days)).build()));
+        if (cn.gitstars.app.network.Json.number(obj, "days", 0) != days) throw Problem.format();
+        return StarHistory.parse(fullName, days, obj.get("points"), false);
     }
 
     ReadmeSummary readme() throws Problem {

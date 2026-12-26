@@ -24,7 +24,7 @@ public class LocalInterviewRepositoryTest {
         for (var bank : banks) {
             assertSame(bank, repo.bank(bank.id()));
             assertFalse(bank.categories().isEmpty());
-            assertTrue(bank.name(), bank.questions().size() >= 2 && bank.questions().size() <= 5);
+            assertTrue(bank.name(), bank.questions().size() >= 2 && bank.questions().size() <= 6);
             for (var q : bank.questions()) {
                 assertTrue(ids.add(q.id()));
                 assertEquals(bank.id(), q.bankId());
@@ -34,12 +34,14 @@ public class LocalInterviewRepositoryTest {
                 assertNotNull(q.difficulty());
                 assertTrue(q.points().size() >= 2);
                 assertTrue(q.checks().size() >= 2);
-                assertTrue(q.fullName(), SafeLinks.validName(q.fullName()));
+                // Four system design prompts intentionally have no associated repository.
+                if (q.fullName().isEmpty()) assertEquals("sysdesign", bank.id());
+                else assertTrue(q.fullName(), SafeLinks.validName(q.fullName()));
             }
         }
         for (String id : new String[]{"java-hot", "ai-agent", "skill-rag", "spring", "golang",
                 "sysdesign", "frontend", "mysql", "redis"}) assertTrue(id, repo.bank(id).questions().size() >= 4);
-        assertEquals(58, ids.size());
+        assertEquals(80, ids.size());
         assertEquals(ids.size(), repo.total());
     }
 
@@ -66,7 +68,7 @@ public class LocalInterviewRepositoryTest {
         assertEquals(first, repo.questions(java, Filter.SAVED, Order.DEFAULT).get(0));
         assertEquals(second, repo.questions(java, Filter.MARKED, Order.DEFAULT).get(0));
         assertEquals(1, repo.questions(java, Filter.MASTERED, Order.DEFAULT).size());
-        assertEquals(3, repo.questions(java, Filter.TODO, Order.DEFAULT).size());
+        assertEquals(5, repo.questions(java, Filter.TODO, Order.DEFAULT).size());
         assertEquals(2, repo.questions(java, Filter.FEATURED, Order.DEFAULT).size());
         assertEquals(second, repo.questions(java, Filter.ALL, Order.HARD_FIRST).get(0));
         assertEquals(first, repo.questions(java, Filter.ALL, Order.EASY_FIRST).get(0));

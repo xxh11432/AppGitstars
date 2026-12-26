@@ -11,6 +11,7 @@ import androidx.core.widget.TextViewCompat;
 import com.google.android.material.button.MaterialButton;
 
 import cn.gitstars.app.R;
+import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.data.interview.InterviewBank;
 import cn.gitstars.app.data.interview.InterviewRepository;
 import cn.gitstars.app.data.interview.InterviewRepository.Tab;
@@ -47,6 +48,12 @@ public final class InterviewActivity extends AppCompatActivity {
         b.casesTab.setOnClickListener(v -> switchTab(Tab.SCENARIOS));
         b.clearSearch.setOnClickListener(v -> b.search.setText(""));
         Views.watch(b.search, value -> refresh());
+        var sync = GitStarsApp.from(this).sync();
+        sync.changes().observe(this, ignored -> {
+            repository = new LocalInterviewRepository(this);
+            render();
+        });
+        sync.refreshCatalog();
         b.dismiss.setOnClickListener(v -> {
             repository.dismissReminder();
             show(b.reminder, false);

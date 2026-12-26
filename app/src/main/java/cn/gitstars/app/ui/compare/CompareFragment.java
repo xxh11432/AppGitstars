@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cn.gitstars.app.R;
+import cn.gitstars.app.ui.widget.RepoAvatarLoader;
 import cn.gitstars.app.data.compare.CompareBasket;
 import cn.gitstars.app.data.compare.CompareRepository;
 import cn.gitstars.app.data.compare.CompareState;
@@ -37,7 +38,6 @@ import cn.gitstars.app.ui.widget.ObservatoryGridDrawable;
 import cn.gitstars.app.ui.detail.RepoDetailActivity;
 import cn.gitstars.app.ui.history.HistoryActivity;
 import cn.gitstars.app.ui.login.LoginActivity;
-import cn.gitstars.app.ui.widget.UiStyle;
 
 import static cn.gitstars.app.ui.Views.show;
 
@@ -130,9 +130,7 @@ public final class CompareFragment extends Fragment {
         b.basketRows.removeAllViews();
         for (String name : names) {
             var row = ItemCompareRepoBinding.inflate(getLayoutInflater(), b.basketRows, true);
-            row.monogram.setText(UiStyle.monogram(name));
-            row.monogram.setBackgroundTintList(ColorStateList.valueOf(UiStyle.avatarBackground(requireContext(), name)));
-            row.monogram.setTextColor(UiStyle.avatarForeground(requireContext(), name));
+            RepoAvatarLoader.bind(row.monogram, name, true);
             row.openRepo.setText(name);
             row.openRepo.setContentDescription(getString(R.string.match_detail, name));
             row.openRepo.setOnClickListener(v -> RepoDetailActivity.open(requireContext(), name));

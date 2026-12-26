@@ -38,7 +38,7 @@
         </LinearLayout>
         <cn.gitstars.app.ui.widget.SparklineView android:id="@+id/starChart"
             android:layout_width="match_parent" android:layout_height="76dp" android:visibility="gone" />
-        <TextView style="@style/DetailSignal" android:text="@string/detail_snapshots" />
+        <TextView android:id="@+id/historyCaption" style="@style/DetailSignal" android:text="@string/detail_snapshots" />
         <TextView android:id="@+id/deltaSource" style="@style/DetailText" />
         <TextView android:id="@+id/velocity" style="@style/DetailText" android:fontFeatureSettings="tnum" />
         <TextView style="@style/DetailHeading" android:text="@string/detail_heat" />

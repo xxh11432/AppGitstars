@@ -12,12 +12,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cn.gitstars.app.data.repo.RankRepository.Snapshot;
+import cn.gitstars.app.data.interview.InterviewSql;
 import cn.gitstars.app.network.Problem;
 
-/** Only accepts the five fixed public ranks. No arbitrary cache keys, URLs or raw responses. */
-final class PublicCache extends SQLiteOpenHelper implements RankRepository.Cache {
-    PublicCache(Context context, String name) {
-        super(context.getApplicationContext(), name, null, 1);
+/** Shared v2 device database. The original filename and v1 rank tables are retained. */
+public final class PublicCache extends SQLiteOpenHelper implements RankRepository.Cache {
+    public static final String FILE = "public-ranks.db";
+    private final Context app;
+
+    public PublicCache(Context context, String name) {
+        super(context.getApplicationContext(), name, null, 2);
+        app = context.getApplicationContext();
     }
 
     @Override public void onConfigure(SQLiteDatabase db) {
@@ -25,6 +30,11 @@ final class PublicCache extends SQLiteOpenHelper implements RankRepository.Cache
     }
 
     @Override public void onCreate(SQLiteDatabase db) {
+        createRanks(db);
+        createEcosystem(db);
+    }
+
+    static void createRanks(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE repos(fullName TEXT PRIMARY KEY, snapshot TEXT NOT NULL,"
                 + " accessedAt INTEGER NOT NULL)");
         db.execSQL("CREATE INDEX repo_access ON repos(accessedAt)");
@@ -36,7 +46,51 @@ final class PublicCache extends SQLiteOpenHelper implements RankRepository.Cache
     }
 
     @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        throw new IllegalStateException("Missing public cache migration");
+        if (oldVersion < 2) createEcosystem(db);
+    }
+
+    private static void createEcosystem(SQLiteDatabase db) {
+        db.execSQL("""
+                CREATE TABLE skill_bookmarks(fullName TEXT PRIMARY KEY COLLATE NOCASE, repoId INTEGER,
+                snapshot TEXT, savedAt INTEGER NOT NULL, syncState INTEGER NOT NULL DEFAULT 0)
+                """);
+        db.execSQL("""
+                CREATE TABLE interview_banks(id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT,
+                tabGroup TEXT, tagsJson TEXT, iconKey TEXT, colorKey TEXT, description TEXT,
+                sortOrder INTEGER NOT NULL DEFAULT 0)
+                """);
+        db.execSQL("""
+                CREATE TABLE interview_questions(id TEXT PRIMARY KEY,
+                bankId TEXT NOT NULL REFERENCES interview_banks(id) ON DELETE CASCADE,
+                seq INTEGER NOT NULL, title TEXT NOT NULL, difficulty TEXT, isFeatured INTEGER NOT NULL DEFAULT 0,
+                sourceKind TEXT, tagsJson TEXT, quickAnswer TEXT, bulletsJson TEXT, codeSnippet TEXT,
+                followUp TEXT, oralChecklistJson TEXT, repoFullName TEXT)
+                """);
+        db.execSQL("CREATE INDEX question_order ON interview_questions(bankId, seq)");
+        db.execSQL("""
+                CREATE TABLE interview_progress(
+                questionId TEXT PRIMARY KEY REFERENCES interview_questions(id) ON DELETE CASCADE,
+                bankId TEXT NOT NULL, favorite INTEGER NOT NULL DEFAULT 0, flagged INTEGER NOT NULL DEFAULT 0,
+                mastery TEXT NOT NULL DEFAULT 'NONE', checkedPointsJson TEXT, updatedAt INTEGER NOT NULL,
+                syncState INTEGER NOT NULL DEFAULT 0)
+                """);
+        db.execSQL("CREATE INDEX progress_bank ON interview_progress(bankId)");
+        db.execSQL("""
+                CREATE TABLE interview_meta(metaKey TEXT PRIMARY KEY, metaValue TEXT NOT NULL, updatedAt INTEGER NOT NULL)
+                """);
+        // Inactive device profiles are kept separately so a new login cannot upload another user's edits.
+        for (String table : new String[]{"skill_bookmarks", "interview_progress", "interview_meta"}) {
+            db.execSQL("CREATE TABLE profiles_" + table + " AS SELECT 0 AS profile,* FROM " + table + " WHERE 0");
+        }
+        db.execSQL("""
+                CREATE TABLE repo_star_history(fullName TEXT NOT NULL COLLATE NOCASE, rangeDays INTEGER NOT NULL,
+                pointsJson TEXT NOT NULL, fetchedAt INTEGER NOT NULL, PRIMARY KEY(fullName, rangeDays))
+                """);
+    }
+
+    @Override public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+        InterviewSql.initialize(db, app);
     }
 
     @Override public Snapshot read(Rank rank, long now) {

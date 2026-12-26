@@ -1,6 +1,5 @@
 package cn.gitstars.app.ui.login;
 
-import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 
@@ -17,6 +16,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
+import cn.gitstars.app.ui.widget.RepoAvatarLoader;
 import cn.gitstars.app.data.favorites.Favorites;
 import cn.gitstars.app.data.favorites.FavoriteApi.Usage;
 import cn.gitstars.app.ui.EcosystemRoutes;
@@ -177,9 +177,7 @@ public final class GuestFragment extends Fragment {
             var entry = store.entry(name);
             if (entry.status() != null && !entry.saved()) continue;
             var row = ItemFavoriteBinding.inflate(getLayoutInflater(), b.favoriteRows, false);
-            row.monogram.setText(UiStyle.monogram(name));
-            row.monogram.setBackgroundTintList(ColorStateList.valueOf(UiStyle.avatarBackground(requireContext(), name)));
-            row.monogram.setTextColor(UiStyle.avatarForeground(requireContext(), name));
+            RepoAvatarLoader.bind(row.monogram, name, true);
             row.favoriteLanguage.setText(store.language(name));
             show(row.favoriteLanguage, row.favoriteLanguage.length() > 0);
             row.repoName.setText(name);

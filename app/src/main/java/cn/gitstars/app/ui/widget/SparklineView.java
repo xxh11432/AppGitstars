@@ -17,7 +17,7 @@ import androidx.core.graphics.ColorUtils;
 
 import cn.gitstars.app.R;
 
-/** A small, uniformly sampled time series. All geometry is cached outside onDraw. */
+/** A small time series with optional date offsets. All geometry is cached outside onDraw. */
 public final class SparklineView extends View {
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -26,6 +26,7 @@ public final class SparklineView extends View {
     private final Path line = new Path();
     private final Path area = new Path();
     private float[] values;
+    private float[] offsets;
     private boolean filled;
     private boolean axes;
     private final float dp;
@@ -55,6 +56,16 @@ public final class SparklineView extends View {
     }
 
     public void setData(@Nullable float[] points, @ColorInt int strokeColor, boolean fill, boolean showAxes) {
+        offsets = null;
+        update(points, strokeColor, fill, showAxes);
+    }
+
+    public void setDatedData(float[] points, float[] days, @ColorInt int strokeColor) {
+        offsets = days.clone();
+        update(points, strokeColor, true, true);
+    }
+
+    private void update(float[] points, int strokeColor, boolean fill, boolean showAxes) {
         values = points == null ? null : points.clone();
         stroke.setColor(strokeColor);
         axes = showAxes;
@@ -109,7 +120,9 @@ public final class SparklineView extends View {
         } else {
             double span = (double) max - min;
             for (int i = 0; i < values.length; i++) {
-                float x = left + (endX - left) * i / (values.length - 1);
+                float fraction = offsets == null ? (float) i / (values.length - 1)
+                        : offsets[i] / offsets[offsets.length - 1];
+                float x = left + (endX - left) * fraction;
                 endY = bottom - (float) (((double) values[i] - min) / span) * (bottom - top);
                 if (i == 0) line.moveTo(x, endY);
                 else line.lineTo(x, endY);

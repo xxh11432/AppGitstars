@@ -1,6 +1,6 @@
 <resources>
     <string name="iq_search">搜索专题、题目或标签</string>
-    <string name="iq_local">本地精选预览题库 · 进度保存在本机</string>
+    <string name="iq_local">精选题库 · 支持离线练习，登录后同步进度</string>
     <string name="iq_counts">已掌握 %1$d / %2$d 题</string>
     <string name="iq_grid">题库宫格</string>
     <string name="iq_basics">面试八股</string>

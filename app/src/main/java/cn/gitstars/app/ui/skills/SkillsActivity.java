@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Locale;
 
 import cn.gitstars.app.R;
+import cn.gitstars.app.GitStarsApp;
+import cn.gitstars.app.ui.widget.RepoAvatarLoader;
 import cn.gitstars.app.data.detail.RepoDetail;
 import cn.gitstars.app.data.detail.SafeLinks;
 import cn.gitstars.app.data.repo.Repo;
@@ -39,7 +41,6 @@ import cn.gitstars.app.ui.Views;
 import cn.gitstars.app.ui.detail.RepoDetailActivity;
 import cn.gitstars.app.ui.discover.RepoPresentation;
 import cn.gitstars.app.ui.widget.ObservatoryGridDrawable;
-import cn.gitstars.app.ui.widget.UiStyle;
 
 import static cn.gitstars.app.network.Json.or;
 import static cn.gitstars.app.ui.Views.show;
@@ -85,6 +86,7 @@ public final class SkillsActivity extends AppCompatActivity {
         option(b.hosts, "", getString(R.string.skill_all_host));
         for (var host : SkillInfo.Host.values()) option(b.hosts, host.label, host.label);
         vm.results.observe(this, value -> render());
+        GitStarsApp.from(this).sync().changes().observe(this, ignored -> render());
     }
 
     private void option(LinearLayout parent, String value, String label) {
@@ -171,6 +173,7 @@ public final class SkillsActivity extends AppCompatActivity {
         var content = SheetSkillBinding.inflate(getLayoutInflater());
         sheet.setContentView(content.getRoot());
         sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        RepoAvatarLoader.bind(content.avatar, repo.fullName(), false);
         content.name.setText(repo.fullName());
         content.stats.setText(stats(repo));
         content.intro.setText(or(repo.displayDescription(), getString(R.string.repo_no_summary)));
@@ -217,9 +220,7 @@ public final class SkillsActivity extends AppCompatActivity {
         card.setForeground(hero ? new ObservatoryGridDrawable(this, true) : null);
         show(row.featured, hero);
         String name = repo.fullName();
-        row.avatar.setText(UiStyle.monogram(name));
-        row.avatar.setTextColor(UiStyle.avatarForeground(this, name));
-        row.avatar.setBackgroundTintList(ColorStateList.valueOf(UiStyle.avatarBackground(this, name)));
+        RepoAvatarLoader.bind(row.avatar, name, false);
         row.name.setText(name);
         row.name.setTextSize(hero ? 18 : 15);
         row.name.setTextColor(getColor(hero ? R.color.gs_hero_ink : R.color.gs_ink));

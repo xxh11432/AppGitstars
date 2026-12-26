@@ -55,7 +55,9 @@ public final class Api {
 
     public HttpUrl url(String path) throws Problem {
         if (!configured()) throw Problem.local("尚未配置登录服务，可选择暂不登录");
-        if (!path.matches("(api|ai)/[a-zA-Z0-9/_-]+")) throw Problem.format();
+        if (!path.matches("(api|ai)/[a-zA-Z0-9/_-]+")
+                && !(path.matches("api/me/skills/bookmarks/[a-zA-Z0-9-]{1,39}/[a-zA-Z0-9_.-]{1,100}")
+                && !path.endsWith("/.") && !path.endsWith("/.."))) throw Problem.format();
         HttpUrl url = origin.resolve(path);
         if (url == null || !url.scheme().equals(origin.scheme()) || !url.host().equals(origin.host())
                 || url.port() != origin.port() || !url.encodedPath().startsWith("/" + path.split("/")[0] + "/")
@@ -81,6 +83,14 @@ public final class Api {
 
     public JsonElement post(String path, JsonObject body, int expected) throws Problem {
         return write("POST", path, body, expected);
+    }
+
+    public JsonElement put(String path, JsonObject body) throws Problem {
+        return write("PUT", path, body, 200);
+    }
+
+    public void requireSession() throws Problem {
+        if (closed || cookies == null || cookies.session() == null) throw Problem.offline();
     }
 
     public JsonElement patch(String path, JsonObject body) throws Problem {

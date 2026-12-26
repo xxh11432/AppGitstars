@@ -1,6 +1,10 @@
 package cn.gitstars.app.data.repo;
 
+import android.content.Context;
 import android.database.DatabaseUtils;
+import android.database.sqlite.SQLiteDatabase;
+import cn.gitstars.app.data.interview.LocalInterviewRepository;
+import cn.gitstars.app.data.skills.SkillBookmarks;
 import android.database.sqlite.SQLiteConstraintException;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -20,6 +24,57 @@ import static org.junit.Assert.*;
 public class PublicCacheTest {
     private static Repo project(int id) throws Exception {
         return RepoJson.ranking("[{\"id\":" + id + ",\"fullName\":\"fixture/p" + id + "\"}]").get(0);
+    }
+
+    @Test public void realV1FileMigratesRanksPreferencesAndPreservesSubsequentChanges() throws Exception {
+        Context app = ApplicationProvider.getApplicationContext();
+        String name = "instrumentation-v1-" + java.util.UUID.randomUUID() + ".db";
+        var skills = app.getSharedPreferences(SkillBookmarks.FILE, Context.MODE_PRIVATE);
+        var questions = app.getSharedPreferences(LocalInterviewRepository.FILE, Context.MODE_PRIVATE);
+        Repo item = project(7);
+        try {
+            try (var db = app.openOrCreateDatabase(name, Context.MODE_PRIVATE, null)) {
+                PublicCache.createRanks(db);
+                db.execSQL("INSERT INTO repos VALUES(?,?,42)", new Object[]{item.fullName(), RepoJson.snapshot(item)});
+                db.execSQL("INSERT INTO ranks VALUES('total',42)");
+                db.execSQL("INSERT INTO entries VALUES('total',0,?)", new Object[]{item.fullName()});
+                db.setVersion(1);
+            }
+            skills.edit().putString(item.fullName(), RepoJson.snapshot(item)).apply();
+            questions.edit().putString("q:java-hot-equals", "true,true,MASTERED,3")
+                    .putString("last", "java-hot/java-hot-equals").putString("dismissed", "java-hot/java-hot-equals")
+                    .putString("position:java-hot", "java-hot-equals").putString("position:redis", "redis-persist").apply();
+            try (var cache = new PublicCache(app, name)) {
+                SQLiteDatabase db = cache.getWritableDatabase();
+                assertEquals(2, db.getVersion());
+                assertEquals(1, DatabaseUtils.longForQuery(db, "PRAGMA foreign_keys", null));
+                assertEquals(new Snapshot(java.util.Collections.singletonList(item), 42), cache.read(Rank.TOTAL, 43));
+                assertEquals(20, DatabaseUtils.queryNumEntries(db, "interview_banks"));
+                assertEquals(80, DatabaseUtils.queryNumEntries(db, "interview_questions"));
+                assertEquals(1, DatabaseUtils.queryNumEntries(db, "skill_bookmarks"));
+                assertEquals(1, DatabaseUtils.queryNumEntries(db, "interview_progress",
+                        "favorite=1 AND flagged=1 AND mastery='MASTERED' AND checkedPointsJson='[0,1]'", null));
+                assertEquals(4, DatabaseUtils.queryNumEntries(db, "interview_meta",
+                        "(metaKey='lastBankId' AND metaValue='java-hot') OR (metaKey='lastQuestionId' AND metaValue='java-hot-equals')"
+                        + " OR (metaKey='position:redis' AND metaValue='redis-persist') OR (metaKey='resumeDismissed' AND metaValue='1')", null));
+                db.delete("skill_bookmarks", null, null);
+                db.execSQL("UPDATE interview_progress SET mastery='FUZZY'");
+                db.execSQL("UPDATE interview_meta SET metaValue='1' WHERE metaKey='seedVersion'");
+            }
+            try (var reopened = new PublicCache(app, name)) {
+                var db = reopened.getWritableDatabase();
+                assertEquals(0, DatabaseUtils.queryNumEntries(db, "skill_bookmarks"));
+                assertEquals(1, DatabaseUtils.queryNumEntries(db, "interview_progress", "mastery='FUZZY'", null));
+                db.execSQL("DELETE FROM interview_banks WHERE id='java-hot'");
+                assertEquals(0, DatabaseUtils.queryNumEntries(db, "interview_progress"));
+                assertEquals(74, DatabaseUtils.queryNumEntries(db, "interview_questions"));
+                assertEquals(1, DatabaseUtils.queryNumEntries(db, "entries"));
+            }
+        } finally {
+            skills.edit().clear().apply();
+            questions.edit().clear().apply();
+            app.deleteDatabase(name);
+        }
     }
 
     @Test public void sharedSnapshotRetainsOrderAndDuplicateInsertRollsBack() throws Exception {

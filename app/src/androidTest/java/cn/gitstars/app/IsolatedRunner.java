@@ -18,6 +18,8 @@ public final class IsolatedRunner extends AndroidJUnitRunner {
     }
 
     public static final class TestApp extends GitStarsApp implements cn.gitstars.app.data.explore.ExploreRepository.Loopback {
+        // A single in-memory database shared by the isolated activities in this test process.
+        @Override protected String databaseName() { return null; }
         public volatile int explorePort;
         @Override public int explorePort() { return explorePort; }
         public Accounts isolated;

@@ -29,7 +29,9 @@ public class InterviewFlowTest {
     private final Context context = ApplicationProvider.getApplicationContext();
 
     @Before @After public void clearTestProgress() {
-        context.getSharedPreferences(LocalInterviewRepository.FILE, Context.MODE_PRIVATE).edit().clear().apply();
+        var db = cn.gitstars.app.GitStarsApp.from(context).database().getWritableDatabase();
+        db.delete("interview_progress", null, null);
+        db.delete("interview_meta", "metaKey NOT IN ('seedVersion','preferencesMigrated')", null);
     }
 
     private static void absent(String label) {
@@ -64,7 +66,7 @@ public class InterviewFlowTest {
             onView(withId(R.id.mastered)).perform(scrollTo(), click()).check(matches(isSelected()));
             onView(withId(R.id.directory)).perform(click());
             onView(withText("线程池队列持续增长，如何定位？")).inRoot(isDialog()).perform(click());
-            onView(withId(R.id.heading)).check(matches(withText("第 2 / 4 题")));
+            onView(withId(R.id.heading)).check(matches(withText("第 2 / 6 题")));
             var repo = new LocalInterviewRepository(context);
             var bank = repo.bank("java-hot");
             assertEquals(bank.questions().get(1), repo.last());
@@ -76,7 +78,7 @@ public class InterviewFlowTest {
             onView(withId(R.id.mastered)).perform(scrollTo()).check(matches(isSelected()));
             pressBack();
             onView(withId(R.id.stats)).inRoot(withDecorView(hasDescendant(withId(R.id.resumeTest))))
-                    .check(matches(withText(containsString("25%"))));
+                    .check(matches(withText(containsString("17%"))));
             pressBack();
             onView(withId(R.id.resume)).inRoot(withDecorView(hasDescendant(withId(R.id.gridTab))))
                     .check(matches(isDisplayed()));

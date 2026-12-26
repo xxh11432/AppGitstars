@@ -4,7 +4,14 @@
     <LinearLayout style="@style/EcoColumn" android:padding="20dp">
         <View android:layout_width="36dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
             android:background="@drawable/bg_skeleton" android:backgroundTint="@color/gs_hair_strong" />
-        <TextView android:id="@+id/name" style="@style/EcoSection" android:textSize="18sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:gravity="center_vertical" android:baselineAligned="false">
+            <TextView android:id="@+id/avatar" style="@style/V3CardTitle" android:layout_width="42dp"
+                android:layout_height="42dp" android:gravity="center" android:layout_marginEnd="10dp"
+                android:importantForAccessibility="no" />
+            <TextView android:id="@+id/name" style="@style/EcoSection" android:textSize="18sp"
+                android:layout_marginTop="0dp" android:layout_width="0dp" android:layout_weight="1" />
+        </LinearLayout>
         <TextView android:id="@+id/stats" style="@style/EcoBody" android:fontFamily="monospace" />
         <Button android:id="@+id/saveSkill" style="@style/EcoAction" android:layout_width="match_parent" />
         <TextView android:id="@+id/intro" style="@style/EcoBody" />

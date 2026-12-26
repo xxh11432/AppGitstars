@@ -14,11 +14,15 @@ import cn.gitstars.app.data.detail.DetailRepository;
 import cn.gitstars.app.data.detail.DetailRepository.State;
 import cn.gitstars.app.data.detail.ReadmeSummary;
 import cn.gitstars.app.data.detail.RepoDetail;
+import cn.gitstars.app.data.detail.StarHistory;
 import cn.gitstars.app.data.repo.Repo;
 
 public final class RepoDetailViewModel extends AndroidViewModel {
     static final String NAME = "detail.fullName";
     private final DetailRepository repository;
+    final MutableLiveData<StarHistory> history = new MutableLiveData<>();
+
+    void loadHistory(int days) { repository.history(days, history::setValue); }
     private final MutableLiveData<State<RepoDetail>> detail = new MutableLiveData<>();
     private final MutableLiveData<State<ReadmeSummary>> readme = new MutableLiveData<>();
     private final MutableLiveData<State<List<Repo>>> similar = new MutableLiveData<>();

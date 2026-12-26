@@ -54,7 +54,7 @@ public final class RankRepository implements AutoCloseable {
         // The instrumentation runner substitutes its own Application and must not contact a real host.
         boolean installed = app.getClass() == GitStarsApp.class;
         Handler handler = new Handler(Looper.getMainLooper());
-        return new RankRepository(new PublicCache(app, installed ? "public-ranks.db" : null),
+        return new RankRepository(GitStarsApp.from(app).database(),
                 new RankApi(installed ? Gateway.configured() : null),
                 System::currentTimeMillis, handler::post, observer);
     }
@@ -133,7 +133,7 @@ public final class RankRepository implements AutoCloseable {
 
     @Override public void close() {
         cancel();
-        io.execute(cache::close);
+        if (!(cache instanceof PublicCache)) io.execute(cache::close); // The app owns its shared helper.
         io.shutdown();
     }
 }

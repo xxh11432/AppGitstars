@@ -1,6 +1,5 @@
 package cn.gitstars.app.ui.skills;
 
-import android.content.Context;
 
 import androidx.lifecycle.ViewModelProvider;
 import androidx.test.core.app.ActivityScenario;
@@ -46,12 +45,12 @@ public class SkillsScreenTest {
     @Before public void setup() throws Exception {
         server.start(InetAddress.getByName("127.0.0.1"), 0);
         app.explorePort = server.getPort();
-        app.getSharedPreferences(SkillBookmarks.FILE, Context.MODE_PRIVATE).edit().clear().apply();
+        app.database().getWritableDatabase().delete("skill_bookmarks", null, null);
     }
 
     @After public void close() throws Exception {
         app.explorePort = 0;
-        app.getSharedPreferences(SkillBookmarks.FILE, Context.MODE_PRIVATE).edit().clear().apply();
+        app.database().getWritableDatabase().delete("skill_bookmarks", null, null);
         server.shutdown();
     }
 

@@ -42,7 +42,10 @@ public final class CompareDockView extends LinearLayout {
         for (int i = 0; i < avatars.length; i++) {
             TextView avatar = label(11);
             avatar.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            avatar.setBackgroundResource(R.drawable.bg_avatar_circle);
+            GradientDrawable border = new GradientDrawable();
+            border.setShape(GradientDrawable.OVAL);
+            border.setStroke(dp(2), getContext().getColor(R.color.gs_dock));
+            avatar.setForeground(border);
             avatar.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, TypedValue.COMPLEX_UNIT_DIP);
             avatar.setVisibility(GONE);
             LayoutParams params = new LayoutParams(dp(26), dp(26));
@@ -98,11 +101,7 @@ public final class CompareDockView extends LinearLayout {
             avatar.setVisibility(i < names.size() ? VISIBLE : GONE);
             if (i >= names.size()) continue;
             String key = names.get(i);
-            avatar.setText(UiStyle.monogram(key));
-            avatar.setTextColor(UiStyle.avatarForeground(key));
-            GradientDrawable circle = (GradientDrawable) avatar.getBackground().mutate();
-            circle.setColor(UiStyle.avatarBackground(key));
-            circle.setStroke(dp(2), getContext().getColor(R.color.gs_dock));
+            RepoAvatarLoader.bind(avatar, key, true);
         }
     }
 }

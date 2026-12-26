@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.data.repo.Repo;
+import cn.gitstars.app.data.repo.PublicCache;
 import cn.gitstars.app.network.Gateway;
 import cn.gitstars.app.network.Problem;
 
@@ -27,11 +28,15 @@ public final class DetailRepository implements AutoCloseable {
         T get() throws Problem;
     }
 
-    private final ThreadPoolExecutor io = new ThreadPoolExecutor(3, 3, 15, TimeUnit.SECONDS,
-            new ArrayBlockingQueue<>(3));
+    private final ThreadPoolExecutor io = new ThreadPoolExecutor(4, 4, 15, TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(6));
     private final DetailApi api;
     private final Executor main;
     private boolean closed;
+    private PublicCache cache;
+    private String name;
+    private int selected;
+    private final java.util.Set<Integer> pending = new java.util.HashSet<>();
     public final Section<RepoDetail> detail;
     public final Section<ReadmeSummary> readme;
     public final Section<List<Repo>> similar;
@@ -39,7 +44,10 @@ public final class DetailRepository implements AutoCloseable {
     public static DetailRepository create(Application app, String name) {
         // The isolated instrumentation Application must never connect to a configured gateway.
         DetailApi api = new DetailApi(app.getClass() == GitStarsApp.class ? Gateway.configured() : null, name);
-        return new DetailRepository(api, new Handler(Looper.getMainLooper())::post);
+        var repository = new DetailRepository(api, new Handler(Looper.getMainLooper())::post);
+        repository.cache = GitStarsApp.from(app).database();
+        repository.name = name;
+        return repository;
     }
 
     DetailRepository(DetailApi api, Executor main) {
@@ -49,6 +57,33 @@ public final class DetailRepository implements AutoCloseable {
         detail = new Section<>(api::detail);
         readme = new Section<>(api::readme);
         similar = new Section<>(api::similar);
+    }
+
+    public void history(int days, Consumer<StarHistory> observer) {
+        if (closed || days != 7 && days != 30 && days != 90) return;
+        selected = days;
+        observer.accept(null);
+        if (!pending.add(days)) return;
+        io.execute(() -> {
+            if (cache != null) {
+                try {
+                    StarHistory saved = StarHistory.read(cache.getReadableDatabase(), name, days);
+                    if (saved != null) main.execute(() -> {
+                        if (!closed && selected == days) observer.accept(saved);
+                    });
+                } catch (RuntimeException ignored) { /* Continue with the network. */ }
+            }
+            StarHistory result = null;
+            try {
+                result = api.history(days);
+                if (cache != null) result.cache(cache.getWritableDatabase());
+            } catch (Problem | RuntimeException ignored) { /* No series, or the optional cache failed. */ }
+            StarHistory series = result;
+            main.execute(() -> {
+                pending.remove(days);
+                if (!closed && selected == days) observer.accept(series);
+            });
+        });
     }
 
     public final class Section<T> {

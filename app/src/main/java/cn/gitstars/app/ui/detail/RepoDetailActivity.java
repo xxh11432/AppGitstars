@@ -31,9 +31,11 @@ import java.util.LinkedHashSet;
 
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
+import cn.gitstars.app.ui.widget.RepoAvatarLoader;
 import cn.gitstars.app.data.detail.DetailRepository.State;
 import cn.gitstars.app.data.detail.ReadmeSummary;
 import cn.gitstars.app.data.detail.RepoDetail;
+import cn.gitstars.app.data.detail.StarHistory;
 import cn.gitstars.app.data.detail.SafeLinks;
 import cn.gitstars.app.data.favorites.Favorites;
 import cn.gitstars.app.data.repo.Repo;
@@ -44,7 +46,6 @@ import cn.gitstars.app.ui.Views;
 import cn.gitstars.app.ui.compare.BasketButton;
 import cn.gitstars.app.ui.discover.RepoCardAdapter;
 import cn.gitstars.app.ui.widget.ObservatoryGridDrawable;
-import cn.gitstars.app.ui.widget.UiStyle;
 
 import static cn.gitstars.app.network.Json.or;
 import static cn.gitstars.app.ui.Views.show;
@@ -59,6 +60,7 @@ public final class RepoDetailActivity extends AppCompatActivity {
     private long compareId;
     private int tab;
     private int range;
+    private RepoDetailViewModel model;
     private boolean missing;
     private ReadmeSummary currentReadme;
 
@@ -100,7 +102,6 @@ public final class RepoDetailActivity extends AppCompatActivity {
         configureRange(overview.range7, 7);
         configureRange(overview.range30, 30);
         configureRange(overview.range90, 90);
-        selectRange(range);
         binding.actions.favoriteNote.setMaxLines(2);
         binding.actions.favoriteNote.setEllipsize(TextUtils.TruncateAt.END);
         for (View heading : new View[]{binding.detailName, binding.summaryHeading,
@@ -124,7 +125,9 @@ public final class RepoDetailActivity extends AppCompatActivity {
         accounts.favoriteChanges().observe(this, value -> renderFavorite());
         accounts.basketChanges().observe(this, names ->
                 BasketButton.bind(binding.detailCompare, compareId, favoriteName, null));
-        RepoDetailViewModel model = new ViewModelProvider(this).get(RepoDetailViewModel.class);
+        model = new ViewModelProvider(this).get(RepoDetailViewModel.class);
+        model.history.observe(this, this::renderHistory);
+        selectRange(range);
         binding.detailRetry.setOnClickListener(v -> model.loadDetail());
         binding.readmeRetry.setOnClickListener(v -> model.loadReadme());
         binding.similarRetry.setOnClickListener(v -> model.loadSimilar());
@@ -141,9 +144,7 @@ public final class RepoDetailActivity extends AppCompatActivity {
     }
 
     private void identity(String name) {
-        binding.detailAvatar.setText(UiStyle.monogram(name));
-        binding.detailAvatar.setBackgroundTintList(ColorStateList.valueOf(UiStyle.avatarBackground(this, name)));
-        binding.detailAvatar.setTextColor(UiStyle.avatarForeground(this, name));
+        RepoAvatarLoader.bind(binding.detailAvatar, name, false);
         int prefix = name.indexOf('/') + 1;
         SpannableString title = new SpannableString(name);
         title.setSpan(new RelativeSizeSpan(0.5f), 0, prefix, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -228,7 +229,6 @@ public final class RepoDetailActivity extends AppCompatActivity {
         show(overview.clonePanel, !command.isEmpty());
         overview.cloneCommand.setText(command);
         overview.cloneCopy.setOnClickListener(v -> copy(command));
-        // The detail API exposes a snapshot only. Present dated facts without implying a trend.
         overview.detailPushed.setText(getString(R.string.detail_pushed, value(pushed)));
         fact(overview.detailRelease, R.string.detail_release, repo.latestReleaseTag());
         fact(overview.detailReleased, R.string.detail_released, repo.latestReleaseAt().replace('T', ' '));
@@ -279,9 +279,30 @@ public final class RepoDetailActivity extends AppCompatActivity {
         overview.range30.setSelected(days == 30);
         overview.range90.setSelected(days == 90);
         overview.momentum.setText(getString(R.string.detail_momentum, days));
-        // A snapshot and a velocity score are not a time series.
-        overview.starChart.setData(null, getColor(R.color.gs_gold), false);
         overview.commitHeatmap.clearData();
+        model.loadHistory(days);
+    }
+
+    void renderHistory(StarHistory history) {
+        boolean available = history != null && history.days() == range && history.points().size() >= 2;
+        show(overview.starChart, available);
+        if (!available) {
+            overview.starChart.setData(null, getColor(R.color.gs_gold), false);
+            overview.historyCaption.setText(R.string.detail_snapshots);
+            return;
+        }
+        var points = history.points();
+        var first = points.get(0);
+        var last = points.get(points.size() - 1);
+        float[] stars = new float[points.size()];
+        float[] offsets = new float[points.size()];
+        for (int i = 0; i < points.size(); i++) {
+            stars[i] = points.get(i).stars();
+            offsets[i] = points.get(i).date().toEpochDay() - first.date().toEpochDay();
+        }
+        overview.starChart.setDatedData(stars, offsets, getColor(R.color.gs_gold));
+        String caption = getString(R.string.history_observed, first.date(), first.stars(), last.date(), last.stars());
+        overview.historyCaption.setText(history.cached() ? getString(R.string.history_cached, caption) : caption);
     }
 
     private void copy(String command) {

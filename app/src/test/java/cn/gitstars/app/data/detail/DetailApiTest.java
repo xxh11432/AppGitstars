@@ -68,6 +68,35 @@ public class DetailApiTest {
         }
     }
 
+    @Test public void historyValidatesRangeDatesAndReturnsOnlyActualSamples() throws Exception {
+        String body = """
+                {"fullName":"guest/project","days":7,"points":[
+                 {"date":"2026-12-06","stars":14,"forks":1,"openIssues":1},
+                 {"date":"2026-12-02","stars":11,"forks":0,"openIssues":2}]}
+                """;
+        server.enqueue(json(body));
+        var result = api.history(7);
+        assertEquals(2, result.points().size());
+        assertEquals(11, result.points().get(0).stars());
+        assertEquals(1, result.points().get(1).forks());
+        var request = server.takeRequest();
+        assertEquals("/api/repos/guest/project/history?days=7", request.getPath());
+        assertNull(request.getHeader("Cookie"));
+        assertThrows(Problem.class, () -> api.history(10));
+        for (String invalid : new String[]{body.replace(NAME, "wrong/name"), body.replace("12-06", "12-35"),
+                body.replace("12-02", "11-02"), body.replace("14", "-2")}) {
+            server.enqueue(json(invalid));
+            assertThrows(Problem.class, () -> api.history(7));
+        }
+        server.enqueue(json(body));
+        assertThrows(Problem.class, () -> api.history(30));
+        server.enqueue(json(body.replace("12-06", "12-02")));
+        assertEquals(1, api.history(7).points().size());
+        server.enqueue(new MockResponse().setResponseCode(404));
+        assertEquals(404, assertThrows(Problem.class, () -> api.history(90)).status);
+        assertEquals(8, server.getRequestCount());
+    }
+
     @Test public void similarChecksRawNamesBeforeWhitespaceCanBeTrimmedAndBoundsCardCount() throws Problem {
         server.enqueue(json("[" + DETAIL.replace(NAME, " " + NAME) + "]"));
         assertThrows(Problem.class, api::similar);

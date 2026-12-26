@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
+import cn.gitstars.app.ui.widget.RepoAvatarLoader;
 import cn.gitstars.app.data.chat.ChatRepository;
 import cn.gitstars.app.data.chat.ChatStreamReducer.Answer;
 import cn.gitstars.app.data.chat.ChatStreamReducer.Phase;
@@ -155,11 +156,9 @@ final class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.Holder> {
             for (Repo repo : cards) {
                 var card = ItemChatRepoBinding.inflate(LayoutInflater.from(context), binding.evidence, false);
                 String name = repo.fullName();
-                card.chatAvatar.setText(UiStyle.monogram(name));
+                RepoAvatarLoader.bind(card.chatAvatar, name, true);
                 int tint = UiStyle.avatarBackground(context, name);
                 int ink = UiStyle.avatarForeground(context, name);
-                card.chatAvatar.setBackgroundTintList(ColorStateList.valueOf(tint));
-                card.chatAvatar.setTextColor(ink);
                 card.chatLanguage.setBackgroundTintList(ColorStateList.valueOf(tint));
                 card.chatLanguage.setTextColor(ink);
                 card.chatLanguage.setText(repo.language());

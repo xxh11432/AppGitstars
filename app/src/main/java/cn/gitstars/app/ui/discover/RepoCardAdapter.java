@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
+import cn.gitstars.app.ui.widget.RepoAvatarLoader;
 import cn.gitstars.app.data.favorites.Favorites;
 import cn.gitstars.app.data.repo.Repo;
 import cn.gitstars.app.databinding.ItemRepoCardBinding;
@@ -118,9 +119,7 @@ public final class RepoCardAdapter extends ListAdapter<RepoCardAdapter.Card, Rep
         row.position.setBackground(RepoPresentation.rounded(context.getColor(badge), radius));
         row.position.setTextColor(context.getColor(ink));
         String key = repo.fullName();
-        row.monogram.setText(UiStyle.monogram(key));
-        row.monogram.setBackground(RepoPresentation.rounded(UiStyle.avatarBackground(context, key), radius));
-        row.monogram.setTextColor(UiStyle.avatarForeground(context, key));
+        RepoAvatarLoader.bind(row.monogram, key, false);
         row.fullName.setText(RepoPresentation.name(repo));
         String owner = RepoPresentation.owner(repo);
         String date = repo.pushedAt().split("[T ]", 2)[0];

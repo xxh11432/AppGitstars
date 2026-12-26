@@ -33,10 +33,19 @@ public final class RepoJson {
     }
 
     public static Repo parse(JsonElement item) throws Problem {
+        return parse(item, false);
+    }
+
+    /** Remote Skill bookmarks can outlive their catalog entry. Zero means no catalog ID. */
+    public static Repo bookmark(JsonElement item) throws Problem {
+        return parse(item, true);
+    }
+
+    private static Repo parse(JsonElement item, boolean bookmark) throws Problem {
         long id = number(item, "id", 0);
         String fullName = text(item, "fullName");
         String[] parts = fullName.split("/", -1);
-        if (id <= 0 || parts.length != 2 || !segment(parts[0]) || !segment(parts[1])) {
+        if (id < (bookmark ? 0 : 1) || parts.length != 2 || !segment(parts[0]) || !segment(parts[1])) {
             throw Problem.format();
         }
         return new Repo(id, fullName, text(item, "name"), text(item, "owner"),

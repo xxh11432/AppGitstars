@@ -29,6 +29,7 @@ import java.util.List;
 
 import cn.gitstars.app.GitStarsApp;
 import cn.gitstars.app.R;
+import cn.gitstars.app.ui.widget.RepoAvatarLoader;
 import cn.gitstars.app.data.explore.ExploreQuery.Filter;
 import cn.gitstars.app.data.repo.Rank;
 import cn.gitstars.app.data.repo.RankRepository.State;
@@ -147,6 +148,7 @@ public final class DiscoverFragment extends Fragment {
                 if (previews.size() == 8) break;
                 var tile = ItemSkillPreviewBinding.inflate(getLayoutInflater(), header.skillPreview, false);
                 String key = repo.fullName();
+                RepoAvatarLoader.bind(tile.avatar, key, false);
                 tile.name.setText(RepoPresentation.name(repo));
                 tile.kind.setText(RepoPresentation.skillKind(context, repo.skillKind()));
                 Views.show(tile.kind, tile.kind.length() > 0);
